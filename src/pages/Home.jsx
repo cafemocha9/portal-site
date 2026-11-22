@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Gamepad2, LayoutGrid } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Dices, Gamepad2, LayoutGrid } from 'lucide-react'
 import { games, genres } from '../games.js'
 
 function GameCard({ g }) {
@@ -39,6 +39,14 @@ export default function Home() {
     activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
   }, [current])
 
+  // ランダム：「おためし」以外のゲームから1つ選んで開く
+  const navigate = useNavigate()
+  const playRandom = () => {
+    const pool = games.filter((g) => g.genre !== 'trial')
+    const g = pool[Math.floor(Math.random() * pool.length)]
+    navigate(`/play/${g.id}`)
+  }
+
   const tabs = [{ id: 'all', label: 'すべて', icon: LayoutGrid }, ...genres]
   const count = (id) => (id === 'all' ? games.length : games.filter((g) => g.genre === id).length)
 
@@ -48,6 +56,16 @@ export default function Home() {
         <Gamepad2 className="h-11 w-11 sm:h-14 sm:w-14" strokeWidth={2.5} />
         あそびば
       </h1>
+
+      <div className="flex justify-center px-5 pb-4">
+        <button
+          onClick={playRandom}
+          className="flex h-14 items-center gap-2 rounded-full bg-sky-500 px-7 text-xl font-black text-white shadow-[0_5px_0_#0369a1] transition active:translate-y-1 active:shadow-[0_1px_0_#0369a1]"
+        >
+          <Dices size={28} strokeWidth={2.5} />
+          ランダムで あそぶ
+        </button>
+      </div>
 
       {/* ジャンルの切り替え：横にスクロールできるボタン列。上に固定 */}
       <nav className="sticky top-0 z-10 bg-[#fff8ec]/95 py-3 backdrop-blur">
