@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>夜明けまで、帰さない</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* VOICE: 静かで湿った恐怖。説明は短く、画面は暗く。
+   IDEA: 古い屋敷の廊下を、家主の背中越しに歩く。
+   PICTURE: 3Dの屋敷そのもの。闇に懐中電灯、床に足音の波紋、右上に見取り図。
+   COLOUR and TYPE: 墨色の床、褪せた壁紙、血の赤、鍵の金。見出しは明朝、本文はゴシック。
+   LAYOUT: 上に時計と状況、中央に3D画面、下に操作パッド。 */
+:root{color-scheme:dark;--bg:#07060a;--ink:#e9e1d6;--dim:#8d8178;--red:#c8323c;--gold:#d9b36a;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px;border-bottom:1px solid var(--line)}
+#clock{font-family:"Shippori Mincho",serif;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mis{display:flex;gap:6px;padding:6px 12px;flex-wrap:wrap;font-size:12px;border-bottom:1px solid var(--line)}
+.m{padding:2px 10px;border-radius:12px;background:#141016;border:1px solid var(--line);white-space:nowrap;color:#bfb3a8}
+.m.done{color:#9bd28a;border-color:rgba(155,210,138,.45)}
+.m.exit{margin-left:auto;color:#e07a80;border-color:rgba(200,50,60,.4)}
+.m.exit.open{color:#cfe4ff;border-color:rgba(190,225,255,.6);box-shadow:0 0 10px rgba(190,225,255,.3)}
+#people{display:flex;gap:5px}
+.p{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#111;position:relative;transition:opacity .3s}
+.p.caught{opacity:.22}
+.p.caught::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--red)}
+.p.escaped{opacity:.4;outline:2px dashed #fff;outline-offset:1px}
+.p.key::before{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}
+#view{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:#141016;color:var(--ink);font:700 12px "Zen Kaku Gothic New",sans-serif;cursor:pointer;white-space:nowrap}
+#view:focus-visible{outline:2px solid var(--gold)}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:#040306}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mmw{position:absolute;right:8px;top:8px;padding:4px;background:rgba(6,5,8,.72);border:1px solid var(--line);border-radius:8px;pointer-events:none}
+#mm{display:block}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(160,0,20,.15),rgba(160,0,20,.7));opacity:0;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.65))}
+#probe{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:120px;text-align:center;font-size:12px;opacity:0;pointer-events:none}
+#probe i{display:block;height:4px;margin-top:4px;background:var(--red);width:0;border-radius:2px;box-shadow:0 0 8px var(--red)}
+#toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(10,8,12,.85);border:1px solid var(--line);padding:6px 14px;border-radius:20px;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+#controls{height:158px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-top:1px solid var(--line);flex:none}
+#joy{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(200,50,60,.08),rgba(255,255,255,.02));border:1px solid var(--line);position:relative;touch-action:none}
+#joy span{position:absolute;font-size:10px;color:var(--dim);left:50%;transform:translateX(-50%)}
+#knob{position:absolute;width:54px;height:54px;border-radius:50%;left:38px;top:38px;background:radial-gradient(circle at 40% 35%,#5a1a20,#1a0608);border:1px solid rgba(255,110,110,.35);box-shadow:0 0 14px rgba(200,50,60,.35)}
+#abil{display:flex;gap:10px;align-items:center}
+.ab{width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:#141016;color:var(--ink);font:700 12px "Zen Kaku Gothic New",sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:none}
+.ab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ab svg{width:22px;height:22px}
+.ab small{font-size:10px;color:var(--dim);font-weight:400}
+.ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) calc(var(--p,0)*1turn),transparent 0);pointer-events:none}
+.ab.act{border-color:var(--red);box-shadow:0 0 16px rgba(200,50,60,.6) inset}
+#ov{position:absolute;inset:0;touch-action:pan-y;background:radial-gradient(ellipse at 50% 30%,rgba(60,10,16,.5),rgba(5,4,8,.94) 70%);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px;overflow-y:auto}
+#ov[hidden]{display:none}
+.panel{max-width:430px;width:100%;margin:auto}
+h1{font-family:"Shippori Mincho",serif;font-size:clamp(32px,9vw,46px);line-height:1.05;margin:0 0 10px;color:#efe6da;text-wrap:balance;text-shadow:0 0 24px rgba(200,50,60,.55)}
+.lead{color:#cbbfb3;margin:0 0 14px}
+.rules{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;font-size:13.5px;color:#bfb3a8}
+.rules li{padding-left:14px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.rules b{color:var(--ink)}
+.go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font:800 17px "Shippori Mincho",serif;letter-spacing:.1em;cursor:pointer;box-shadow:0 6px 24px rgba(200,50,60,.4)}
+.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.diff{display:flex;gap:6px;margin-bottom:6px}
+.diff button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#141016;color:var(--ink);font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.diff button.on{background:#3a0e14;border-color:var(--red);box-shadow:0 0 12px rgba(200,50,60,.45) inset}
+.diff button:focus-visible{outline:2px solid var(--gold)}
+.dnote{font-size:12px;color:var(--dim);margin:0 0 12px;min-height:1.6em}
+.go.sub{background:#141016;border:1px solid rgba(255,255,255,.18);box-shadow:none;margin-top:8px;font-size:15px}
+.keys-help{margin-top:10px;font-size:12px;color:var(--dim);text-align:center}
+.res{font-family:"Shippori Mincho",serif;font-size:56px;font-weight:800;text-align:center;line-height:1;margin:6px 0}
+.res small{font-size:20px;color:var(--dim)}
+.rank{text-align:center;font-size:18px;font-weight:700;margin-bottom:6px}
+.log{font-size:13px;color:#bfb3a8;text-align:center;margin-bottom:18px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(min-width:760px){#controls{justify-content:center;gap:120px}}
+
+/* ポータル版の修正：横向きでタイトル画面が上下の操作部にはさまれて狭くなるため、画面全体に広げる */
+@media (max-height:520px) and (orientation:landscape){#ov{position:fixed;z-index:60;padding:12px 20px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div id="clock">0:00</div>
+    <div id="people"></div>
+    <button id="view">見下ろし</button>
+  </div>
+  <div id="mis"></div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="vig"></div>
+    <div id="flash"></div>
+    <div id="mmw"><canvas id="mm"></canvas></div>
+    <div id="probe">押し入れを開けている…<i></i></div>
+    <div id="toast"></div>
+    <div id="ov">
+      <div class="panel" id="panel">
+        <h1>夜明けまで、<br>帰さない</h1>
+        <p class="lead">あなたはこの家の「家主」。今夜は1〜6人の人間が迷い込んだ。彼らは家の封印を解きながら出口を目指している。一人残らず捕まえろ。時間制限はない。</p>
+        <div class="diff" role="group" aria-label="難易度"><button data-d="normal">ふつう</button><button data-d="hard">むずかしい</button><button data-d="nightmare">悪夢</button></div>
+        <p class="dnote" id="dnote"></p>
+        <button class="go" id="start">家の灯りを落とす</button>
+        <ul class="rules" style="margin-top:16px">
+          <li>人間のミッションは<b>鍵2本を玄関に差す・ブレーカーを上げる・お札2枚を剥がす</b>。すべて終わると玄関が開く。<b>一人でも逃げられたら負け</b>。</li>
+          <li>作業中の人間は<b>金色の波紋</b>を出す。鍵を持った者を捕まえると、鍵はその場に落ちる。</li>
+          <li>屋敷は暗い。人間の<b>懐中電灯の光</b>と、走ると床に広がる<b>足音の波紋</b>（壁越しにも見える）を頼りに追え。右上の見取り図にも映る。</li>
+          <li>見つかると人間は走って逃げ、<b>押し入れ</b>に隠れることもある。押し入れの前に立つと開けて調べる。赤い波紋は隠れた者の心音。</li>
+          <li><b>疾走</b>：速く動けるが足音で気づかれる。<b>停電</b>：懐中電灯が消え、人間の視界と足が鈍る。<b>気配</b>：壁越しに全員が見える。</li>
+          <li>パッドの上下で前進・後退、左右で向きを変える。右上のボタンで<b>見下ろし視点</b>に切り替えられる。</li>
+        </ul>
+        <div class="keys-help">PC：W/S 前後・A/D 旋回（矢印も可）、Shift＝疾走、Space＝停電、E＝気配、C＝視点</div>
+      </div>
+    </div>
+  </div>
+  <div id="controls">
+    <div id="joy" aria-label="移動パッド"><div id="knob"></div></div>
+    <div id="abil">
+      <button class="ab" id="b-dash" aria-label="疾走"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M2 12h12M4 16h9M15 6l5 6-5 6"/></svg>疾走<small>Shift</small><span class="cd"></span></button>
+      <button class="ab" id="b-dark" aria-label="停電"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3zM3 3l18 18"/></svg>停電<small>Space</small><span class="cd"></span></button>
+      <button class="ab" id="b-sense" aria-label="気配"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>気配<small>E</small><span class="cd"></span></button>
+    </div>
+  </div>
+</div>
+<script>
+{
+/* ================= map & logic ================= */
+const SRC=[
+"###################",
+"#.....#.....#.....#",
+"#.....#.....#.....#",
+"#..C..D.....D..C..#",
+"#.....#.....#.....#",
+"###D#####D#####D###",
+"#.................#",
+"#.................#",
+"###D###.....###D###",
+"#.....#.....#.....#",
+"#..C..D.....D.....#",
+"#.....#.....#..C..#",
+"#.....###D###.....#",
+"###D###.....###D###",
+"#.................#",
+"#.......M.........#",
+"###D#####D#####D###",
+"#.....#.....#.....#",
+"#..C..D.....D..C..#",
+"#.....#.....#.....#",
+"#.....#.....#.....#",
+"#########E#########"];
+const W=SRC[0].length,H=SRC.length;
+const FLOOR=0,WALL=1,CLOSET=2,EXIT=3,DOOR=4;
+const grid=new Uint8Array(W*H);const closets=[];let EX=null,MSTART=null;
+const idx=(x,y)=>y*W+x;const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=SRC[y][x];let g=FLOOR;
+  if(c==='#')g=WALL;else if(c==='C'){g=CLOSET;closets.push({x,y})}else if(c==='E'){g=EXIT;EX={x,y}}else if(c==='D')g=DOOR;else if(c==='M')MSTART={x,y};
+  grid[idx(x,y)]=g;}
+const APP={x:EX.x,y:EX.y-1};
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const walk=(x,y)=>inb(x,y)&&(grid[idx(x,y)]===FLOOR||grid[idx(x,y)]===DOOR);
+const KEYSPOTS=[[1,1],[17,1],[9,1],[3,4],[15,4],[9,4],[1,9],[17,9],[9,10],[2,12],[16,12],[1,17],[17,17],[9,18],[4,20],[14,20],[11,20],[7,20]];
+const KEYN=2;
+const PEOPLE=[["タクミ","#6fb3e0"],["ユイ","#e8a0c0"],["ケンタ","#9bd28a"],["ミサキ","#e6c46a"],["ハルト","#c39bf0"],["アオイ","#f0956f"]];
+const DIFF={
+  normal:{name:"ふつう",sight:6.5,front:.3,walk:2.1,run:3.6,tired:2.5,stam:2.5,cds:[7,20,14],share:0,work:1,hide:[6,13],catchR:.62},
+  hard:{name:"むずかしい",sight:8,front:-.1,walk:2.4,run:3.9,tired:2.8,stam:3,cds:[9,26,20],share:9,work:1.2,hide:[4,9],catchR:.56},
+  nightmare:{name:"悪夢",sight:9.5,front:-.4,walk:2.6,run:4.2,tired:3,stam:3.5,cds:[11,32,26],share:99,work:1.5,hide:[3,7],catchR:.5}};
+let D=DIFF.hard,DK="hard";try{const v=localStorage.getItem("ieDiff");if(DIFF[v]){D=DIFF[v];DK=v}}catch(e){}
+const LINES=["「な、何かいる…！」","「逃げて！」","「嘘でしょ…」","「来るな！」","「ひっ…」"];
+
+function bfs(sx,sy){const d=new Int16Array(W*H).fill(-1);const q=[sx,sy];d[idx(sx,sy)]=0;let h=0;
+  while(h<q.length){const x=q[h++],y=q[h++],v=d[idx(x,y)];
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!walk(nx,ny))continue;const i=idx(nx,ny);if(d[i]>=0)continue;d[i]=v+1;q.push(nx,ny);}}
+  return d;}
+const FC=new Map();const field=(x,y)=>{const k=x+","+y;if(!FC.has(k))FC.set(k,bfs(x,y));return FC.get(k)};
+function los(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,n=Math.ceil(Math.hypot(dx,dy)/.2);
+  for(let i=1;i<n;i++){const g=grid[idx((x0+dx*i/n)|0,(y0+dy*i/n)|0)];if(g===WALL||g===CLOSET||g===EXIT)return false}return true}
+const rnd=a=>a[Math.random()*a.length|0];
+function dfield(tx,ty,sx,sy){const N=W*H,d=new Float32Array(N).fill(1e9),done=new Uint8Array(N);d[idx(tx,ty)]=0;
+  for(;;){let bi=-1,bv=1e9;for(let i=0;i<N;i++)if(!done[i]&&d[i]<bv){bv=d[i];bi=i}if(bi<0)break;done[bi]=1;const x=bi%W,y=bi/W|0;
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!walk(nx,ny))continue;const ni=idx(nx,ny);const r=Math.hypot(nx+.5-sx,ny+.5-sy);const c=1+(r<4.5?12*(1-r/4.5):0);if(bv+c<d[ni])d[ni]=bv+c}}
+  for(let i=0;i<N;i++)if(d[i]>=1e9)d[i]=-1;return d}
+function gf(h,x,y){return h.seen&&G.t-h.seen.t<14?dfield(x,y,h.seen.x,h.seen.y):field(x,y)}
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f1,f2,dur,type,vol,pan){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);
+  if(pan!==undefined&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(AC.destination)}else g.connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+const SFX={catch:()=>{tone(260,38,.7,"sawtooth",.22);tone(90,30,.9,"square",.08)},key:()=>tone(1320,1760,.25,"sine",.12),door:()=>tone(70,140,1.4,"triangle",.25),escape:()=>tone(440,110,.8,"square",.08),empty:()=>tone(220,180,.15,"triangle",.1),dark:()=>tone(160,40,.6,"sine",.2),sense:()=>tone(300,900,.5,"sine",.08)};
+function spatial(x,y,f,vol,type){if(!AC||!G)return;const m=G.mon,dx=x-m.x,dz=y-m.y,d=Math.hypot(dx,dz);if(d>11)return;const rel=Math.atan2(dz,dx)-m.dir;tone(f,f*.6,.07,type,vol*(1-d/11),Math.sin(rel))}
+
+/* ---------- state ---------- */
+let G=null;
+function newGame(){
+  const dm=field(MSTART.x,MSTART.y);
+  const far=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(walk(x,y)&&dm[idx(x,y)]>=9)far.push([x,y]);
+  const humans=[];const n=1+Math.floor(Math.random()*6);
+  PEOPLE.slice().sort(()=>Math.random()-.5).slice(0,n).forEach(([name,color],i)=>{let p,ok=false,tries=0;
+    while(!ok&&tries++<200){p=rnd(far);ok=humans.every(h=>Math.abs(h.tx-p[0])+Math.abs(h.ty-p[1])>(n>3?3:5))}
+    humans.push({i:PEOPLE.findIndex(p=>p[0]===name),name,color,x:p[0]+.5,y:p[1]+.5,tx:p[0],ty:p[1],nx:p[0],ny:p[1],dx:0,dy:1,state:"goal",flee:0,stam:D.stam,status:"alive",key:null,closet:-1,hide:0,beat:0,noise:0,talk:0,wander:null,ent:null});});
+  const spots=KEYSPOTS.slice().sort(()=>Math.random()-.5);const keys=[];
+  for(const s of spots){if(keys.length>=4)break;if(keys.every(k=>Math.abs(k.x-s[0])+Math.abs(k.y-s[1])>4))keys.push({i:keys.length,x:s[0],y:s[1],state:"floor"})}
+  const objs=[],cand=[];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(grid[idx(x,y)]!==FLOOR||dm[idx(x,y)]<4||Math.abs(x-APP.x)+Math.abs(y-APP.y)<3)continue;
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<W-1&&ny<H-1&&grid[idx(nx,ny)]===WALL){cand.push({x,y,dx,dy});break}}}
+  cand.sort(()=>Math.random()-.5);
+  for(const type of["breaker","charm","charm"]){const c=cand.find(c=>objs.every(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y)>5)&&keys.every(k=>Math.abs(k.x-c.x)+Math.abs(k.y-c.y)>2))||cand.find(c=>!objs.some(o=>o.x===c.x&&o.y===c.y));
+    objs.push({type,x:c.x,y:c.y,dx:c.dx,dy:c.dy,prog:0,need:type==="breaker"?4:3,done:false})}
+  G={t:0,keysIn:0,objs,open:false,over:false,shake:0,flash:0,
+    mon:{x:MSTART.x+.5,y:MSTART.y+.5,r:.3,dir:0,moving:false,speed:0},
+    ab:{dash:{cd:0,max:D.cds[0],act:0,len:1.4},dark:{cd:0,max:D.cds[1],act:0,len:8},sense:{cd:0,max:D.cds[2],act:0,len:3}},
+    humans,keys,rip:[],cl:closets.map(()=>({occ:null,res:null,prog:0,lock:false,shake:0})),msgs:[],msgT:0,dashNoise:0};
+  renderPeople();layoutObjs();snapCam=true;
+}
+
+const toast=document.getElementById("toast");
+function msg(s){G.msgs.push(s);if(G.msgs.length>3)G.msgs.splice(0,G.msgs.length-3)}
+function updMsg(dt){G.msgT-=dt;if(G.msgT<=0){if(G.msgs.length){toast.textContent=G.msgs.shift();toast.classList.add("on");G.msgT=2.1}else toast.classList.remove("on")}}
+
+/* ---------- humans ---------- */
+function stepField(h,f,tgt){const cur=f[idx(h.tx,h.ty)];if(cur===0)return false;let bv=cur,best=[];
+  for(const[dx,dy]of DIRS){const nx=h.tx+dx,ny=h.ty+dy;if(!inb(nx,ny))continue;const isT=tgt&&nx===tgt.x&&ny===tgt.y;if(!isT&&!walk(nx,ny))continue;
+    const v=f[idx(nx,ny)];if(v<0)continue;if(v<bv){bv=v;best=[[nx,ny]]}else if(v===bv&&best.length)best.push([nx,ny])}
+  if(!best.length)return false;const c=rnd(best);h.nx=c[0];h.ny=c[1];return true}
+function monTile(){return{x:Math.floor(G.mon.x),y:Math.floor(G.mon.y)}}
+function decide(h,dm){
+  const mt=monTile();
+  if(h.state==="flee"){
+    let bi=-1,bd=99;
+    G.cl.forEach((c,i)=>{if(c.occ||c.res||c.lock)return;const f=field(closets[i].x,closets[i].y);const dh=f[idx(h.tx,h.ty)],dmn=f[idx(mt.x,mt.y)];
+      if(dh>0&&dh<=5&&(dmn<0||dmn>dh+2)&&dh<bd){bd=dh;bi=i}});
+    if(bi>=0){h.state="tohide";h.closet=bi;G.cl[bi].res=h}
+  }
+  if(h.state==="tohide"){
+    const c=closets[h.closet],f=field(c.x,c.y);const dh=f[idx(h.tx,h.ty)],dmn=f[idx(mt.x,mt.y)];
+    if(G.cl[h.closet].lock||(dmn>=0&&dmn<=dh+1&&dh>1)){G.cl[h.closet].res=null;h.closet=-1;h.state="flee"}
+    else{stepField(h,f,c);if(h.nx===c.x&&h.ny===c.y)h.ent={x:h.tx,y:h.ty};return}
+  }
+  if(h.state==="flee"){
+    let best=null,bs=-1e9;
+    for(const[dx,dy]of DIRS){const nx=h.tx+dx,ny=h.ty+dy;if(!walk(nx,ny))continue;if(nx===mt.x&&ny===mt.y)continue;const v=dm[idx(nx,ny)];if(v<0)continue;
+      const s=v+Math.random()*.5-((dx===-Math.sign(h.dx)&&dx!==0)||(dy===-Math.sign(h.dy)&&dy!==0)?.3:0);if(s>bs){bs=s;best=[nx,ny]}}
+    if(best){h.nx=best[0];h.ny=best[1]}return}
+  if(G.open){stepField(h,gf(h,EX.x,EX.y),EX);return}
+  if(h.key){stepField(h,gf(h,APP.x,APP.y),APP);return}
+  let bt=null,bd=1e9;const cur=idx(h.tx,h.ty);
+  const carried=G.humans.filter(o=>o.key&&o.status==="alive").length;
+  const risk=(x,y)=>h.seen&&G.t-h.seen.t<25&&Math.hypot(x+.5-h.seen.x,y+.5-h.seen.y)<5?30:0;
+  if(G.keysIn+carried<KEYN)for(const k of G.keys){if(k.state!=="floor")continue;let d=field(k.x,k.y)[cur];if(d<0)continue;d+=risk(k.x,k.y);if(d<bd){bd=d;bt=k}}
+  for(const o of G.objs){if(o.done)continue;let d=field(o.x,o.y)[cur];if(d<0)continue;d+=risk(o.x,o.y);if(G.humans.some(q=>q!==h&&q.status==="alive"&&(q.goal===o||q.work===o)))d+=8;if(d<bd){bd=d;bt=o}}
+  h.goal=bt;
+  if(bt){h.wander=null;stepField(h,gf(h,bt.x,bt.y),null);return}
+  if(!h.wander||(h.wander.x===h.tx&&h.wander.y===h.ty)){let p;do{p={x:1+Math.random()*(W-2)|0,y:1+Math.random()*(H-2)|0}}while(!walk(p.x,p.y));h.wander=p}
+  stepField(h,field(h.wander.x,h.wander.y),null);
+}
+function arrive(h){
+  const g=grid[idx(h.tx,h.ty)];
+  if(g===CLOSET&&h.state==="tohide"){const c=G.cl[h.closet];c.res=null;c.occ=h;h.state="hidden";h.hide=D.hide[0]+Math.random()*(D.hide[1]-D.hide[0]);h.beat=0;return}
+  if(g===EXIT){h.status="escaped";msg(h.name+"が外へ逃げ出した…");SFX.escape();renderPeople();return}
+  if(!h.key&&G.keysIn+G.humans.filter(o=>o.key).length<KEYN){const k=G.keys.find(k=>k.state==="floor"&&k.x===h.tx&&k.y===h.ty);if(k){k.state="carried";h.key=k;msg(h.name+"が鍵を拾った");renderPeople()}}
+  if(h.key&&!G.open&&h.tx===APP.x&&h.ty===APP.y){h.key.state="used";h.key=null;G.keysIn++;SFX.key();renderPeople();msg(h.name+"が玄関に鍵を差した（"+G.keysIn+"/"+KEYN+"）");checkOpen()}
+  if(h.state==="goal"&&!h.key){const o=G.objs.find(o=>!o.done&&o.x===h.tx&&o.y===h.ty);if(o){h.state="work";h.work=o;h.wnoise=0;const ang=Math.atan2(o.dy,o.dx);h.dx=Math.cos(ang);h.dy=Math.sin(ang)}}
+}
+function checkOpen(){renderPeople();if(!G.open&&G.keysIn>=KEYN&&G.objs.every(o=>o.done)){G.open=true;msg("すべての封印が解けた。玄関が開いた！");SFX.door()}}
+function updHuman(h,dt,dm){
+  if(h.status!=="alive")return;const m=G.mon,dark=G.ab.dark.act>0;const dd=Math.hypot(m.x-h.x,m.y-h.y);
+  h.talk-=dt;
+  if(h.state==="hidden"){h.hide-=dt;
+    if(dd<2.8){h.beat-=dt;if(h.beat<=0){h.beat=1.1;G.rip.push({x:h.x,y:h.y,t:0,c:"beat"});G.cl[h.closet].shake=.3;tone(60,40,.15,"sine",.25)}}
+    if(h.hide<=0&&dd>5){const c=G.cl[h.closet];c.occ=null;h.closet=-1;h.state="goal";const e=h.ent||{x:closets[0].x,y:closets[0].y+1};h.tx=h.nx=e.x;h.ty=h.ny=e.y;h.x=e.x+.5;h.y=e.y+.5}
+    return}
+  const range=dark?2.6:D.sight,front=((m.x-h.x)*h.dx+(m.y-h.y)*h.dy)/(dd||1)>D.front;
+  if(dd<1.6||(dd<range&&(front||dd<2.6)&&los(h.x,h.y,m.x,m.y))){h.seen={x:m.x,y:m.y,t:G.t};
+    if(D.share)for(const q of G.humans)if(q!==h&&q.status==="alive"&&Math.hypot(q.x-h.x,q.y-h.y)<D.share){q.seen={x:m.x,y:m.y,t:G.t};if(q.state==="work"&&Math.hypot(q.x-m.x,q.y-m.y)<6){q.state="flee";q.work=null;q.flee=2}}if((h.state==="goal"||h.state==="work")&&h.talk<=0){msg(h.name+rnd(LINES));h.talk=7}h.flee=3.2;if(h.state==="goal"||h.state==="work"){h.state="flee";h.work=null}}
+  if(G.dashNoise>0&&dd<5.5){h.seen={x:m.x,y:m.y,t:G.t};h.flee=Math.max(h.flee,2.4);if(h.state==="goal"||h.state==="work"){h.state="flee";h.work=null}}
+  if(h.state==="work"){const o=h.work;h.running=false;h.stam=Math.min(D.stam,h.stam+dt*.45);
+    if(!o||o.done){h.state="goal";h.work=null;decide(h,dm);return}
+    o.prog+=dt*D.work;h.wnoise-=dt;if(h.wnoise<=0){h.wnoise=1;G.rip.push({x:h.x,y:h.y,t:0,c:"work"});spatial(h.x,h.y,o.type==="breaker"?90:600,.12,"square")}
+    if(o.prog>=o.need){o.done=true;h.state="goal";h.work=null;
+      if(o.type==="breaker"){msg(h.name+"がブレーカーを上げた");tone(80,160,.5,"sawtooth",.1)}else{const n=G.objs.filter(q=>q.type==="charm"&&q.done).length;msg(h.name+"がお札を剥がした（"+n+"/2）");tone(900,300,.3,"triangle",.08)}
+      checkOpen();decide(h,dm)}
+    return}
+  if(h.flee>0){h.flee-=dt;if(h.flee<=0&&h.state==="flee")h.state="goal"}
+  const run=h.state==="flee"||h.state==="tohide";let sp;h.running=false;
+  const rush=G.open&&h.state==="goal";
+  if(run||rush){if(h.stam>0){sp=(dark?.85:1)*D.run;h.stam-=dt;h.running=true;h.noise-=dt;if(h.noise<=0){h.noise=.45;G.rip.push({x:h.x,y:h.y,t:0,c:"step"});spatial(h.x,h.y,140,.18,"triangle")}}else sp=D.tired}
+  else{sp=(dark?.7:1)*D.walk;h.stam=Math.min(D.stam,h.stam+dt*.45)}
+  let step=sp*dt,guard=0;
+  while(step>0&&guard++<4&&h.status==="alive"&&h.state!=="hidden"){
+    const cx=h.nx+.5,cy=h.ny+.5,ex=cx-h.x,ey=cy-h.y,dl=Math.hypot(ex,ey);
+    if(dl<=step){h.x=cx;h.y=cy;step-=dl;h.tx=h.nx;h.ty=h.ny;arrive(h);if(h.status!=="alive"||h.state==="hidden"||h.state==="work")break;decide(h,dm);if(h.nx===h.tx&&h.ny===h.ty)break}
+    else{h.dx=ex/dl;h.dy=ey/dl;h.x+=h.dx*step;h.y+=h.dy*step;step=0}}
+}
+function caught(h){h.status="caught";h.work=null;if(h.key){const k=h.key;k.state="floor";k.x=h.tx;k.y=h.ty;if(!walk(k.x,k.y)&&h.ent){k.x=h.ent.x;k.y=h.ent.y}h.key=null;msg(h.name+"を捕まえた。鍵が床に落ちた")}else msg(h.name+"を捕まえた");
+  if(h.closet>=0){const c=G.cl[h.closet];if(c.res===h)c.res=null;if(c.occ===h)c.occ=null}
+  G.shake=.4;G.flash=1;SFX.catch();try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}renderPeople()}
+
+/* ---------- monster ---------- */
+function solidM(x,y){const tx=Math.floor(x),ty=Math.floor(y);if(!inb(tx,ty))return true;const g=grid[idx(tx,ty)];return g===WALL||g===CLOSET||g===EXIT}
+const hits=(x,y,r)=>solidM(x-r,y-r)||solidM(x+r,y-r)||solidM(x-r,y+r)||solidM(x+r,y+r);
+const input={jx:0,jy:0,keys:new Set()};let view="back",snapCam=true;
+function updMon(dt){const m=G.mon,k=input.keys;let ix=input.jx,iy=input.jy;
+  if(k.has("ArrowLeft")||k.has("KeyA"))ix-=1;if(k.has("ArrowRight")||k.has("KeyD"))ix+=1;if(k.has("ArrowUp")||k.has("KeyW"))iy-=1;if(k.has("ArrowDown")||k.has("KeyS"))iy+=1;
+  const sp=G.ab.dash.act>0?6:3;let vx=0,vz=0;
+  if(view==="back"){
+    m.dir+=Math.max(-1,Math.min(1,ix))*2.6*dt;
+    let f=Math.max(-.55,Math.min(1,-iy));if(Math.abs(f)<.12)f=0;
+    vx=Math.cos(m.dir)*f*sp;vz=Math.sin(m.dir)*f*sp;m.moving=f!==0;
+  }else{
+    const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}m.moving=l>.1;vx=ix*sp;vz=iy*sp;
+    if(m.moving){let d=Math.atan2(iy,ix)-m.dir;d=Math.atan2(Math.sin(d),Math.cos(d));m.dir+=d*Math.min(1,dt*12)}
+  }
+  m.speed=Math.hypot(vx,vz);
+  const nx=m.x+vx*dt;if(!hits(nx,m.y,m.r))m.x=nx;const ny=m.y+vz*dt;if(!hits(m.x,ny,m.r))m.y=ny;
+  if(G.ab.dash.act>0&&m.moving){G.dashNoise-=dt;if(G.dashNoise<=0){G.dashNoise=.3;G.rip.push({x:m.x,y:m.y,t:0,c:"dash"})}}else G.dashNoise=0;
+  for(const h of G.humans)if(h.status==="alive"&&h.state!=="hidden"&&Math.hypot(h.x-m.x,h.y-m.y)<D.catchR)caught(h);
+  G.cl.forEach((c,i)=>{const d=Math.hypot(closets[i].x+.5-m.x,closets[i].y+.5-m.y);
+    if(d<1.3){if(!c.lock){c.prog+=dt;if(c.prog>=.7){c.lock=true;c.prog=0;c.openT=.6;if(c.occ)caught(c.occ);else{msg("……空っぽだ");SFX.empty()}}}}
+    else{c.prog=0;if(d>2.2)c.lock=false}
+    c.shake=Math.max(0,c.shake-dt);c.openT=Math.max(0,(c.openT||0)-dt)});
+}
+function useAb(n){if(!G||G.over)return;const a=G.ab[n];if(a.cd>0)return;a.act=a.len;a.cd=a.max;
+  if(n==="dark"){msg("家中の灯りが消えた");SFX.dark()}if(n==="sense")SFX.sense()}
+
+/* ================= 3D ================= */
+const stage=document.getElementById("stage"),cv=document.getElementById("cv");
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){document.getElementById("panel").innerHTML='<h1>3D表示を開始できません</h1><p class="lead">この端末・ブラウザではWebGLが使えないようです。</p>';throw e}
+renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+const scene=new THREE.Scene();const BG=0x040306;scene.background=new THREE.Color(BG);scene.fog=new THREE.FogExp2(BG,.08);
+const camera=new THREE.PerspectiveCamera(68,1,.05,80);
+function tex(w,h,draw,rx,ry){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);return t}
+const floorTex=tex(256,256,(c,w,h)=>{for(let i=0;i<8;i++){const l=22+Math.random()*8;c.fillStyle=`hsl(22,32%,${l}%)`;c.fillRect(0,i*32,w,32);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(0,i*32,w,2);const o=(i*97)%256;c.fillRect(o,i*32,2,32);
+  c.strokeStyle="rgba(0,0,0,.12)";for(let j=0;j<5;j++){c.beginPath();c.moveTo(0,i*32+6+j*5);c.bezierCurveTo(80,i*32+4+j*5,170,i*32+9+j*5,256,i*32+6+j*5);c.stroke()}}},W/2,H/2);
+const wallTex=tex(128,256,(c,w,h)=>{c.fillStyle="#5a4848";c.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){c.fillStyle="rgba(40,20,24,.35)";c.fillRect(x,0,6,h*.62)}
+  c.fillStyle="rgba(120,90,70,.18)";for(let y=12;y<h*.62;y+=28)for(let x=8;x<w;x+=32){c.beginPath();c.arc(x,y,4,0,7);c.fill()}
+  c.fillStyle="#2e2018";c.fillRect(0,h*.62,w,h*.38);c.fillStyle="#5a4030";c.fillRect(0,h*.62,w,6);c.fillStyle="rgba(0,0,0,.3)";for(let x=0;x<w;x+=64)c.fillRect(x+6,h*.68,52,h*.27);
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(0,0,0,.45)");g.addColorStop(.3,"rgba(0,0,0,0)");c.fillStyle=g;c.fillRect(0,0,w,h)});
+const closetTex=tex(128,256,(c,w,h)=>{c.fillStyle="#5a3a24";c.fillRect(0,0,w,h);c.strokeStyle="#2a1a10";c.lineWidth=4;c.strokeRect(8,8,w/2-12,h-16);c.strokeRect(w/2+4,8,w/2-12,h-16);
+  c.strokeStyle="rgba(0,0,0,.3)";c.lineWidth=2;c.strokeRect(18,24,w/2-32,h*.4);c.strokeRect(w/2+14,24,w/2-32,h*.4);c.fillStyle="#c09050";c.fillRect(w/2-10,h/2,5,14);c.fillRect(w/2+5,h/2,5,14)});
+const glowTex=tex(64,64,(c,w,h)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,220,140,1)");g.addColorStop(1,"rgba(255,200,100,0)");c.fillStyle=g;c.fillRect(0,0,64,64)});
+const bangTex=tex(64,64,(c)=>{c.fillStyle="#fff";c.font="900 54px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("!",32,34)});
+const WH=2.4;
+// floor & ceiling
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,H,W,H),new THREE.MeshPhongMaterial({map:floorTex,shininess:18}));floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0,H/2);scene.add(floor);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshPhongMaterial({color:0x17110f}));ceil.rotation.x=Math.PI/2;ceil.position.set(W/2,WH,H/2);scene.add(ceil);
+// walls
+const wallCells=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=grid[idx(x,y)];if(g===WALL||g===EXIT)wallCells.push([x,y])}
+const walls=new THREE.InstancedMesh(new THREE.BoxGeometry(1,WH,1),new THREE.MeshPhongMaterial({map:wallTex,shininess:4}),wallCells.length);
+const tmp=new THREE.Object3D();wallCells.forEach(([x,y],i)=>{tmp.position.set(x+.5,WH/2,y+.5);tmp.updateMatrix();walls.setMatrixAt(i,tmp.matrix)});scene.add(walls);
+// door frames
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[idx(x,y)]===DOOR){const horiz=grid[idx(x-1,y)]===WALL;const lin=new THREE.Mesh(new THREE.BoxGeometry(horiz?1:.98,.35,horiz?.98:1),new THREE.MeshPhongMaterial({color:0x2a1c14}));lin.position.set(x+.5,WH-.175,y+.5);scene.add(lin)}
+// closets
+const closetMeshes=closets.map(c=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.92,2.05,.92),new THREE.MeshPhongMaterial({map:closetTex,shininess:10}));m.position.set(c.x+.5,1.025,c.y+.5);scene.add(m);return m});
+// exit door
+const exitMat=new THREE.MeshPhongMaterial({color:0x5a1418,emissive:0x000000});
+const exitDoor=new THREE.Mesh(new THREE.BoxGeometry(.9,2.15,.08),exitMat);exitDoor.position.set(EX.x+.5,1.075,EX.y-.04);scene.add(exitDoor);
+const lockMeshes=[0,1].map(i=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({color:0x240608}));s.position.set(EX.x+.5+(i-.5)*.2,1.3,EX.y-.1);scene.add(s);return s});
+const exitLight=new THREE.PointLight(0x9fc8ff,0,7,1.2);exitLight.position.set(EX.x+.5,1.6,EX.y-.7);scene.add(exitLight);
+// lights
+const hemi=new THREE.HemisphereLight(0x6a5e78,0x1a0f0f,.5);scene.add(hemi);
+const monLight=new THREE.PointLight(0xb85050,1.3,6.5,1.1);scene.add(monLight);
+// monster model
+function makeMonster(){const g=new THREE.Group();const black=new THREE.MeshPhongMaterial({color:0x050304,shininess:40,specular:0x331018});
+  const bodyG=new THREE.CylinderGeometry(.13,.42,1.55,12,4,true);const p=bodyG.attributes.position;for(let i=0;i<p.count;i++){if(p.getY(i)<-.7){p.setX(i,p.getX(i)*(.8+Math.random()*.5));p.setZ(i,p.getZ(i)*(.8+Math.random()*.5));p.setY(i,p.getY(i)-Math.random()*.08)}}
+  const body=new THREE.Mesh(bodyG,new THREE.MeshPhongMaterial({color:0x050304,side:THREE.DoubleSide}));body.position.y=.8;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),black);head.position.y=1.72;g.add(head);
+  const mask=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshPhongMaterial({color:0xddd3c4,shininess:30}));mask.scale.set(.85,1.15,.35);mask.position.set(0,1.72,.16);g.add(mask);
+  const eyeM=new THREE.MeshBasicMaterial({color:0xff1a28});[-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),eyeM);e.position.set(s*.07,1.76,.23);g.add(e)});
+  const mouth=new THREE.Mesh(new THREE.BoxGeometry(.1,.015,.01),new THREE.MeshBasicMaterial({color:0x200608}));mouth.position.set(0,1.6,.235);g.add(mouth);
+  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.2,1.45,0);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.02,1.1,6),black);arm.position.y=-.55;a.add(arm);
+    const hand=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,5),black);hand.position.y=-1.15;hand.rotation.x=Math.PI;a.add(hand);g.add(a);return a});
+  g.userData={arms,body,head,mask};scene.add(g);return g}
+const monster=makeMonster();
+// humans
+function makeHuman(h){const g=new THREE.Group();const col=new THREE.Color(h.color);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.17,.22,.85,12),new THREE.MeshPhongMaterial({color:col,emissive:col.clone().multiplyScalar(.12)}));body.position.y=.62;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.15,14,10),new THREE.MeshPhongMaterial({color:0xe0b898,emissive:0x1a120c}));head.position.y=1.22;g.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.155,14,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhongMaterial({color:0x1c1410}));hair.position.y=1.24;hair.rotation.x=-.25;g.add(hair);
+  const torch=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.2,8),new THREE.MeshPhongMaterial({color:0x222222}));torch.rotation.x=Math.PI/2;torch.position.set(.17,.85,.2);g.add(torch);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.04,10),new THREE.MeshBasicMaterial({color:0xfff2c0}));lens.position.set(.17,.85,.31);g.add(lens);
+  const key=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasicMaterial({color:0xf0c860}));key.position.y=1.6;g.add(key);
+  const bang=new THREE.Sprite(new THREE.SpriteMaterial({map:bangTex,color:0xffffff,transparent:true,depthTest:false,fog:false}));bang.scale.set(.4,.4,.4);bang.position.y=1.75;bang.renderOrder=5;g.add(bang);
+  scene.add(g);
+  const sl=new THREE.SpotLight(0xffeebb,1.7,10,.42,.55,1);scene.add(sl);scene.add(sl.target);
+  const gh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,1.3,12),new THREE.MeshBasicMaterial({color:0xff3040,transparent:true,opacity:.55,depthTest:false,fog:false}));gh.renderOrder=6;scene.add(gh);
+  return{g,body,key,bang,sl,gh,lens}}
+let hObjs=PEOPLE.map(([name,color])=>makeHuman({color}));
+// keys
+const keyObjs=[0,1,2,3,4].map(()=>{const g=new THREE.Group();const mat=new THREE.MeshPhongMaterial({color:0xd9b36a,emissive:0x6a4a10,shininess:80});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.08,.022,8,16),mat);ring.position.x=-.1;g.add(ring);const sh=new THREE.Mesh(new THREE.BoxGeometry(.2,.03,.03),mat);sh.position.x=.07;g.add(sh);const bit=new THREE.Mesh(new THREE.BoxGeometry(.03,.07,.03),mat);bit.position.set(.14,-.04,0);g.add(bit);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glow.scale.set(.9,.9,.9);g.add(glow);scene.add(g);return g});
+// mission objects
+const charmTex=tex(64,128,(c,w,h)=>{c.fillStyle="#efe6cf";c.fillRect(0,0,w,h);c.strokeStyle="#a01818";c.lineWidth=3;c.strokeRect(5,5,w-10,h-10);c.fillStyle="#a01818";c.font="700 22px serif";c.textAlign="center";["封","呪","禁"].forEach((t,i)=>c.fillText(t,w/2,36+i*32));c.beginPath();c.arc(w/2,h-16,7,0,7);c.fill()});
+const breaker=new THREE.Group();{const box=new THREE.Mesh(new THREE.BoxGeometry(.42,.56,.12),new THREE.MeshPhongMaterial({color:0x5a5f64,shininess:60}));breaker.add(box);
+  const lever=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.08),new THREE.MeshPhongMaterial({color:0x202020}));lever.position.set(0,-.05,.09);breaker.add(lever);breaker.userData.lever=lever;
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xff2020}));lamp.position.set(.13,.2,.07);breaker.add(lamp);breaker.userData.lamp=lamp;}
+scene.add(breaker);
+const charmMeshes=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.26,.5),new THREE.MeshPhongMaterial({map:charmTex,emissive:0x2a2418,side:THREE.DoubleSide}));scene.add(m);return m});
+function placeOnWall(m,o,y){m.position.set(o.x+.5+o.dx*.47,y,o.y+.5+o.dy*.47);m.rotation.set(0,Math.atan2(-o.dx,-o.dy),0)}
+function layoutObjs(){let ci=0;for(const o of G.objs){if(o.type==="breaker"){placeOnWall(breaker,o,1.35);o.mesh=breaker}else{const m=charmMeshes[ci++];placeOnWall(m,o,1.5);o.mesh=m}}}
+// ripples
+const ringGeo=new THREE.RingGeometry(.86,1,32);
+const ripPool=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=4;m.visible=false;scene.add(m);ripPool.push(m)}
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const mt=Math.max(4,Math.min(6,Math.floor(Math.min(w*.3/W,h*.3/H))));mm.width=W*mt*2;mm.height=H*mt*2;mm.style.width=W*mt+"px";mm.style.height=H*mt+"px";MT=mt}
+const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
+function updCam(dt){const m=G.mon,fx=Math.cos(m.dir),fz=Math.sin(m.dir);let px,py,pz,lx,ly,lz,dist=0;
+  if(view==="back"){const rx=-fz,rz=fx,o=.62;let d=.5;for(let s=.5;s<=2.5;s+=.1){const q=s/2.5*o;if(hits(m.x-fx*s+rx*q,m.y-fz*s+rz*q,.14))break;d=s}dist=d;const q=d/2.5*o;
+    px=m.x-fx*d+rx*q;py=1.75+d*.1;pz=m.y-fz*d+rz*q;lx=m.x+fx*2.4+rx*.15;ly=1.05;lz=m.y+fz*2.4+rz*.15}
+  else{px=m.x;py=10.5;pz=m.y+5.4;lx=m.x;ly=0;lz=m.y-.4;dist=9}
+  const k=snapCam?1:1-Math.exp(-dt*(view==="back"?10:6));snapCam=false;
+  camPos.x+=(px-camPos.x)*k;camPos.y+=(py-camPos.y)*k;camPos.z+=(pz-camPos.z)*k;camLook.x+=(lx-camLook.x)*k;camLook.y+=(ly-camLook.y)*k;camLook.z+=(lz-camLook.z)*k;
+  const s=G.shake*.15;camera.position.set(camPos.x+(Math.random()-.5)*s,camPos.y+(Math.random()-.5)*s,camPos.z+(Math.random()-.5)*s);camera.lookAt(camLook);
+  monster.visible=dist>1.15}
+function sync3D(dt){const t=G.t,m=G.mon,dark=G.ab.dark.act>0,sense=G.ab.sense.act>0;
+  const bob=m.moving?Math.sin(t*(m.speed>4?16:9))*.04:Math.sin(t*2)*.02;monster.position.set(m.x,bob,m.y);monster.rotation.y=Math.atan2(Math.cos(m.dir),Math.sin(m.dir));
+  monster.userData.arms.forEach((a,i)=>{a.rotation.x=m.moving?Math.sin(t*8+i*Math.PI)*.35-.15:Math.sin(t*1.5+i)*.06;a.rotation.z=(i?-1:1)*.08});
+  monLight.position.set(m.x,2,m.y);monLight.intensity=dark?.9:1.3;
+  hemi.intensity=dark?.2:.5;scene.fog.density=view==="top"?(dark?.07:.04):(dark?.13:.08);ceil.visible=view==="back";
+  hObjs.forEach(o=>{o.g.visible=false;o.sl.intensity=0;o.gh.visible=false});
+  G.humans.forEach(h=>{const o=hObjs[h.i],show=h.status==="alive"&&h.state!=="hidden";o.g.visible=show;
+    if(show){o.g.position.set(h.x,h.running?Math.abs(Math.sin(t*14))*.06:0,h.y);o.g.rotation.y=Math.atan2(h.dx,h.dy)}
+    o.key.visible=!!h.key;o.key.rotation.y=t*3;o.bang.visible=show&&(h.state==="flee"||h.state==="tohide");
+    const lit=show&&!dark;o.sl.intensity=lit?1.7*(.92+Math.random()*.08):0;o.lens.visible=!dark;o.sl.position.set(h.x+h.dy*.15,.9,h.y-h.dx*.15);o.sl.target.position.set(h.x+h.dx*4,.2,h.y+h.dy*4);
+    o.gh.visible=sense&&h.status==="alive";o.gh.position.set(h.x,.65,h.y)});
+  G.keys.forEach((k,i)=>{const o=keyObjs[i];o.visible=k.state==="floor";o.position.set(k.x+.5,.55+Math.sin(t*2+i)*.06,k.y+.5);o.rotation.y=t*1.6});
+  for(let i=0;i<5;i++)if(i>=G.keys.length)keyObjs[i].visible=false;
+  closetMeshes.forEach((c,i)=>{const s=G.cl[i];c.position.x=closets[i].x+.5+(s.shake>0||s.prog>0?(Math.random()-.5)*.04:0);c.scale.z=s.openT>0?.8:1});
+  lockMeshes.forEach((l,i)=>l.material.color.setHex(i<G.keysIn?0xf0c860:0x240608));
+  for(const o of G.objs){if(o.type==="breaker"){breaker.userData.lamp.material.color.setHex(o.done?0x40ff60:0xff2020);breaker.userData.lever.position.y=o.done?.09:-.05+(o.prog/o.need)*.1}
+    else{o.mesh.visible=!o.done;o.mesh.rotation.z=o.prog>0&&!o.done?Math.sin(t*20)*.04*(o.prog/o.need):0}}
+  exitMat.color.setHex(G.open?0xdfefff:0x5a1418);exitMat.emissive.setHex(G.open?0x6a8aa8:0);exitLight.intensity=G.open?1.8:0;exitDoor.position.z=G.open?EX.y+.3:EX.y-.04;
+  ripPool.forEach(r=>r.visible=false);G.rip.slice(-ripPool.length).forEach((r,i)=>{const p=ripPool[i];p.visible=true;p.position.set(r.x,.04,r.y);const s=.2+r.t*(r.c==="dash"?2.2:1.3);p.scale.set(s,s,s);
+    p.material.color.setHex(r.c==="step"?0xf0e8dc:r.c==="work"?0xf0c040:0xe02838);p.material.opacity=(1-r.t)*(r.c==="dash"?.4:.75)});
+}
+/* ---------- minimap ---------- */
+const mm=document.getElementById("mm"),mx=mm.getContext("2d");let MT=5;
+function drawMini(){const T=MT,m=G.mon;mx.setTransform(2,0,0,2,0,0);mx.clearRect(0,0,W*T,H*T);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=grid[idx(x,y)];if(g===WALL)continue;mx.fillStyle=g===CLOSET?"#6a4a30":g===EXIT?(G.open?"#cfe4ff":"#7a1a20"):"#2c2422";mx.fillRect(x*T,y*T,T,T)}
+  for(const k of G.keys)if(k.state==="floor"){mx.fillStyle="#f0c860";mx.beginPath();mx.arc((k.x+.5)*T,(k.y+.5)*T,T*.32,0,7);mx.fill()}
+  for(const o of G.objs){const cx=(o.x+.5+o.dx*.5)*T,cy=(o.y+.5+o.dy*.5)*T;mx.fillStyle=o.done?"#3a5a3a":o.type==="breaker"?"#7aa8d8":"#efe6cf";mx.fillRect(cx-T*.35,cy-T*.35,T*.7,T*.7);
+    if(o.prog>0&&!o.done){mx.strokeStyle="#f0c040";mx.lineWidth=1.5;mx.beginPath();mx.arc(cx,cy,T*.7,-Math.PI/2,-Math.PI/2+o.prog/o.need*Math.PI*2);mx.stroke()}}
+  for(const r of G.rip){mx.strokeStyle=r.c==="step"?`rgba(240,232,220,${1-r.t})`:r.c==="work"?`rgba(240,192,64,${1-r.t})`:`rgba(230,40,60,${1-r.t})`;mx.lineWidth=1;mx.beginPath();mx.arc(r.x*T,r.y*T,T*(.3+r.t),0,7);mx.stroke()}
+  const sense=G.ab.sense.act>0;
+  for(const h of G.humans){if(h.status!=="alive"||h.state==="hidden")continue;const vis=Math.hypot(h.x-m.x,h.y-m.y)<7&&los(m.x,m.y,h.x,h.y);
+    if(vis){mx.fillStyle=h.color;mx.beginPath();mx.arc(h.x*T,h.y*T,T*.4,0,7);mx.fill()}else if(sense){mx.strokeStyle="#ff4050";mx.lineWidth=1.5;mx.beginPath();mx.arc(h.x*T,h.y*T,T*.4,0,7);mx.stroke()}}
+  mx.save();mx.translate(m.x*T,m.y*T);mx.rotate(m.dir);mx.fillStyle="#ff3040";mx.beginPath();mx.moveTo(T*.6,0);mx.lineTo(-T*.4,-T*.38);mx.lineTo(-T*.4,T*.38);mx.closePath();mx.fill();mx.restore()}
+
+/* ---------- HUD ---------- */
+const peopleEl=document.getElementById("people"),misEl=document.getElementById("mis"),clockEl=document.getElementById("clock"),flashEl=document.getElementById("flash"),probe=document.getElementById("probe"),probeBar=probe.querySelector("i");
+function renderPeople(){peopleEl.innerHTML=G.humans.map(h=>`<span class="p ${h.status==="alive"?"":h.status} ${h.key?"key":""}" style="background:${h.color}" title="${h.name}">${h.name[0]}</span>`).join("");
+  const b=G.objs.filter(o=>o.type==="breaker"&&o.done).length,c=G.objs.filter(o=>o.type==="charm"&&o.done).length;
+  misEl.innerHTML=`<span class="m ${G.keysIn>=KEYN?"done":""}">鍵 ${G.keysIn}/${KEYN}</span><span class="m ${b>=1?"done":""}">ブレーカー ${b}/1</span><span class="m ${c>=2?"done":""}">お札 ${c}/2</span><span class="m exit ${G.open?"open":""}">玄関 ${G.open?"開":"閉"}</span>`}
+const btn={dash:document.getElementById("b-dash"),dark:document.getElementById("b-dark"),sense:document.getElementById("b-sense")};
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+function updHud(){clockEl.textContent=fmt(G.t);clockEl.style.color=G.open?"#f0a070":"";
+  for(const n in btn){const a=G.ab[n];btn[n].style.setProperty("--p",Math.max(0,a.cd/a.max));btn[n].classList.toggle("act",a.act>0)}
+  flashEl.style.opacity=G.flash;const pr=Math.max(...G.cl.map(c=>c.prog));probe.style.opacity=pr>0?1:0;probeBar.style.width=(pr/.7*100)+"%"}
+
+/* ---------- loop ---------- */
+let last=0;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(G&&!G.over){G.t+=dt;for(const n in G.ab){const a=G.ab[n];a.act=Math.max(0,a.act-dt);a.cd=Math.max(0,a.cd-dt)}
+    updMon(dt);const mt=monTile();const dm=bfs(mt.x,mt.y);for(const h of G.humans)updHuman(h,dt,dm);
+    for(const r of G.rip)r.t+=dt*1.2;G.rip=G.rip.filter(r=>r.t<1);G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt*1.6);
+    updMsg(dt);updHud();
+    if(G.humans.some(h=>h.status==="escaped")||G.humans.every(h=>h.status==="caught"))end()}
+  else if(G){G.t+=dt*.3;G.mon.dir+=dt*.15}
+  if(G){updCam(dt);sync3D(dt);drawMini();renderer.render(scene,camera)}
+  requestAnimationFrame(frame)}
+
+/* ---------- screens ---------- */
+const ov=document.getElementById("ov"),panel=document.getElementById("panel");
+function end(){G.over=true;const n=G.humans.length,c=G.humans.filter(h=>h.status==="caught").length,win=c===n;
+  const esc=G.humans.filter(h=>h.status==="escaped").map(h=>h.name);
+  const b=G.objs.filter(o=>o.done).length+G.keysIn,total=KEYN+G.objs.length;
+  const rank=win?(G.t<90?"見事な狩りだ。誰も帰らなかった":G.t<200?"この家からは、誰も出られない":"長い夜だった。だが誰も帰さなかった"):"扉の向こうに、朝の光が見えた";
+  const log=[`難易度 ${D.name}・経過時間 ${fmt(G.t)}`,`人間のミッション進行 ${b}/${total}`];if(esc.length)log.unshift("脱出："+esc.join("、"));
+  panel.innerHTML=`<h1 style="text-align:center">${win?"勝利":"敗北"}</h1><div class="res">${c}<small> / ${n}人 捕獲</small></div><div class="rank">${rank}</div><div class="log">${log.join("<br>")}</div><button class="go" id="again">もう一度、夜を始める</button><button class="go sub" id="title">難易度を変える</button>`;
+  ov.hidden=false;toast.classList.remove("on");document.getElementById("again").onclick=start;document.getElementById("title").onclick=()=>{panel.innerHTML=introHTML;bindIntro()}}
+function start(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){AC=null}
+  newGame();ov.hidden=true;msg(G.humans.length+"人が家に迷い込んだ："+G.humans.map(h=>h.name).join("、"))}
+const NOTES={normal:"人間の視界は前方のみ。能力の再使用も早い。",hard:"人間は広い視界で素早く、仲間に家主の居場所を叫んで知らせる。",nightmare:"人間は家中に危険を知らせ、走りも作業も速い。捕まえられる距離も狭い。"};
+const introHTML=panel.innerHTML;
+function bindIntro(){panel.querySelectorAll(".diff button").forEach(b=>{b.classList.toggle("on",b.dataset.d===DK);b.onclick=()=>{DK=b.dataset.d;D=DIFF[DK];try{localStorage.setItem("ieDiff",DK)}catch(e){}bindIntro()}});
+  document.getElementById("dnote").textContent=NOTES[DK];document.getElementById("start").onclick=start}
+bindIntro();
+const viewBtn=document.getElementById("view");
+function toggleView(){view=view==="back"?"top":"back";viewBtn.textContent=view==="back"?"見下ろし":"背後視点";snapCam=true}
+viewBtn.onclick=toggleView;
+
+/* ---------- input ---------- */
+const joy=document.getElementById("joy"),knob=document.getElementById("knob");let jid=null;
+function jmove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const l=Math.hypot(dx,dy),mxr=46;if(l>mxr){dx=dx/l*mxr;dy=dy/l*mxr}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;input.jx=l>6?dx/mxr:0;input.jy=l>6?dy/mxr:0}
+joy.addEventListener("pointerdown",e=>{jid=e.pointerId;joy.setPointerCapture(jid);jmove(e);e.preventDefault()});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===jid)jmove(e)});
+const jend=e=>{if(e.pointerId!==jid)return;jid=null;input.jx=input.jy=0;knob.style.transform=""};
+joy.addEventListener("pointerup",jend);joy.addEventListener("pointercancel",jend);
+for(const n in btn)btn[n].addEventListener("pointerdown",e=>{e.preventDefault();useAb(n)});
+addEventListener("keydown",e=>{input.keys.add(e.code);if(e.code==="ShiftLeft"||e.code==="ShiftRight")useAb("dash");if(e.code==="Space"){useAb("dark");e.preventDefault()}if(e.code==="KeyE")useAb("sense");if(e.code==="KeyC")toggleView();if(e.code.startsWith("Arrow"))e.preventDefault()});
+addEventListener("keyup",e=>input.keys.delete(e.code));
+addEventListener("blur",()=>input.keys.clear());
+new ResizeObserver(resize).observe(stage);
+newGame();G.over=true;resize();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

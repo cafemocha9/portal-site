@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あかちゃんおせわ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい子ども部屋。急かすけど怒らない、ほほえましい緊張感
+   IDEA: 夕方のベビールームを上からのぞく、おもちゃ箱のようなジオラマ
+   PICTURE: 3Dの部屋そのもの。赤ちゃんと5つのお世話道具、右にやることリスト
+   COLOUR and TYPE: ピーチの壁＋木の床、要素ごとの色ドット、珊瑚色アクセント / M PLUS Rounded 1c
+   LAYOUT: 左=3D舞台（上にHUD）、右=やることリスト。スマホでも右列を維持 */
+:root{color-scheme:light dark;--bg:light-dark(#fbeee4,#1b1824);--panel:light-dark(#fffaf5,#252131);--ink:light-dark(#3a2a24,#f3e9e2);--sub:light-dark(#8a7268,#b9a9b5);--line:light-dark(#efd9cb,#3a3346);--acc:#e8615a;--deep:light-dark(#2c4c8c,#9fb6ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{display:grid;grid-template-columns:minmax(0,1fr) clamp(148px,36vw,310px);height:100dvh}
+#stage{position:relative;overflow:hidden;touch-action:manipulation}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3}
+.pill{background:light-dark(#fffaf5e8,#252131e8);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 6px #0002}
+.mood{display:flex;align-items:center;gap:8px}
+.meter{width:clamp(56px,12vw,120px);height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter u{display:block;height:100%;width:70%;background:var(--acc);border-radius:9px;transition:width .3s,background .3s}
+.lbl{position:absolute;z-index:2;transform:translate(-50%,-100%);background:light-dark(#fffaf5,#2b2638);color:var(--ink);border:2px solid var(--c);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0003;min-height:28px}
+.fx{position:absolute;z-index:4;transform:translate(-50%,-100%);font-weight:800;font-size:20px;color:var(--c,#e8615a);text-shadow:0 2px 0 #fff,0 0 8px #fff8;pointer-events:none;animation:up 1.2s ease-out forwards;white-space:nowrap}
+@keyframes up{from{opacity:0;margin-top:10px}15%{opacity:1}to{opacity:0;margin-top:-60px}}
+#panel{background:var(--panel);border-left:2px solid var(--line);display:flex;flex-direction:column;padding:12px clamp(8px,1.6vw,16px);gap:10px;overflow:hidden}
+#panel h2{margin:0;font-size:clamp(15px,2.4vw,20px);font-weight:800;line-height:1.2}
+#list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto}
+.item{border-radius:14px;background:light-dark(#fff,#1d1a27);border:2px solid var(--line);padding:8px 10px 10px;position:relative;animation:pop .35s ease-out}
+.item::before{content:"";position:absolute;left:10px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--c)}
+.item b{display:block;padding-left:18px;font-size:clamp(13px,2vw,16px);line-height:1.3}
+.item span{display:block;font-size:13px;color:var(--sub);line-height:1.3;margin-top:2px}
+.item i{display:block;height:7px;border-radius:7px;background:var(--line);margin-top:7px;overflow:hidden}
+.item i u{display:block;height:100%;background:var(--c);border-radius:7px}
+.item.hurry{border-color:var(--acc);animation:shake .5s infinite}
+.item.gone{opacity:0;transform:scale(.9);transition:.3s}
+@keyframes pop{from{transform:translateX(30px);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+#empty{color:var(--sub);font-size:13px;text-align:center;padding:16px 0}
+.card{border-top:2px dashed var(--line);padding-top:10px;font-size:13px;line-height:1.45}
+.card strong{font-size:15px;display:block;color:var(--deep)}
+#ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:light-dark(#fbeee4cc,#1b1824cc);backdrop-filter:blur(4px);padding:16px}
+#ov[hidden]{display:none}
+.box{background:var(--panel);border-radius:24px;padding:clamp(20px,4vw,34px);max-width:440px;width:100%;text-align:center;box-shadow:0 10px 40px #0003;border:2px solid var(--line)}
+.box h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.box p{margin:6px 0;color:var(--sub);font-size:15px}
+.who{background:var(--bg);border-radius:16px;padding:12px;margin:14px 0;text-align:left}
+.who strong{font-size:18px;color:var(--deep)}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:999px;padding:10px 26px;min-height:48px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 4px 0 #b9443f}
+button.ghost{background:var(--line);color:var(--ink);box-shadow:0 4px 0 light-dark(#dcc2b2,#16131d)}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible,.lbl:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.stats div{background:var(--bg);border-radius:12px;padding:8px 4px;font-size:12px;color:var(--sub)}
+.stats b{display:block;font-size:22px;color:var(--ink)}
+@media(max-width:600px){.pill{font-size:12px;padding:3px 9px}.item{padding:7px 8px 9px}.lbl{font-size:12px;padding:1px 8px;min-height:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ポータル版の修正：横向きで「はじめる」が画面外に出てスクロールできなかったため */
+#ov{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;place-items:start center}
+#ov>*{margin:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div class="hud">
+      <div class="pill mood">ごきげん <span class="meter"><u id="moodBar"></u></span></div>
+      <div class="pill" id="time">のこり 2:00</div>
+      <div class="pill" id="score">0 てん</div>
+    </div>
+  </div>
+  <aside id="panel">
+    <h2>やることリスト</h2>
+    <ol id="list"></ol>
+    <div id="empty">いまはごきげん。つぎを待とう</div>
+    <div class="card" id="card"></div>
+  </aside>
+</div>
+<div id="ov"><div class="box" id="box"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const DAY = 120;
+const TASKS = {
+  milk:  {need:'おなかすいた！', act:'ミルクをあげよう', obj:'ミルク', c:'#f2a03d', t:14, fx:'ごくごく♪'},
+  diaper:{need:'おむつがきもちわるい', act:'おむつをかえよう', obj:'おむつ', c:'#4f8fd6', t:14, fx:'すっきり！'},
+  hug:   {need:'さみしいよ…', act:'赤ちゃんをだっこ', obj:'だっこ', c:'#e8615a', t:12, fx:'ぎゅー♡'},
+  play:  {need:'たいくつ〜', act:'おもちゃであそぼう', obj:'おもちゃ', c:'#d9b21f', t:15, fx:'きゃっきゃっ'},
+  sleep: {need:'ねむたい…', act:'ベッドでねんね', obj:'ベッド', c:'#7a63c9', t:16, fx:'すやすや…'},
+  bath:  {need:'あせでべたべた', act:'おふろに入れよう', obj:'おふろ', c:'#39a9b5', t:18, fx:'ぽかぽか〜'}
+};
+const PERS = [
+  {name:'くいしんぼう', desc:'すぐおなかがすく子。ミルクの時間がみじかめ。', w:{milk:3.2}, tk:{milk:.8}, time:1, rate:1},
+  {name:'あまえんぼう', desc:'だっこが大好き。お世話のあとに甘えてくることも。', w:{hug:3}, tk:{hug:.85}, time:1, rate:1, chain:true},
+  {name:'ねむりんぼう', desc:'よくねむくなる子。ねかしつけを忘れずに。', w:{sleep:3.2}, tk:{}, time:1.05, rate:1.05},
+  {name:'わんぱく', desc:'元気いっぱい。あそびたがりで、お世話の回数も多め。', w:{play:3}, tk:{play:.85}, time:.95, rate:.82},
+  {name:'きれいずき', desc:'よごれが苦手。おむつとおふろが急ぎめ。', w:{diaper:2.4,bath:2.4}, tk:{diaper:.8,bath:.8}, time:1, rate:1},
+  {name:'のんびりや', desc:'おっとりした子。少しゆっくり待ってくれる。', w:{}, tk:{}, time:1.3, rate:1.2}
+];
+const NAMES = ['ひなた','そら','こはる','ゆい','はると','りく','めい','いつき','さく','つむぎ'];
+const SUITS = ['#f6b3c4','#a9cdf2','#f7d774','#b9e0b1','#cdb8ef','#ffc49a'];
+const $ = s => document.querySelector(s);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const lerp = (a,b,k) => a+(b-a)*Math.min(1,Math.max(0,k));
+
+/* ---------- 3D scene ---------- */
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f4d6c4');
+const cam = new THREE.PerspectiveCamera(42,1,.1,100);
+scene.add(new THREE.HemisphereLight('#fff6ee','#c99c7c',.75));
+const sun = new THREE.DirectionalLight('#fff1dc',.75);
+sun.position.set(4,9,5); sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});
+scene.add(sun);
+
+const M = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
+function mk(geo,mat,x=0,y=0,z=0,p){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;if(p)p.add(m);return m;}
+const hitMat = new THREE.MeshBasicMaterial({visible:false});
+
+// room
+const floor = mk(new THREE.PlaneGeometry(40,40),M('#e3bb93'),0,0,0,scene); floor.rotation.x=-Math.PI/2;
+for(let i=-10;i<=10;i++){const l=mk(new THREE.BoxGeometry(.02,.005,40),M('#d1a77d'),i*.9,.003,0,scene);l.castShadow=false;}
+const wall = mk(new THREE.PlaneGeometry(40,14),M('#f4d6c4'),0,7,-5.2,scene);
+const win = mk(new THREE.PlaneGeometry(2.6,1.8),M('#fff3d6',{emissive:'#ffe2a8',emissiveIntensity:.6}),-2.4,2.6,-5.18,scene);
+mk(new THREE.BoxGeometry(2.8,.12,.1),M('#fff'),-2.4,1.66,-5.12,scene);
+mk(new THREE.BoxGeometry(.08,1.8,.06),M('#fff'),-2.4,2.6,-5.14,scene);
+const rug = mk(new THREE.CircleGeometry(2.4,48),M('#fff1e6'),0,.01,.3,scene); rug.rotation.x=-Math.PI/2;
+const rugRing = mk(new THREE.TorusGeometry(2.4,.06,8,64),M('#f2a3a0'),0,.02,.3,scene); rugRing.rotation.x=-Math.PI/2;
+
+// baby
+const baby = new THREE.Group(); scene.add(baby);
+const skin = M('#ffdcc4',{roughness:.6});
+const suitMat = M('#f6b3c4');
+const body = mk(new THREE.SphereGeometry(.62,32,24),suitMat,0,.58,0,baby); body.scale.set(1,.85,.9);
+const head = new THREE.Group(); head.position.y=1.42; baby.add(head);
+mk(new THREE.SphereGeometry(.55,32,24),skin,0,0,0,head);
+const hair = mk(new THREE.SphereGeometry(.16,16,12),M('#7a4b33'),0,.52,.05,head); hair.scale.set(1,.6,1.3);
+const eyes=[-.19,.19].map(x=>mk(new THREE.SphereGeometry(.07,16,12),M('#2a1a14',{roughness:.3}),x,.06,.5,head));
+[-.33,.33].forEach(x=>{const c=mk(new THREE.SphereGeometry(.1,16,12),M('#ff9fa6'),x,-.1,.42,head);c.scale.z=.4;});
+const mouth = mk(new THREE.SphereGeometry(.07,16,12),M('#b8424a'),0,-.17,.52,head); mouth.scale.set(1,.5,.5);
+const tears=[-.2,.2].map(x=>{const t=mk(new THREE.SphereGeometry(.05,10,8),M('#7cc8ff',{roughness:.1}),x,-.05,.52,head);t.visible=false;return t;});
+const arms=[-1,1].map(s=>mk(new THREE.SphereGeometry(.2,16,12),skin,s*.6,.78,.15,baby));
+[-1,1].forEach(s=>mk(new THREE.SphereGeometry(.22,16,12),suitMat,s*.3,.2,.4,baby));
+const babyHit = mk(new THREE.SphereGeometry(1,8,6),hitMat,0,1,0,baby); babyHit.userData.key='hug';
+
+// props
+const props = {};
+function prop(key,build,labelY,hitR){
+  const g=new THREE.Group(); build(g); scene.add(g);
+  const h=mk(new THREE.SphereGeometry(hitR,8,6),hitMat,0,labelY*.55,0,g); h.userData.key=key;
+  props[key]={g,labelY,hit:h};
+}
+prop('milk',g=>{
+  mk(new THREE.BoxGeometry(1.2,.1,.9),M('#c98c5a'),0,.7,0,g);
+  [[-.5,-.35],[.5,-.35],[-.5,.35],[.5,.35]].forEach(([x,z])=>mk(new THREE.CylinderGeometry(.05,.05,.7,10),M('#b37a4b'),x,.35,z,g));
+  mk(new THREE.CylinderGeometry(.15,.15,.46,20),M('#ffffff',{transparent:true,opacity:.85,roughness:.2}),0,.98,0,g);
+  mk(new THREE.CylinderGeometry(.13,.13,.32,20),M('#fffbef'),0,.93,0,g);
+  mk(new THREE.CylinderGeometry(.16,.16,.08,20),M('#f2a03d'),0,1.24,0,g);
+  mk(new THREE.SphereGeometry(.08,14,10),M('#f6c27b'),0,1.32,0,g);
+},1.6,.9);
+prop('diaper',g=>{
+  [0,1,2].forEach(i=>{
+    const d=mk(new THREE.BoxGeometry(.72,.17,.5),M('#ffffff',{roughness:.9}),0,.09+i*.18,0,g); d.rotation.y=(i-1)*.18;
+    mk(new THREE.BoxGeometry(.74,.06,.12),M(i%2?'#a9cdf2':'#4f8fd6'),0,.09+i*.18,.2,g).rotation.y=(i-1)*.18;
+  });
+},1.05,.75);
+prop('play',g=>{
+  const r=new THREE.Group(); r.position.y=.2; r.rotation.z=1.3; g.add(r);
+  mk(new THREE.CylinderGeometry(.05,.05,.55,10),M('#e8615a'),0,-.25,0,r);
+  mk(new THREE.SphereGeometry(.22,20,16),M('#f7d33a',{roughness:.35}),0,.12,0,r);
+  mk(new THREE.TorusGeometry(.23,.035,8,24),M('#e8615a'),0,.12,0,r);
+  [['#4f8fd6',.45,.3],['#7cc47f',.55,-.25],['#e8615a',.55,.03]].forEach(([c,x,z],i)=>{
+    const b=mk(new THREE.BoxGeometry(.26,.26,.26),M(c),x,.13+(i==2?.26:0),z,g); b.rotation.y=i*.5;});
+},.95,.75);
+prop('sleep',g=>{
+  const wood=M('#ffffff',{roughness:.5});
+  mk(new THREE.BoxGeometry(1.7,.22,1.02),M('#fff7f0'),0,.55,0,g);
+  mk(new THREE.BoxGeometry(1.1,.08,.9),M('#a99be0'),.2,.7,0,g);
+  mk(new THREE.BoxGeometry(.38,.12,.6),M('#ffffff'),-.55,.71,0,g);
+  [[-.85,-.5],[.85,-.5],[-.85,.5],[.85,.5]].forEach(([x,z])=>mk(new THREE.CylinderGeometry(.06,.06,1.3,10),wood,x,.65,z,g));
+  [-.5,.5].forEach(z=>{mk(new THREE.BoxGeometry(1.7,.06,.06),wood,0,1.22,z,g);mk(new THREE.BoxGeometry(1.7,.06,.06),wood,0,.42,z,g);
+    for(let i=-6;i<=6;i++)mk(new THREE.CylinderGeometry(.02,.02,.8,6),wood,i*.12,.82,z,g);});
+  [-.85,.85].forEach(x=>mk(new THREE.BoxGeometry(.06,.06,1.02),wood,x,1.22,0,g));
+},1.85,1);
+prop('bath',g=>{
+  mk(new THREE.CylinderGeometry(.72,.6,.6,32,1,true),M('#ffffff',{side:THREE.DoubleSide,roughness:.3}),0,.3,0,g);
+  mk(new THREE.CylinderGeometry(.6,.6,.04,32),M('#ffffff'),0,.02,0,g);
+  mk(new THREE.TorusGeometry(.72,.06,10,40),M('#39a9b5'),0,.6,0,g).rotation.x=-Math.PI/2;
+  const w=mk(new THREE.CircleGeometry(.68,32),M('#8fd6e0',{roughness:.1}),0,.46,0,g); w.rotation.x=-Math.PI/2;
+  for(let i=0;i<9;i++){const a=i*2.4,r=.2+(i%3)*.15;mk(new THREE.SphereGeometry(.09+(i%3)*.03,12,8),M('#ffffff',{roughness:.2}),Math.cos(a)*r,.5,Math.sin(a)*r,g);}
+  mk(new THREE.SphereGeometry(.12,14,10),M('#f7d33a'),.25,.55,.2,g);
+  mk(new THREE.SphereGeometry(.08,12,8),M('#f7d33a'),.33,.68,.2,g);
+},1.2,.85);
+
+// labels
+const labels = {};
+[...Object.keys(props),'hug'].forEach(k=>{
+  const d=document.createElement('div'); d.className='lbl'; d.tabIndex=0;
+  d.style.setProperty('--c',TASKS[k].c); d.textContent=TASKS[k].obj;
+  d.addEventListener('click',e=>{e.stopPropagation();act(k);});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter')act(k);});
+  stage.appendChild(d); labels[k]=d;
+});
+
+let portrait=false;
+function layout(){
+  const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h)return;
+  renderer.setSize(w,h,false); cam.aspect=w/h;
+  portrait = w/h<.95;
+  const L = portrait
+    ? {milk:[-1.35,-1.5,Math.PI/2],sleep:[1.4,-1.7,Math.PI/2],bath:[0,-3.3,0],diaper:[-1.25,2.1,0],play:[1.2,2.1,0]}
+    : {milk:[-2.9,-.5,0],sleep:[2.7,-1.6,-.3],bath:[-.4,-2.9,0],diaper:[-2.3,2.0,.3],play:[2.3,2.0,-.3]};
+  for(const k in L){props[k].g.position.set(L[k][0],0,L[k][1]);props[k].g.rotation.y=L[k][2];}
+  baby.position.set(0,0,portrait?.4:.3);
+  rug.scale.setScalar(portrait?.85:1); rugRing.scale.setScalar(portrait?.85:1);
+  const halfW=portrait?2.3:3.7, z0=portrait?-4:-3.6, z1=portrait?2.7:2.7;
+  const e=(portrait?60:42)*Math.PI/180, t=Math.tan(21*Math.PI/180);
+  const d=Math.max((halfW+.3)/(t*cam.aspect), ((z1-z0)/2*Math.sin(e)+1.3)/t);
+  const tz=(z0+z1)/2;
+  cam.position.set(0,.7+Math.sin(e)*d,tz+Math.cos(e)*d); cam.lookAt(0,.7,tz);
+  cam.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(layout); ro.observe(stage);
+
+/* ---------- audio ---------- */
+let ac=null;
+function tone(f,d=.12,type='sine',when=0,vol=.12){
+  if(!ac)return; const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+
+/* ---------- game ---------- */
+let G=null, uid=0, P=null, kid=null;
+const list=$('#list');
+
+function roll(){
+  P=rnd(PERS); kid={name:rnd(NAMES),suit:rnd(SUITS)};
+  suitMat.color.set(kid.suit);
+}
+function showStart(){
+  $('#box').innerHTML=`<h1>あかちゃん<br>おせわ</h1>
+  <p>右のやることリストを見て、部屋の中の道具をタップしてお世話しよう。</p>
+  <div class="who"><strong>きょうの赤ちゃん：${kid.name}ちゃん</strong><br>せいかく：<b>${P.name}</b><br><span style="color:var(--sub);font-size:14px">${P.desc}</span></div>
+  <p style="font-size:13px">赤ちゃんをタップすると「だっこ」。まちがえたり、時間切れになるとごきげんが下がるよ。</p>
+  <div class="btns"><button class="ghost" id="re">ほかの子にする</button><button id="go">はじめる</button></div>`;
+  $('#ov').hidden=false;
+  $('#re').onclick=()=>{roll();showStart();};
+  $('#go').onclick=start;
+}
+function start(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+  list.innerHTML='';
+  G={t:0,mood:70,score:0,tasks:[],spawn:1.2,busy:0,combo:0,done:0,missed:0,run:true,face:'idle',faceT:0,look:null};
+  $('#card').innerHTML=`<strong>${kid.name}ちゃん</strong>せいかく：${P.name}<br><span style="color:var(--sub)">${P.desc}</span>`;
+  $('#ov').hidden=true;
+  spawn();
+}
+function spawn(forceKey){
+  const active=new Set(G.tasks.map(t=>t.key));
+  let key=forceKey;
+  if(!key){
+    const c=Object.keys(TASKS).filter(k=>!active.has(k)); if(!c.length)return;
+    let sum=0; const ws=c.map(k=>(sum+=P.w[k]||1));
+    const r=Math.random()*sum; key=c[ws.findIndex(w=>r<w)];
+  } else if(active.has(key)) return;
+  const T=TASKS[key], dl=T.t*P.time*(P.tk[key]||1)*lerp(1,.78,G.t/DAY);
+  const el=document.createElement('li'); el.className='item'; el.style.setProperty('--c',T.c);
+  el.innerHTML=`<b>${T.need}</b><span>→ ${T.act}</span><i><u></u></i>`;
+  list.appendChild(el);
+  G.tasks.push({id:++uid,key,dl,left:dl,el,bar:el.querySelector('u')});
+  tone(880,.08,'triangle'); tone(1100,.1,'triangle',.08);
+}
+function drop(task){
+  G.tasks=G.tasks.filter(t=>t!==task);
+  task.el.classList.add('gone'); setTimeout(()=>task.el.remove(),300);
+}
+function act(key){
+  if(!G||!G.run||G.busy>0)return;
+  const task=G.tasks.find(t=>t.key===key);
+  const pos = key==='hug'?baby.position:props[key].g.position;
+  if(task){
+    const pts=Math.round((50+100*task.left/task.dl)*(1+Math.min(G.combo,10)*.1));
+    G.score+=pts; G.combo++; G.done++; G.mood=Math.min(100,G.mood+8);
+    drop(task); G.busy=.9; G.face=key==='sleep'?'sleep':'happy'; G.faceT=1.4; G.look=pos;
+    fx(TASKS[key].fx,TASKS[key].c); if(G.combo>2)setTimeout(()=>fx(G.combo+'コンボ！','#2c4c8c'),300);
+    tone(660,.1,'sine'); tone(990,.16,'sine',.1);
+    if(P.chain&&key!=='hug'&&Math.random()<.35)setTimeout(()=>G&&G.run&&spawn('hug'),1500);
+  } else {
+    G.mood-=6; G.combo=0; G.face='cry'; G.faceT=1; G.look=pos;
+    fx('それじゃないよ〜','#8a7268'); tone(220,.25,'square',0,.06);
+  }
+}
+function miss(task){
+  G.mood-=16; G.combo=0; G.missed++; G.face='cry'; G.faceT=1.6;
+  drop(task); fx('えーん！','#e8615a'); tone(500,.15,'sawtooth',0,.05); tone(350,.25,'sawtooth',.15,.05);
+}
+function fx(text,c){
+  const d=document.createElement('div'); d.className='fx'; d.textContent=text; d.style.setProperty('--c',c);
+  const v=new THREE.Vector3(baby.position.x,2.4,baby.position.z).project(cam);
+  d.style.left=(v.x*.5+.5)*stage.clientWidth+'px'; d.style.top=(-v.y*.5+.5)*stage.clientHeight+'px';
+  stage.appendChild(d); setTimeout(()=>d.remove(),1200);
+}
+function end(){
+  G.run=false;
+  const rate=G.done+G.missed?Math.round(G.done/(G.done+G.missed)*100):0;
+  const rank=G.mood<=0?'ちょっとひと休み':G.score>=5000?'おせわマスター':G.score>=3200?'たよれるおせわ係':G.score>=1600?'がんばりやさん':'これからのびる';
+  $('#box').innerHTML=`<h1>${G.mood<=0?'ないちゃった…':'1日おつかれさま！'}</h1>
+  <p>${kid.name}ちゃん（${P.name}）のお世話けっか</p>
+  <div class="stats"><div><b>${G.score}</b>てん</div><div><b>${G.done}</b>できた</div><div><b>${rate}%</b>せいこう</div></div>
+  <div class="who"><strong>${rank}</strong><br><span style="color:var(--sub);font-size:14px">${G.missed?'まにあわなかったお世話：'+G.missed+'回。':'時間切れゼロ！'}つぎはべつの赤ちゃんが来るかも。</span></div>
+  <div class="btns"><button class="ghost" id="same">同じ子でもう一回</button><button id="next">つぎの赤ちゃん</button></div>`;
+  $('#ov').hidden=false;
+  $('#same').onclick=()=>{suitMat.color.set(kid.suit);showStart();};
+  $('#next').onclick=()=>{roll();showStart();};
+  tone(523,.2);tone(659,.2,'sine',.15);tone(784,.35,'sine',.3);
+}
+
+/* ---------- input ---------- */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null;
+const hits=()=>[babyHit,...Object.values(props).map(p=>p.hit)];
+stage.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+stage.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>12)return; down=null;
+  const r=renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,cam);
+  const h=ray.intersectObjects(hits(),false)[0];
+  if(h)act(h.object.userData.key);
+});
+
+/* ---------- loop ---------- */
+let last=performance.now(), blink=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; const s=now/1000;
+  if(G&&G.run){
+    if(G.busy>0) G.busy-=dt;
+    else{
+      G.t+=dt; G.spawn-=dt;
+      if(G.spawn<=0){ if(G.tasks.length<4)spawn(); G.spawn=lerp(4.8,2.5,G.t/DAY)*P.rate*(.8+Math.random()*.4); }
+      for(const t of [...G.tasks]){
+        t.left-=dt; const k=t.left/t.dl;
+        t.bar.style.width=Math.max(0,k*100)+'%'; t.el.classList.toggle('hurry',k<.3);
+        if(t.left<=0)miss(t);
+      }
+    }
+    if(G.faceT>0)G.faceT-=dt; else G.face=G.tasks.some(t=>t.left/t.dl<.3)?'cry':'idle';
+    const m=Math.max(0,G.mood);
+    $('#moodBar').style.width=m+'%';
+    $('#moodBar').style.background=m>55?'#e8615a':m>25?'#f2a03d':'#8a7268';
+    const rem=Math.max(0,Math.ceil(DAY-G.t));
+    $('#time').textContent=`のこり ${Math.floor(rem/60)}:${String(rem%60).padStart(2,'0')}`;
+    $('#score').textContent=G.score+' てん';
+    $('#empty').style.display=G.tasks.length?'none':'block';
+    if(G.t>=DAY||G.mood<=0)end();
+  }
+  // baby expression
+  const face=G?G.face:'idle';
+  blink-=dt; if(blink<-.12)blink=2+Math.random()*3;
+  let ey=blink<0?.15:1, my=.5, mx=1, bob=Math.sin(s*2)*.03, shake=0;
+  if(face==='happy'){ey=.35;my=.9;bob=Math.abs(Math.sin(s*9))*.18;}
+  if(face==='sleep'){ey=.1;my=.35;bob=Math.sin(s*1.5)*.04;}
+  if(face==='cry'){ey=.25;my=1.5;mx=1.3;shake=Math.sin(s*30)*.04;}
+  eyes.forEach(e=>e.scale.y=ey); mouth.scale.set(mx,my,.5);
+  tears.forEach((t,i)=>{t.visible=face==='cry';t.position.y=-.05-((s*1.2+i*.5)%1)*.35;});
+  baby.position.y=bob; head.rotation.z=shake+(face==='sleep'?.25:0);
+  arms.forEach((a,i)=>a.position.y=.78+(face==='happy'||face==='cry'?Math.sin(s*12+i*3)*.12+.15:0));
+  let ty=0; if(G&&G.look&&(G.busy>0||G.faceT>0)){ty=Math.atan2(G.look.x-baby.position.x,G.look.z-baby.position.z);}
+  baby.rotation.y+=(ty-baby.rotation.y)*Math.min(1,dt*6);
+  for(const k in props){const p=props[k],on=G&&G.run&&G.tasks.some(t=>t.key===k);
+    p.g.position.y=on?Math.abs(Math.sin(s*4))*.08:0;}
+  renderer.render(scene,cam);
+  // labels
+  const w=stage.clientWidth,h=stage.clientHeight,v=new THREE.Vector3();
+  for(const k in labels){
+    const o=k==='hug'?baby.position:props[k].g.position;
+    v.set(o.x,(k==='hug'?2.25:props[k].labelY),o.z).project(cam);
+    labels[k].style.left=(v.x*.5+.5)*w+'px'; labels[k].style.top=(-v.y*.5+.5)*h+'px';
+  }
+  requestAnimationFrame(frame);
+}
+roll(); layout(); showStart(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

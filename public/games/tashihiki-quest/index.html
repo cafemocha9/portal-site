@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>足し引きクエスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: わくわくする子ども向けの冒険絵本。やさしく、はっきり。
+   IDEA: レトロRPGの戦闘画面（フィールド＋メッセージ窓＋コマンド）。
+   PICTURE: 空・丘・草原の上で勇者と敵が向かい合う戦闘シーン。
+   COLOUR and TYPE: 空色の地、草原の緑、宝箱の金がアクセント。DotGothic16＋M PLUS Rounded。
+   LAYOUT: 縦1列。HUD→戦闘シーン→メッセージ窓→2×2の答えボタン。 */
+:root{color-scheme:light dark;
+  --sky1:light-dark(#7cc8ff,#141a44);--sky2:light-dark(#d4f0ff,#3a3270);
+  --hill1:light-dark(#8fd16a,#2c5a3c);--hill2:light-dark(#5fb04a,#1f4630);
+  --grass:light-dark(#4c9a3a,#1a3a26);--grass2:light-dark(#3f8a30,#15301f);
+  --ink:#1b1630;--win:#1b1640;--winline:#f6f1ff;--gold:#ffc83d;--red:#ff4d5e;
+  --bg:light-dark(#2a2358,#0c0a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.dot{font-family:"DotGothic16",monospace}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--win);font-family:"DotGothic16";font-size:15px}
+.hearts{display:flex;gap:2px;font-size:20px;line-height:1}
+.hearts span{color:var(--red);transition:transform .3s}
+.hearts span.off{color:#4a4470}
+.hud .sp{flex:1}
+.hud b{color:var(--gold);font-weight:400}
+.home{background:#3a3370;color:#fff;border-radius:8px;padding:6px 10px;min-height:36px;font-family:"DotGothic16";font-size:14px}
+
+/* 戦闘シーン */
+.scene{position:relative;height:clamp(230px,40vh,330px);overflow:hidden;
+  background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+.scene svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:30%;background:
+  repeating-linear-gradient(90deg,var(--grass) 0 40px,var(--grass2) 40px 80px);border-top:4px solid #2f6e24}
+.walking .ground{animation:scroll .5s linear infinite}
+.walking .clouds{animation:cloud 3s linear infinite}
+@keyframes scroll{to{background-position:-80px 0}}
+@keyframes cloud{to{transform:translateX(-60px)}}
+.actor{position:absolute;bottom:14%;width:min(32%,150px);aspect-ratio:1;transition:transform .25s,opacity .5s}
+.actor svg{width:100%;height:100%;overflow:visible}
+#hero{left:6%}
+#enemy{right:6%;opacity:0;transform:translateX(120%)}
+#enemy.show{opacity:1;transform:none}
+#enemy.boss{width:min(44%,200px)}
+.walking #hero{animation:bob .3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.float svg{animation:fl 1.6s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-8px)}}
+#hero.atk{transform:translateX(130%)}
+#enemy.atk{transform:translateX(-90%)}
+#enemy.hit svg{animation:flash .4s steps(2) 2}
+@keyframes flash{50%{opacity:.15}}
+#enemy.dead{opacity:0;transform:scale(.4) rotate(20deg)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.ehp{position:absolute;top:12px;right:12px;width:44%;background:var(--win);border:2px solid var(--winline);border-radius:8px;padding:4px 8px;font-family:"DotGothic16";font-size:13px;opacity:0;transition:opacity .3s}
+.ehp.show{opacity:1}
+.bar{height:8px;background:#3a3460;border-radius:4px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7a45,#ffd23d);transition:width .4s}
+.pop{position:absolute;font-family:"DotGothic16";font-size:30px;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke;pointer-events:none;animation:pop 1s forwards}
+@keyframes pop{from{transform:translateY(0);opacity:1}to{transform:translateY(-50px);opacity:0}}
+.lvbar{position:absolute;left:12px;top:12px;background:var(--win);border:2px solid var(--winline);border-radius:8px;padding:4px 8px;font-family:"DotGothic16";font-size:13px;width:38%}
+.lvbar .bar i{background:linear-gradient(90deg,#4fc1ff,#9cf)}
+
+/* メッセージ窓とボタン */
+.panel{flex:1;display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--bg)}
+.msg{background:var(--win);border:3px solid var(--winline);border-radius:12px;padding:12px 16px;min-height:96px;font-family:"DotGothic16";font-size:18px;box-shadow:0 0 0 3px var(--win)}
+.q{font-size:clamp(34px,10vw,48px);text-align:center;letter-spacing:.04em;line-height:1.2}
+.q .hl{color:var(--gold)}
+.small{font-size:15px;opacity:.85}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{min-height:72px;border-radius:14px;background:#fff;color:var(--ink);font-family:"DotGothic16";font-size:34px;
+  box-shadow:0 5px 0 #b9b0e0;transition:transform .08s,box-shadow .08s}
+.choices button:active{transform:translateY(4px);box-shadow:0 1px 0 #b9b0e0}
+.choices button.ok{background:#7be38f;box-shadow:0 5px 0 #3a9e52}
+.choices button.ng{background:#ff9aa4;box-shadow:0 5px 0 #c84a58}
+.choices button:disabled{cursor:default}
+.big{display:block;width:100%;min-height:64px;border-radius:16px;background:var(--gold);color:var(--ink);font-family:"DotGothic16";font-size:24px;box-shadow:0 6px 0 #c48a12}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c48a12}
+
+/* タイトル */
+.title{flex:1;display:flex;flex-direction:column}
+.title .scene{height:clamp(240px,44vh,360px)}
+.logo{position:absolute;left:0;right:0;top:16px;text-align:center;font-family:"DotGothic16";font-size:clamp(36px,11vw,52px);line-height:1.05;
+  color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke;text-shadow:0 5px 0 var(--ink)}
+.logo small{display:block;font-size:16px;-webkit-text-stroke:0;text-shadow:none;color:var(--ink);background:var(--gold);width:max-content;margin:8px auto 0;padding:2px 12px;border-radius:99px}
+.opts{display:grid;gap:12px}
+.opt h3{margin:0 0 6px;font-size:15px;font-weight:800;opacity:.9}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:48px;border-radius:12px;background:#3a3370;color:#fff;font-weight:800;font-size:16px;border:2px solid transparent}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--gold)}
+.best{text-align:center;font-family:"DotGothic16";font-size:15px;opacity:.85}
+
+/* 結果 */
+.over{position:fixed;inset:0;background:rgba(10,8,30,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.over.show{display:flex}
+.card{background:var(--win);border:3px solid var(--winline);border-radius:16px;padding:22px;width:min(100%,420px);text-align:center}
+.card h2{font-family:"DotGothic16";font-weight:400;font-size:34px;margin:0 0 8px;color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:#2c2660;border-radius:10px;padding:8px 4px;font-size:13px}
+.stats b{display:block;font-family:"DotGothic16";font-weight:400;font-size:26px}
+.miss{text-align:left;font-family:"DotGothic16";font-size:16px;max-height:150px;overflow:auto;background:#2c2660;border-radius:10px;padding:8px 12px;margin-bottom:14px}
+.miss p{margin:2px 0}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- タイトル画面 -->
+<section class="title" id="titleView">
+  <div class="scene" id="tScene"></div>
+  <div class="panel">
+    <div class="opts">
+      <div class="opt"><h3>どの けいさんで たたかう？</h3>
+        <div class="seg" id="modeSeg">
+          <button data-v="add">たしざん</button><button data-v="sub">ひきざん</button><button data-v="mix">まぜる</button>
+        </div></div>
+      <div class="opt"><h3>かずの おおきさ</h3>
+        <div class="seg" id="rangeSeg">
+          <button data-v="10">10まで</button><button data-v="20">20まで</button><button data-v="100">100まで</button>
+        </div></div>
+    </div>
+    <button class="big" id="startBtn">冒険に出かける</button>
+    <div class="best" id="best"></div>
+  </div>
+</section>
+
+<!-- ゲーム画面 -->
+<section class="hide" id="gameView" style="flex:1;display:flex;flex-direction:column">
+  <div class="hud">
+    <div class="hearts" id="hearts"></div>
+    <span class="sp"></span>
+    <span>ステージ <b id="stage">1</b></span>
+    <button class="home" id="homeBtn">やめる</button>
+  </div>
+  <div class="scene" id="gScene">
+    <div class="lvbar">Lv <span id="lv">1</span><div class="bar"><i id="expBar" style="width:0"></i></div></div>
+    <div class="ehp" id="ehp"><span id="eName"></span><div class="bar"><i id="hpBar"></i></div></div>
+  </div>
+  <div class="panel">
+    <div class="msg" id="msg"></div>
+    <div class="choices" id="choices"></div>
+    <button class="big hide" id="goBtn">冒険に出かける</button>
+  </div>
+</section>
+</div>
+
+<div class="over" id="over"><div class="card" id="overCard"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 絵（オリジナルのSVG） ---------- */
+const shadow='<ellipse cx="50" cy="96" rx="28" ry="5" fill="#000" opacity=".22"/>';
+const eyes=(y,c='#1b1630')=>`<circle cx="40" cy="${y}" r="5" fill="#fff"/><circle cx="60" cy="${y}" r="5" fill="#fff"/><circle cx="41" cy="${y+1}" r="2.6" fill="${c}"/><circle cx="61" cy="${y+1}" r="2.6" fill="${c}"/>`;
+const HERO=`<svg viewBox="0 0 100 100">${shadow}
+<path d="M30 52 L22 88 L50 84 Z" fill="#e8452c"/>
+<rect x="34" y="50" width="32" height="34" rx="9" fill="#3b6fd8"/><rect x="34" y="68" width="32" height="6" fill="#ffc83d"/>
+<rect x="37" y="82" width="10" height="12" rx="3" fill="#5a3a22"/><rect x="53" y="82" width="10" height="12" rx="3" fill="#5a3a22"/>
+<circle cx="50" cy="36" r="19" fill="#ffd7b0"/>
+<path d="M30 34 Q30 14 50 14 Q70 14 70 34 L64 30 Q50 22 36 30 Z" fill="#9aa7c4"/><path d="M48 8 L52 8 L54 16 L46 16Z" fill="#e8452c"/>
+<circle cx="56" cy="38" r="3" fill="#1b1630"/><circle cx="66" cy="38" r="3" fill="#1b1630"/><path d="M58 46 Q62 49 66 46" stroke="#1b1630" stroke-width="2" fill="none"/>
+<circle cx="70" cy="66" r="6" fill="#ffd7b0"/>
+<rect x="68" y="30" width="5" height="34" rx="2" fill="#e8eefc" transform="rotate(25 70 64)"/><rect x="62" y="60" width="16" height="4" rx="2" fill="#ffc83d" transform="rotate(25 70 64)"/>
+</svg>`;
+const DRAW={
+ slime:c=>`<svg viewBox="0 0 100 100">${shadow}<path d="M14 92 Q10 50 50 26 Q90 50 86 92Z" fill="${c}"/><ellipse cx="36" cy="46" rx="9" ry="5" fill="#fff" opacity=".55"/>${eyes(64)}<path d="M42 78 Q50 84 58 78" stroke="#1b1630" stroke-width="3" fill="none"/></svg>`,
+ bat:c=>`<svg viewBox="0 0 100 100">${shadow}<path d="M40 50 Q20 30 2 42 Q12 50 10 62 Q22 54 30 64Z" fill="${c}"/><path d="M60 50 Q80 30 98 42 Q88 50 90 62 Q78 54 70 64Z" fill="${c}"/><path d="M34 34 L38 20 L44 32Z M66 34 L62 20 L56 32Z" fill="${c}"/><circle cx="50" cy="52" r="20" fill="${c}"/>${eyes(48,'#e8452c')}<path d="M44 62 L46 68 L48 62 M52 62 L54 68 L56 62" fill="#fff"/></svg>`,
+ mush:c=>`<svg viewBox="0 0 100 100">${shadow}<rect x="32" y="52" width="36" height="42" rx="14" fill="#f4e2c4"/><path d="M8 58 Q10 16 50 14 Q90 16 92 58Z" fill="${c}"/><circle cx="32" cy="34" r="7" fill="#fff"/><circle cx="62" cy="28" r="9" fill="#fff"/><circle cx="78" cy="46" r="5" fill="#fff"/>${eyes(70)}<path d="M44 84 Q50 80 56 84" stroke="#1b1630" stroke-width="3" fill="none"/></svg>`,
+ ghost:c=>`<svg viewBox="0 0 100 100">${shadow}<path d="M20 88 L20 46 Q20 14 50 14 Q80 14 80 46 L80 88 L70 80 L60 88 L50 80 L40 88 L30 80Z" fill="${c}"/><ellipse cx="40" cy="44" rx="6" ry="8" fill="#1b1630"/><ellipse cx="60" cy="44" rx="6" ry="8" fill="#1b1630"/><ellipse cx="50" cy="64" rx="7" ry="9" fill="#1b1630"/><circle cx="28" cy="58" r="5" fill="#ff9aa4" opacity=".6"/><circle cx="72" cy="58" r="5" fill="#ff9aa4" opacity=".6"/></svg>`,
+ golem:c=>`<svg viewBox="0 0 100 100">${shadow}<rect x="8" y="44" width="18" height="34" rx="6" fill="${c}"/><rect x="74" y="44" width="18" height="34" rx="6" fill="${c}"/><rect x="24" y="36" width="52" height="50" rx="10" fill="${c}"/><rect x="30" y="12" width="40" height="30" rx="8" fill="${c}"/><rect x="38" y="24" width="8" height="6" fill="#ffc83d"/><rect x="54" y="24" width="8" height="6" fill="#ffc83d"/><path d="M34 52 L46 60 M60 70 L68 56" stroke="#000" stroke-width="2" opacity=".3"/><rect x="28" y="84" width="16" height="10" rx="3" fill="${c}"/><rect x="56" y="84" width="16" height="10" rx="3" fill="${c}"/></svg>`,
+ dragon:c=>`<svg viewBox="0 0 100 100">${shadow}<path d="M62 40 Q90 6 98 30 Q86 34 90 48Z" fill="#7a2fb0"/><path d="M38 40 Q10 6 2 30 Q14 34 10 48Z" fill="#7a2fb0"/><ellipse cx="50" cy="66" rx="28" ry="26" fill="${c}"/><ellipse cx="50" cy="72" rx="16" ry="17" fill="#ffe08a"/><circle cx="50" cy="34" r="20" fill="${c}"/><path d="M34 22 L28 6 L42 18Z M66 22 L72 6 L58 18Z" fill="#ffc83d"/>${eyes(32,'#e8452c')}<path d="M40 44 L44 48 L48 44 L52 48 L56 44 L60 48" stroke="#fff" stroke-width="2.5" fill="none"/><rect x="30" y="88" width="14" height="8" rx="3" fill="${c}"/><rect x="56" y="88" width="14" height="8" rx="3" fill="${c}"/></svg>`
+};
+const ENEMIES=[
+ {n:'スライム',k:'slime',c:'#4fb8ff'},{n:'コウモリン',k:'bat',c:'#8a5cd6',f:1},{n:'キノコッチ',k:'mush',c:'#e8452c'},
+ {n:'ゴーレム',k:'golem',c:'#9c8a72'},{n:'オバケン',k:'ghost',c:'#eef2fb',f:1},
+ {n:'ベニスライム',k:'slime',c:'#ff7a9a'},{n:'ヨルコウモリ',k:'bat',c:'#3a3a6a',f:1},{n:'アオキノコ',k:'mush',c:'#3b6fd8'},
+ {n:'イワゴーレム',k:'golem',c:'#6d7a8a'},{n:'キンスライム',k:'slime',c:'#ffc83d'}];
+const BOSSES=[{n:'ドラゴン',c:'#3fae5a'},{n:'ほのおドラゴン',c:'#e8452c'},{n:'やみドラゴン',c:'#4a3a8a'}];
+
+const BG=`<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">
+<circle cx="330" cy="60" r="28" fill="#fff6c2" opacity=".9"/>
+<g class="clouds" fill="#fff" opacity=".85"><ellipse cx="80" cy="60" rx="34" ry="12"/><ellipse cx="100" cy="52" rx="20" ry="12"/><ellipse cx="240" cy="90" rx="30" ry="10"/><ellipse cx="420" cy="50" rx="30" ry="10"/></g>
+<path d="M-20 230 Q60 140 150 200 Q230 120 320 190 Q380 150 430 200 L430 300 L-20 300Z" fill="var(--hill1)"/>
+<path d="M-20 250 Q90 190 190 235 Q290 180 430 230 L430 300 L-20 300Z" fill="var(--hill2)"/>
+<g fill="var(--hill2)"><rect x="300" y="150" width="6" height="40"/><circle cx="303" cy="146" r="16"/><rect x="60" y="180" width="5" height="30"/><circle cx="62" cy="176" r="13"/></g>
+</svg><div class="ground"></div>`;
+
+/* ---------- 状態 ---------- */
+let opt=store.get('thq-opt',{mode:'mix',range:'10'});
+let S, enemy, cur, locked=false;
+const best=()=>store.get('thq-best',0);
+
+/* ---------- 音（タップで初期化） ---------- */
+let ac;
+function tone(f,d=.12,type='square',delay=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok(){tone(660);tone(880,.15,'square',.08)},ng(){tone(200,.25,'sawtooth')},
+  win(){[523,659,784,1046].forEach((f,i)=>tone(f,.15,'square',i*.1))},lv(){[784,988,1175].forEach((f,i)=>tone(f,.18,'triangle',i*.12))}};
+
+/* ---------- 問題づくり ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function makeQ(){
+  const R=+opt.range, type=opt.mode==='mix'?(Math.random()<.5?'add':'sub'):opt.mode;
+  let a,b,ans;
+  if(type==='add'){a=ri(1,R-1);b=ri(1,R-a);ans=a+b}
+  else{a=ri(2,R);b=ri(1,a);ans=a-b}
+  const offs=R>=100?[1,2,10,-1,-2,-10,3,9,11]:[1,2,-1,-2,3,-3];
+  const set=new Set([ans]);
+  for(const o of offs.sort(()=>Math.random()-.5)){const v=ans+o;if(v>=0&&set.size<4)set.add(v)}
+  let k=ans+4;while(set.size<4)set.add(k++);
+  return{a,b,op:type==='add'?'+':'−',ans,ch:[...set].sort(()=>Math.random()-.5)};
+}
+
+/* ---------- 画面 ---------- */
+function renderTitle(){
+  $('#tScene').innerHTML=BG+`<div class="logo">足し引き<br>クエスト<small>けいさんで まものを たおそう</small></div>
+   <div class="actor" style="left:10%">${HERO}</div><div class="actor float" style="right:10%;width:min(26%,120px)">${DRAW.slime('#4fb8ff')}</div>`;
+  for(const [id,key] of [['#modeSeg','mode'],['#rangeSeg','range']])
+    document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===opt[key]));
+  const bs=best();$('#best').textContent=bs?`さいこうきろく：ステージ ${bs}`:'';
+}
+function show(v){$('#titleView').classList.toggle('hide',v!=='title');$('#gameView').classList.toggle('hide',v!=='game')}
+function hearts(){$('#hearts').innerHTML=Array.from({length:S.maxHp},(_,i)=>`<span class="${i<S.hp?'':'off'}">♥</span>`).join('')}
+function hud(){hearts();$('#stage').textContent=S.stage;$('#lv').textContent=S.lv;$('#expBar').style.width=(S.exp/3*100)+'%'}
+function msg(h){$('#msg').innerHTML=h}
+function pop(text,el,color){const s=$('#gScene'),r=el.getBoundingClientRect(),p=s.getBoundingClientRect(),d=document.createElement('div');
+  d.className='pop';d.textContent=text;if(color)d.style.color=color;d.style.left=(r.left-p.left+r.width/2-20)+'px';d.style.top=(r.top-p.top)+'px';s.appendChild(d);setTimeout(()=>d.remove(),1000)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+function newGame(){
+  S={hp:5,maxHp:5,stage:1,lv:1,exp:0,ok:0,ng:0,combo:0,miss:[]};
+  $('#gScene').querySelectorAll('.actor').forEach(e=>e.remove());
+  $('#gScene').insertAdjacentHTML('afterbegin',BG);
+  $('#gScene').insertAdjacentHTML('beforeend',`<div class="actor" id="hero">${HERO}</div><div class="actor" id="enemy"></div>`);
+  show('game');hud();adventure();
+}
+
+async function adventure(){
+  locked=true;$('#goBtn').classList.add('hide');$('#choices').innerHTML='';
+  const boss=S.stage%5===0;
+  const base=boss?BOSSES[(S.stage/5-1)%BOSSES.length]:ENEMIES[(S.stage-1-Math.floor(S.stage/5))%ENEMIES.length];
+  enemy={...base,k:boss?'dragon':base.k,boss,max:boss?6:3};enemy.hp=enemy.max;
+  const e=$('#enemy');e.className='actor'+(base.f?' float':'')+(boss?' boss':'');e.innerHTML=DRAW[enemy.k](enemy.c);
+  $('#ehp').classList.remove('show');
+  msg(`<span class="small">ステージ ${S.stage}</span><br>ゆうしゃは ぼうけんに でかけた…`);
+  $('#gScene').classList.add('walking');await wait(1500);$('#gScene').classList.remove('walking');
+  e.classList.add('show');tone(boss?150:300,.3,'square');
+  $('#eName').textContent=enemy.n;$('#hpBar').style.width='100%';$('#ehp').classList.add('show');
+  msg(boss?`たいへんだ！<br><span class="hl" style="color:var(--gold)">${enemy.n}</span>（ボス）が あらわれた！`:`${enemy.n}が あらわれた！`);
+  await wait(1100);ask();
+}
+
+function ask(){
+  cur=makeQ();locked=false;
+  msg(`<div class="q">${cur.a} ${cur.op} ${cur.b} = <span class="hl">？</span></div>`);
+  $('#choices').innerHTML=cur.ch.map(v=>`<button data-v="${v}">${v}</button>`).join('');
+}
+
+async function answer(btn){
+  if(locked)return;locked=true;
+  const v=+btn.dataset.v, hero=$('#hero'), e=$('#enemy');
+  document.querySelectorAll('#choices button').forEach(b=>{b.disabled=true;if(+b.dataset.v===cur.ans)b.classList.add('ok')});
+  if(v===cur.ans){
+    S.ok++;S.combo++;sfx.ok();
+    const dmg=S.combo>=3?2:1;
+    msg(`<div class="q">${cur.a} ${cur.op} ${cur.b} = <span class="hl">${cur.ans}</span></div><span class="small">せいかい！ ${dmg>1?'れんぞくせいかいで 2ばいこうげき！':'ゆうしゃの こうげき！'}</span>`);
+    hero.classList.add('atk');await wait(250);
+    e.classList.add('hit');pop(dmg>1?'×2 ヒット!':'ヒット!',e);hero.classList.remove('atk');
+    enemy.hp=Math.max(0,enemy.hp-dmg);$('#hpBar').style.width=(enemy.hp/enemy.max*100)+'%';
+    await wait(800);e.classList.remove('hit');
+    if(enemy.hp<=0)return win();
+    ask();
+  }else{
+    S.ng++;S.combo=0;sfx.ng();btn.classList.add('ng');
+    S.miss.push(`${cur.a} ${cur.op} ${cur.b} = ${cur.ans}`);
+    msg(`<div class="q">${cur.a} ${cur.op} ${cur.b} = <span class="hl">${cur.ans}</span></div><span class="small">ざんねん！ こたえは ${cur.ans} だよ。${enemy.n}の こうげき！</span>`);
+    e.classList.add('atk');await wait(250);
+    $('#gScene').classList.add('shake');pop('-1',hero,'#ff9aa4');e.classList.remove('atk');
+    S.hp--;hearts();await wait(400);$('#gScene').classList.remove('shake');
+    await wait(1100);
+    if(S.hp<=0)return lose();
+    ask();
+  }
+}
+
+async function win(){
+  const e=$('#enemy');e.classList.add('dead');sfx.win();$('#ehp').classList.remove('show');
+  $('#choices').innerHTML='';
+  let text=`${enemy.n}を やっつけた！`;
+  S.exp+=enemy.boss?3:1;
+  if(S.exp>=3){S.exp=0;S.lv++;S.hp=Math.min(S.maxHp,S.hp+1);text+=`<br><span style="color:var(--gold)">レベルが ${S.lv}に あがった！ ♥が 1つ かいふく</span>`;setTimeout(sfx.lv,500)}
+  if(S.stage>best())store.set('thq-best',S.stage);
+  S.stage++;hud();msg(text);
+  await wait(700);
+  if(S.stage>1&&(S.stage-1)%5===0){showOver(true);return}
+  $('#goBtn').textContent='つぎの ぼうけんへ';$('#goBtn').classList.remove('hide');$('#goBtn').focus();
+}
+function lose(){if(S.stage-1>best())store.set('thq-best',S.stage-1);showOver(false)}
+
+function showOver(clear){
+  const tot=S.ok+S.ng, rate=tot?Math.round(S.ok/tot*100):0;
+  const miss=S.miss.length?`<div class="miss"><span class="small">まちがえた もんだい（こたえ）</span>${[...new Set(S.miss)].slice(-12).map(m=>`<p>${m}</p>`).join('')}</div>`:'';
+  $('#overCard').innerHTML=clear
+   ?`<h2>ボスを たおした！</h2><p>ステージ ${S.stage-1} クリア！ このまま つづけよう。</p>
+     <div class="stats"><div>せいかい<b>${S.ok}</b></div><div>まちがい<b>${S.ng}</b></div><div>せいかいりつ<b>${rate}%</b></div></div>${miss}
+     <button class="big" data-act="cont">つぎの ぼうけんへ</button>`
+   :`<h2>ゲームオーバー</h2><p>ステージ ${S.stage} で ちからつきた…<br>つぎは もっと すすめるよ！</p>
+     <div class="stats"><div>せいかい<b>${S.ok}</b></div><div>まちがい<b>${S.ng}</b></div><div>せいかいりつ<b>${rate}%</b></div></div>${miss}
+     <button class="big" data-act="retry">もういちど ちょうせん</button>
+     <button class="home" data-act="home" style="margin-top:12px;width:100%;min-height:44px">タイトルへ もどる</button>`;
+  $('#over').classList.add('show');
+}
+
+/* ---------- イベント ---------- */
+document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;tone(520,.06);
+  opt[seg.id==='modeSeg'?'mode':'range']=b.dataset.v;store.set('thq-opt',opt);renderTitle()}));
+$('#startBtn').addEventListener('click',()=>{tone(523,.1);newGame()});
+$('#goBtn').addEventListener('click',()=>{tone(523,.1);adventure()});
+$('#choices').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)answer(b)});
+$('#homeBtn').addEventListener('click',()=>{locked=true;show('title');renderTitle()});
+$('#over').addEventListener('click',ev=>{
+  const a=ev.target.closest('[data-act]')?.dataset.act;if(!a)return;$('#over').classList.remove('show');
+  if(a==='cont')adventure();else if(a==='retry')newGame();else{show('title');renderTitle()}});
+document.addEventListener('keydown',ev=>{
+  if(!$('#gameView').classList.contains('hide')&&/^[1-4]$/.test(ev.key)){const b=document.querySelectorAll('#choices button')[ev.key-1];if(b)answer(b)}});
+
+renderTitle();
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,11 @@
 import { lazy } from 'react'
 import {
   Atom,
+  House,
+  Calculator,
+  Baby,
+  Lighthouse,
+  Library,
   Fish,
   Hammer,
   Hand,
@@ -111,6 +116,7 @@ export const games = [
   { id: 'zanzo', genre: 'dodge', title: '残像 -ZANZO-', icon: Ghost, color: 'bg-slate-300', iconColor: 'text-slate-800', type: 'html' },
   { id: 'singularity', genre: 'dodge', title: '特異点', icon: Atom, color: 'bg-blue-300', iconColor: 'text-blue-900', type: 'html' },
   { id: 'houkago-dodge', genre: 'dodge', title: '放課後ドッジ', icon: Volleyball, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'yoake-kaesanai', genre: 'dodge', title: '夜明けまで、帰さない', icon: Ghost, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   { id: 'soranobori', genre: 'action', title: 'そらのぼり', icon: CloudSun, color: 'bg-sky-200', iconColor: 'text-sky-800', type: 'html' },
   { id: 'pinch-pin', genre: 'tap', title: 'ピンチ！ピンくん', icon: Pin, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'lucky-mamori', genre: 'tap', title: 'ラッキーまもりがみ', icon: Clover, color: 'bg-emerald-100', iconColor: 'text-emerald-800', type: 'html' },
@@ -118,6 +124,7 @@ export const games = [
   { id: 'balloon', genre: 'tap', title: 'ふうせん わり', icon: Balloon, color: 'bg-rose-200', iconColor: 'text-rose-700', type: 'react', component: lazy(() => import('./games/balloon/Balloon.jsx')) },
   { id: 'kami-sumo', genre: 'tap', title: 'トントン紙ずもう', icon: Hand, color: 'bg-amber-100', iconColor: 'text-amber-800', type: 'html' },
   { id: 'megaton-breaker', genre: 'tap', title: 'メガトン・ブレイカー', icon: Hammer, color: 'bg-violet-100', iconColor: 'text-violet-800', type: 'html' },
+  { id: 'akachan-osewa', genre: 'tap', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
 
   // --- ぼうけん・つくる ---
   { id: 'craftbox', genre: 'adventure', title: 'CraftBox', icon: Pickaxe, color: 'bg-green-300', iconColor: 'text-green-900', type: 'html' },
@@ -140,6 +147,7 @@ export const games = [
 
   // --- パズル ---
   { id: 'white-room', genre: 'puzzle', title: '白い部屋からの脱出', icon: DoorClosed, color: 'bg-slate-100', iconColor: 'text-slate-700', type: 'html' },
+  { id: 'derarenai-ie', genre: 'puzzle', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'mouse-rocket', genre: 'puzzle', title: 'Mouse Rocket', icon: Rat, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'futatsu-no-kage', genre: 'puzzle', title: 'ふたつの影', icon: Rotate3d, color: 'bg-indigo-300', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'rensa-dojo', genre: 'learn', title: '連鎖道場', icon: Blocks, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
@@ -151,6 +159,7 @@ export const games = [
   { id: 'chess-dojo', genre: 'learn', title: 'チェス作戦道場', icon: ChessKnight, color: 'bg-stone-300', iconColor: 'text-stone-800', type: 'html' },
   { id: 'kyushoku-balance', genre: 'learn', title: '給食バランス大作戦', icon: Salad, color: 'bg-green-100', iconColor: 'text-green-800', type: 'html' },
   { id: 'python-kame', genre: 'learn', title: 'Pythonカメ教室', icon: Turtle, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
+  { id: 'tashihiki-quest', genre: 'learn', title: '足し引きクエスト', icon: Calculator, color: 'bg-sky-100', iconColor: 'text-sky-800', type: 'html' },
   { id: 'chess', genre: 'board', title: 'チェス', icon: Crown, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'react', component: lazy(() => import('./games/chess/Game.jsx')) },
   { id: 'chess2', genre: 'board', title: 'チェス2', icon: Crown, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'react', component: lazy(() => import('./games/chess2/Game.jsx')) },
   { id: 'shinkei', genre: 'board', title: '神経衰弱', icon: Spade, color: 'bg-green-200', iconColor: 'text-green-900', type: 'html' },
@@ -163,6 +172,8 @@ export const games = [
   { id: 'chokichoki', genre: 'relax', title: 'チョキチョキびようしつ', icon: Scissors, color: 'bg-rose-100', iconColor: 'text-rose-800', type: 'html' },
   { id: 'illust-shiritori', genre: 'relax', title: 'イラストしりとり', icon: Pencil, color: 'bg-yellow-300', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'kotori-niwa', genre: 'relax', title: 'ことりの庭', icon: Bird, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
+  { id: 'yoru-hondana', genre: 'relax', title: 'よるの本棚', icon: Library, color: 'bg-emerald-100', iconColor: 'text-emerald-900', type: 'html' },
+  { id: 'todaimori', genre: 'relax', title: '灯台守さま', icon: Lighthouse, color: 'bg-indigo-100', iconColor: 'text-indigo-800', type: 'html' },
 
   // --- おと ---
   { id: 'hazumu-rhythm', genre: 'music', title: 'はずむリズム', icon: Drum, color: 'bg-pink-200', iconColor: 'text-pink-900', type: 'html' },

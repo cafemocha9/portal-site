@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯台守さま</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで優しい、冬の海辺の短編
+   IDEA: 灯台に宛てた手紙を一枚ずつめくるノベルゲーム
+   PICTURE: 場面ごとに描き分けた2Dの背景と、話し手の立ち絵
+   COLOUR and TYPE: 夜の海の深い藍、灯台の光の白、手紙の生成り。本文は明朝、UIは角ゴシック
+   LAYOUT: 全画面のステージ、下にテキスト窓、上に細い操作バー */
+:root{color-scheme:dark;--ink:#f4f1ea;--dim:#b9c2cc;--glass:rgba(8,16,30,.78);--line:rgba(255,255,255,.14);--paper:#f3ead8;--paperInk:#3b2f25;--accent:#ffe9a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050a14;color:var(--ink);overflow:hidden}
+body{font:17px/1.85 "Zen Old Mincho",serif;-webkit-tap-highlight-color:transparent}
+button{font:500 14px/1 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.16)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:#1b1a12;border-color:var(--accent)}
+#stage{position:fixed;inset:0;overflow:hidden;user-select:none}
+.bg{position:absolute;inset:0;transition:opacity .9s ease}
+.bg svg{width:100%;height:100%;display:block}
+#sprite{position:absolute;left:50%;bottom:0;height:min(64vh,560px);aspect-ratio:200/280;transform:translateX(-50%) translateY(12px);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+#sprite.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#sprite svg{width:100%;height:100%}
+#bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px max(3vw,12px);background:linear-gradient(rgba(3,7,15,.7),transparent);z-index:5}
+#bar .ch{flex:1;font:500 13px/1.3 "Zen Kaku Gothic New",sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .ct{font:500 13px "Zen Kaku Gothic New",sans-serif;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+#bar button{min-height:36px;padding:0 12px;font-size:13px}
+#prog{position:absolute;left:0;top:0;height:2px;background:var(--accent);transition:width .4s;z-index:6}
+#box{position:absolute;left:50%;bottom:max(14px,2vh);transform:translateX(-50%);width:min(880px,calc(100% - 20px));min-height:168px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:26px clamp(18px,3vw,34px) 22px;z-index:4;transition:background .4s,color .4s}
+#name{position:absolute;top:-17px;left:18px;font:700 15px/1 "Zen Kaku Gothic New",sans-serif;background:#1c3550;border:1px solid var(--line);color:#fff;padding:9px 16px;border-radius:999px;display:none}
+#name.show{display:block}
+#text{margin:0;white-space:pre-wrap;font-size:clamp(16px,2.1vw,19px);min-height:3.7em;text-wrap:pretty}
+#next{position:absolute;right:18px;bottom:12px;width:10px;height:10px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);opacity:0}
+#next.show{opacity:1;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{translate:0 4px}}
+#box.letter{background:rgba(243,234,216,.95);color:var(--paperInk);border-color:#c9b895;background-image:repeating-linear-gradient(transparent 0 calc(1.85em - 1px),rgba(120,90,60,.18) calc(1.85em - 1px) 1.85em);background-position:0 26px}
+#box.letter #name{background:#7a5a3c}
+#box.letter #next{border-color:#7a5a3c}
+#chap{position:absolute;inset:0;display:grid;place-items:center;z-index:7;pointer-events:none;opacity:0;background:rgba(4,8,16,.55);transition:opacity .6s}
+#chap.show{opacity:1}
+#chap span{font:700 clamp(28px,5vw,46px)/1.2 "Zen Old Mincho",serif;letter-spacing:.12em;padding:18px 28px;border-top:1px solid rgba(255,255,255,.4);border-bottom:1px solid rgba(255,255,255,.4);text-align:center}
+.ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(3,7,15,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:64px max(5vw,16px) 40px}
+.ov.show{display:block}
+.ov h2{font:700 24px/1.2 "Zen Old Mincho",serif;margin:0 0 18px}
+.ov .close{position:fixed;top:12px;right:max(3vw,12px)}
+.ov .wrap{max-width:720px;margin:0 auto}
+#log p{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:16px}
+#log b{display:block;font:700 13px "Zen Kaku Gothic New",sans-serif;color:var(--accent);margin-bottom:2px}
+#chapters button{display:flex;justify-content:space-between;width:100%;min-height:54px;margin-bottom:10px;border-radius:12px;font-size:16px;padding:0 18px}
+#chapters button small{color:var(--dim);font-size:13px}
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(6vw,20px) max(8vh,40px)}
+#title .bg{z-index:-1}
+#title h1{position:absolute;top:max(8vh,40px);right:max(9vw,26px);writing-mode:vertical-rl;margin:0;font:700 clamp(40px,8vw,72px)/1.1 "Zen Old Mincho",serif;letter-spacing:.22em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#title .sub{position:absolute;top:max(8vh,40px);right:calc(max(9vw,26px) + clamp(56px,10vw,96px));writing-mode:vertical-rl;font:500 14px/1.6 "Zen Kaku Gothic New",sans-serif;letter-spacing:.3em;color:var(--dim)}
+#title .menu{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
+#title .menu button{min-height:50px;font-size:16px;background:rgba(5,10,20,.55)}
+#title .note{font:500 12px/1.6 "Zen Kaku Gothic New",sans-serif;color:var(--dim);margin-top:14px}
+#title.hide{display:none}
+#end{position:fixed;inset:0;z-index:15;display:none;place-items:center;text-align:center;background:rgba(10,14,24,.55)}
+#end.show{display:grid}
+#end h2{font:700 clamp(34px,6vw,54px)/1.2 "Zen Old Mincho",serif;letter-spacing:.3em;margin:0 0 10px}
+#end p{color:#fff;margin:0 0 24px;font-size:15px}
+#end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.snow{animation:fall 14s linear infinite}
+.snow.s2{animation-duration:9s}
+@keyframes fall{from{transform:translateY(-1000px)}to{transform:translateY(0)}}
+.beam{transform-origin:1150px 372px;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glow{animation:pulse 3.5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media(max-width:600px){#bar .ch{font-size:12px}#bar button{padding:0 10px}#box{min-height:180px;padding-top:28px}#sprite{height:min(56vh,440px);bottom:120px}}
+@media(prefers-reduced-motion:reduce){.snow,.beam,.glow,#next.show{animation:none}.bg,#sprite,#chap{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg" id="bgA"></div><div class="bg" id="bgB" style="opacity:0"></div>
+  <div id="sprite"></div>
+  <div id="prog"></div>
+  <div id="bar">
+    <span class="ch" id="chLabel"></span>
+    <span class="ct" id="count"></span>
+    <button id="bBack" aria-label="前のページ">戻る</button>
+    <button id="bAuto">オート</button>
+    <button id="bLog">ログ</button>
+    <button id="bMenu">目次</button>
+  </div>
+  <div id="box" aria-live="polite"><div id="name"></div><p id="text"></p><div id="next"></div></div>
+  <div id="chap"><span id="chapT"></span></div>
+</div>
+
+<div class="ov" id="logOv"><button class="close" data-close>閉じる</button><div class="wrap"><h2>これまでの頁</h2><div id="log"></div></div></div>
+<div class="ov" id="menuOv"><button class="close" data-close>閉じる</button><div class="wrap"><h2>目次</h2><div id="chapters"></div><button id="bTitle" style="margin-top:12px">タイトルへ戻る</button></div></div>
+
+<div id="end"><div><h2>おわり</h2><p>最後まで読んでくださって、ありがとうございました。</p><div class="row"><button id="eRestart">はじめから読む</button><button id="eTitle">タイトルへ</button></div></div></div>
+
+<div id="title">
+  <div class="bg" id="titleBg"></div>
+  <h1>灯台守さま</h1>
+  <div class="sub">凪浦の冬の短編</div>
+  <div class="menu">
+    <button id="tStart">はじめから</button>
+    <button id="tCont" style="display:none">つづきから</button>
+    <button id="tMenu">目次</button>
+  </div>
+  <div class="note">画面をタップ、またはEnterキーで次の頁へ。←キーで戻ります。</div>
+</div>
+
+<script>
+{
+const W=1600,H=1000;let uid=0;
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const grad=(id,c,x2=0,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((v,k)=>`<stop offset="${k/(c.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+const stars=(n,seed,maxY)=>{const r=rnd(seed);let s='';for(let k=0;k<n;k++)s+=`<circle cx="${r()*W|0}" cy="${r()*maxY|0}" r="${(r()*2.2+.6).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.25).toFixed(2)}"/>`;return s};
+const waves=(y0,col,seed,n=26)=>{const r=rnd(seed);let s='';for(let k=0;k<n;k++){const y=y0+r()*(H-y0),w=40+r()*160;s+=`<rect x="${r()*W|0}" y="${y|0}" width="${w|0}" height="${2+(y-y0)/120|0}" rx="2" fill="${col}" opacity="${(r()*.35+.1).toFixed(2)}"/>`}return s};
+function tower(x,base,h,col,lamp,stripe){const bw=h*.24,tw=h*.14,t=base-h;let s=`<path d="M${x-bw/2} ${base}L${x-tw/2} ${t}L${x+tw/2} ${t}L${x+bw/2} ${base}Z" fill="${col}"/>`;
+ if(stripe){for(let k=1;k<4;k++){const y1=base-h*k/4.3,y2=y1+h*.08,f=v=>bw/2-(bw-tw)/2*((base-v)/h);s+=`<path d="M${x-f(y2)} ${y2}L${x-f(y1)} ${y1}L${x+f(y1)} ${y1}L${x+f(y2)} ${y2}Z" fill="${stripe}"/>`}}
+ const lh=h*.13;s+=`<rect x="${x-tw/2-10}" y="${t-8}" width="${tw+20}" height="8" fill="${col}"/><rect x="${x-tw*.36}" y="${t-8-lh}" width="${tw*.72}" height="${lh}" fill="${lamp}"/><path d="M${x-tw*.5} ${t-8-lh}L${x} ${t-8-lh*1.9}L${x+tw*.5} ${t-8-lh}Z" fill="${col}"/>`;return s}
+const cape=(y,col)=>`<path d="M880 ${y+4}C1040 ${y-40} 1180 ${y-70} 1600 ${y-90}L1600 ${y+60}L880 ${y+60}Z" fill="${col}"/>`;
+const crowd=(x0,x1,base,col,seed)=>{const r=rnd(seed);let s='';for(let x=x0;x<x1;x+=26+r()*22){const h=46+r()*22;s+=`<ellipse cx="${x}" cy="${base-h}" rx="9" ry="10" fill="${col}"/><path d="M${x-15} ${base}Q${x-14} ${base-h+12} ${x} ${base-h+10}Q${x+14} ${base-h+12} ${x+15} ${base}Z" fill="${col}"/>`}return s};
+function houses(col,win,seed,base=760){const r=rnd(seed);let s='';for(let k=0;k<11;k++){const x=k*150-30+r()*30,y=base-k*22-r()*30,w=110+r()*50,h=90+r()*50,c=Array.isArray(col)?col[k%col.length]:col;s+=`<rect x="${x|0}" y="${y-h|0}" width="${w|0}" height="${h+300|0}" fill="${c}"/><path d="M${x-8} ${y-h}L${x+w/2} ${y-h-50}L${x+w+8} ${y-h}Z" fill="${Array.isArray(col)?'#5a5550':c}"/>`;for(let j=0;j<2;j++)s+=`<rect x="${x+18+j*(w/2)|0}" y="${y-h+26|0}" width="22" height="26" fill="${r()<.75?win:'rgba(0,0,0,.25)'}"/>`}return s}
+function sky(p,c,y=1000){return `<defs>${grad(p,c)}</defs><rect width="${W}" height="${y}" fill="url(#${p})"/>`}
+function windowFrame(x,y,w,h,inner){return `<g>${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#5a4232" stroke-width="20"/><path d="M${x+w/2} ${y}V${y+h}M${x} ${y+h/2}H${x+w}" stroke="#5a4232" stroke-width="10"/></g>`}
+const S={
+dusk(){const p='s'+(++uid);return sky(p+'a',['#2a2350','#7a3b6b','#d9686a','#f2a65e'],620)+`<defs>${grad(p+'b',['#6a3a58','#1c1730'])}</defs><circle cx="560" cy="610" r="150" fill="#ffd69a" opacity=".18"/><circle cx="560" cy="612" r="72" fill="#ffe1ad"/><rect y="600" width="${W}" height="400" fill="url(#${p}b)"/>${waves(610,'#ffc98f',3,34)}${cape(580,'#1a1424')}${tower(1320,560,230,'#1a1424','#2c2234')}`},
+night(){const p='s'+(++uid);return sky(p+'a',['#040814','#0e1d3a','#1d3458'],650)+stars(150,7,600)+`<defs>${grad(p+'b',['#11264a','#050b18'])}</defs><circle cx="360" cy="200" r="130" fill="#fff" opacity=".06"/><circle cx="360" cy="200" r="46" fill="#f3efe0"/><rect y="640" width="${W}" height="360" fill="url(#${p}b)"/>${waves(650,'#cfd8ea',5,30)}${cape(620,'#070d1c')}${tower(1320,600,240,'#070d1c','#1a2436')}`},
+attic(){const p='s'+(++uid);const inner=`<defs>${grad(p+'w',['#061024','#1b3358'])}<radialGradient id="${p}l"><stop offset="0" stop-color="#ffb35c" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient></defs><rect x="840" y="250" width="420" height="330" fill="url(#${p}w)"/>${stars(30,11,0).replace(/cx="(\d+)" cy="(\d+)"/g,(m,a,b)=>`cx="${840+a%420}" cy="${250+(a*7)%200}"`)}<rect x="840" y="480" width="420" height="100" fill="#0a1830"/><rect x="900" y="500" width="120" height="3" fill="#cfd8ea" opacity=".4"/>`;
+ return `<rect width="${W}" height="${H}" fill="#2e211b"/><path d="M0 0H760L0 460Z" fill="#1f1612"/><path d="M0 460L760 0" stroke="#4a3528" stroke-width="22"/>${windowFrame(840,250,420,330,inner)}<rect y="790" width="${W}" height="210" fill="#3d2b20"/>${[0,1,2,3,4].map(k=>`<path d="M0 ${820+k*40}H${W}" stroke="#2a1d16" stroke-width="3"/>`).join('')}<circle cx="380" cy="650" r="460" fill="url(#${p}l)"/><rect x="345" y="600" width="70" height="140" rx="8" fill="#e9c88a" opacity=".9"/><rect x="368" y="740" width="24" height="60" fill="#3b2a1e"/><g transform="rotate(-3 640 780)"><rect x="520" y="720" width="260" height="110" rx="8" fill="#8a7a5a"/><rect x="510" y="705" width="280" height="26" rx="6" fill="#a39373"/></g><rect x="820" y="860" width="90" height="56" fill="#efe6d2" transform="rotate(8 865 888)"/><rect x="930" y="880" width="90" height="56" fill="#e4d9c0" transform="rotate(-10 975 908)"/><rect x="460" y="880" width="90" height="56" fill="#f4ecdb" transform="rotate(-5 505 908)"/>`},
+kitchen(){const p='s'+(++uid);return `<defs><radialGradient id="${p}l" cx=".5" cy="0"><stop offset="0" stop-color="#ffd08a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>${grad(p+'w',['#0a1630','#3a2f55','#9a5a6a'])}</defs><rect width="${W}" height="${H}" fill="#4a3529"/>${windowFrame(980,200,380,300,`<rect x="980" y="200" width="380" height="300" fill="url(#${p}w)"/>`)}<rect x="0" y="560" width="760" height="40" fill="#6d5442"/><rect x="0" y="600" width="760" height="400" fill="#33251c"/><ellipse cx="280" cy="540" rx="80" ry="46" fill="#9aa3a8"/><rect x="230" y="500" width="100" height="16" rx="6" fill="#c0c7cb"/><path d="M360 530q50-10 60-50" stroke="#9aa3a8" stroke-width="12" fill="none"/><path d="M270 470q-20-40 10-80t0-80M300 470q20-40-10-80" stroke="#fff" stroke-width="5" fill="none" opacity=".25"/><path d="M800 0V180" stroke="#222" stroke-width="4"/><path d="M740 230Q800 160 860 230Z" fill="#e8c27a"/><path d="M800 230L420 1000H1180Z" fill="url(#${p}l)"/><rect x="560" y="760" width="560" height="30" fill="#7a5640"/><rect x="600" y="790" width="24" height="210" fill="#5a3e2c"/><rect x="1060" y="790" width="24" height="210" fill="#5a3e2c"/><rect x="760" y="730" width="44" height="34" rx="4" fill="#eee3cc"/><rect x="860" y="742" width="80" height="20" fill="#f3ead8"/>`},
+town(){const p='s'+(++uid);return sky(p+'a',['#8fb6cf','#cfe0e6','#f1ece2'],600)+`<rect y="560" width="${W}" height="160" fill="#6f97ad"/>${waves(570,'#fff',9,18)}${tower(1420,580,130,'#f4f1ea','#cfe7f0','#c25a4a')}${houses(['#e9e2d4','#d7c9b4','#b8c4c8','#c98e74','#8aa3a8'],'#5d6f7a',4,860)}<path d="M0 1000V880L1600 640V1000Z" fill="#5b6a5e" opacity=".5"/><path d="M200 1000L260 300M260 330H180M260 330H340M1100 1000L1140 380" stroke="#3a3f42" stroke-width="10"/><path d="M180 330Q700 420 1140 400" stroke="#3a3f42" stroke-width="3" fill="none"/>`},
+cafe(){const p='s'+(++uid);const inner=`<defs>${grad(p+'w',['#a9c9dc','#e6eef0'])}</defs><rect x="860" y="150" width="640" height="450" fill="url(#${p}w)"/><rect x="860" y="430" width="640" height="170" fill="#7aa1b5"/><path d="M1000 470h140l-20 36h-100Z" fill="#fff"/><path d="M1060 470V380l50 80" fill="#e9e2d4" stroke="#fff" stroke-width="4"/><path d="M1300 500h120l-16 26h-90Z" fill="#c25a4a"/>`;
+ return `<defs><radialGradient id="${p}l"><stop offset="0" stop-color="#ffcf80" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#5a3d2b"/>${windowFrame(860,150,640,450,inner)}${[0,1].map(k=>`<rect x="80" y="${220+k*170}" width="560" height="16" fill="#3b281c"/>${[0,1,2,3,4,5].map(j=>`<rect x="${110+j*88}" y="${130+k*170}" width="56" height="90" rx="8" fill="${['#c9a77a','#e5d8bd','#8b5a3c'][(j+k)%3]}" opacity=".9"/>`).join('')}`).join('')}${[300,700].map(x=>`<path d="M${x} 0V120" stroke="#222" stroke-width="3"/><path d="M${x-50} 160Q${x} 90 ${x+50} 160Z" fill="#e8c27a"/><circle cx="${x}" cy="200" r="260" fill="url(#${p}l)"/>`).join('')}<rect y="690" width="${W}" height="40" fill="#8a6246"/><rect y="730" width="${W}" height="270" fill="#2e1f16"/><rect x="420" y="640" width="54" height="50" rx="6" fill="#f3ead8"/><path d="M474 652q24 0 24 18t-24 16" stroke="#f3ead8" stroke-width="8" fill="none"/><path d="M440 630q-10-30 10-50M460 630q10-30-6-50" stroke="#fff" stroke-width="4" fill="none" opacity=".3"/><path d="M640 690V610h60l20 20v60Z" fill="#b9b2a8"/><path d="M720 640q50-20 70-60" stroke="#b9b2a8" stroke-width="8" fill="none"/>`},
+snow(){const p='s'+(++uid);const r=rnd(21);let f='';for(let k=0;k<120;k++)f+=`<circle cx="${r()*W|0}" cy="${r()*H|0}" r="${(r()*4+1.5).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.4).toFixed(2)}"/>`;
+ return sky(p+'a',['#0b1426','#1d2c44','#3a4a66'])+houses('#101b2e','#ffcf7a',6,880)+`<path d="M0 1000V900L1600 700V1000Z" fill="#c9d3df"/><g class="snow">${f}<g transform="translate(0 1000)">${f}</g></g><g class="snow s2" opacity=".6"><g transform="translate(37 0) scale(1.2)">${f.slice(0,f.length/2)}</g><g transform="translate(37 1000) scale(1.2)">${f.slice(0,f.length/2)}</g></g>`},
+lighthouse(){const p='s'+(++uid);return sky(p+'a',['#050a18','#132544','#24395c'])+stars(160,13,700)+`<defs>${grad(p+'t',['#c9d1db','#e9edf1','#8c97a6'],1,0)}</defs><path d="M0 1000V880Q800 840 1600 900V1000Z" fill="#0a1220"/><path d="M709 900L746 236L854 236L891 900Z" fill="url(#${p}t)"/><path d="M800 236L854 236L891 900L800 900Z" fill="#0a1220" opacity=".35"/><rect x="726" y="220" width="148" height="16" fill="#3a4656"/><rect x="760" y="140" width="80" height="80" fill="#3c4a5e"/><path d="M748 140L800 90L852 140Z" fill="#2a3444"/><rect x="784" y="800" width="32" height="100" rx="14" fill="#2a3444"/>${crowd(380,700,905,'#050a14',3)}${crowd(910,1240,905,'#050a14',8)}`},
+lamp(){const p='s'+(++uid);let c='';for(let k=10;k>0;k--)c+=`<circle cx="800" cy="460" r="${k*32}" fill="none" stroke="#bfe0ff" stroke-opacity="${(.08+k*.015).toFixed(2)}" stroke-width="6"/>`;
+ return `<defs><radialGradient id="${p}g"><stop offset="0" stop-color="#8fb8d8" stop-opacity=".35"/><stop offset="1" stop-color="#0b1220" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="#0b1220"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${k*260-60}" y="0" width="16" height="760" fill="#1b2638"/>`).join('')}${stars(60,17,700)}<circle cx="800" cy="460" r="420" fill="url(#${p}g)"/>${c}<rect x="680" y="760" width="240" height="40" fill="#2a3346"/><rect y="800" width="${W}" height="200" fill="#121a28"/><path d="M0 820H${W}" stroke="#3a4558" stroke-width="10"/><rect x="760" y="728" width="80" height="34" fill="#f3ead8" transform="rotate(-4 800 745)"/>`},
+lit(){const p='s'+(++uid);return sky(p+'a',['#030612','#0c1a36','#1d3458'],660)+stars(120,23,620)+`<defs>${grad(p+'b',['#11264a','#040914'])}<radialGradient id="${p}g"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".25" stop-color="#fff2b8" stop-opacity=".35"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></radialGradient><linearGradient id="${p}r" x1="0" x2="1"><stop offset="0" stop-color="#fff8d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8d8" stop-opacity="0"/></linearGradient></defs><rect y="640" width="${W}" height="360" fill="url(#${p}b)"/>${waves(650,'#fff2b8',27,40)}${cape(640,'#050a16')}${tower(1150,640,300,'#050a16','#fffbe6')}<circle class="glow" cx="1150" cy="372" r="300" fill="url(#${p}g)"/><g class="beam"><path d="M1150 372L2900 250L2900 494Z" fill="url(#${p}r)"/><path d="M1150 372L-600 290L-600 454Z" fill="url(#${p}r)" transform="rotate(180 1150 372) scale(1) " opacity=".0"/></g>${crowd(940,1380,660,'#02050c',31)}`},
+dawn(){const p='s'+(++uid);return sky(p+'a',['#6f8fb8','#c7b8c9','#f6c9a0','#ffe3b8'],640)+`<defs>${grad(p+'b',['#e0b097','#4d6a86'])}</defs><circle cx="520" cy="630" r="200" fill="#fff4dc" opacity=".25"/><circle cx="520" cy="632" r="90" fill="#fff1d0"/><rect y="620" width="${W}" height="380" fill="url(#${p}b)"/>${waves(630,'#fff3da',41,50)}${cape(620,'#2d3346')}${tower(1330,590,240,'#2d3346','#56607a')}<ellipse cx="1050" cy="548" rx="9" ry="10" fill="#2d3346"/><path d="M1036 580q2-26 14-26t14 26Z" fill="#2d3346"/><ellipse cx="1082" cy="544" rx="10" ry="11" fill="#2d3346"/><path d="M1066 578q2-28 16-28t16 28Z" fill="#2d3346"/>`}
+};
+const svg=k=>`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${S[k]()}</svg>`;
+
+const face=`<ellipse cx="100" cy="122" rx="44" ry="52" fill="#f1d6c4"/><ellipse cx="83" cy="128" rx="3.5" ry="5" fill="#2a2523"/><ellipse cx="117" cy="128" rx="3.5" ry="5" fill="#2a2523"/><circle cx="74" cy="144" r="8" fill="#e89a8a" opacity=".3"/><circle cx="126" cy="144" r="8" fill="#e89a8a" opacity=".3"/><path d="M93 152q7 4 14 0" stroke="#a8615a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+const body=(c,shade)=>`<rect x="88" y="160" width="24" height="34" fill="#e7c7b3"/><path d="M14 280C16 210 56 186 100 186C144 186 184 210 186 280Z" fill="${c}"/><path d="M100 186C144 186 184 210 186 280H140C138 230 124 200 100 186Z" fill="${shade}" opacity=".35"/>`;
+const SP={
+'汐里':`<path d="M50 114C46 48 154 48 150 114L164 236C132 248 68 248 36 236Z" fill="#2b2321"/>${body('#e8dfcf','#b9ab92')}<path d="M70 190q30 22 60 0l6 18q-36 24-72 0Z" fill="#b5524a"/>${face}<path d="M55 116C58 58 142 58 146 118C130 96 112 88 92 94C78 98 64 106 55 116Z" fill="#2b2321"/>`,
+'湊':`${body('#2f4a5a','#132630')}<path d="M64 190q36 26 72 0l4 20q-40 26-80 0Z" fill="#d3a24a"/><path d="M78 196h44v84h-44Z" fill="#8a6246" opacity=".9"/>${face}<path d="M54 118C46 58 154 54 148 120C142 92 124 80 104 84C96 76 74 82 66 92C60 100 56 108 54 118Z" fill="#3a2b22"/>`,
+'祖母':`${body('#2b3a5c','#121b30')}<path d="M86 190l14 30l14-30" stroke="#f3ead8" stroke-width="6" fill="none"/>${face}<circle cx="100" cy="60" r="24" fill="#b9b4ad"/><path d="M56 118C52 64 148 64 144 118C134 92 116 84 100 86C84 84 66 92 56 118Z" fill="#b9b4ad"/><circle cx="83" cy="128" r="12" fill="none" stroke="#7a6a5a" stroke-width="2.5"/><circle cx="117" cy="128" r="12" fill="none" stroke="#7a6a5a" stroke-width="2.5"/><path d="M95 128h10" stroke="#7a6a5a" stroke-width="2.5"/>`
+};
+const spriteSvg=n=>`<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">${SP[n]}</svg>`;
+
+/* ---- 物語 [背景, 話し手, 本文, 章題] ---- */
+const P=[
+['dusk','','凪浦という町の名前を、私は地図の上でしか知らなかった。祖母がそこに一人で住んでいることも、母の口から年に一度聞くくらいだった。','序章　凪浦'],
+['dusk','','十一月の終わり。私は学校を休んで、ひと冬だけこの町で暮らすことになった。理由を話すと長くなるし、話したところで、たぶん誰の役にも立たない。'],
+['dusk','','バスを降りると、潮の匂いがした。湾の向こう、岬の先に白い塔が立っている。夕日を背にしたそれは、火のついていない蝋燭みたいに見えた。'],
+['dusk','祖母','「汐里。よう来たね」'],
+['dusk','','振り向くと、紺色のカーディガンを着た小柄な人が立っていた。写真で見ていたより、ずっと背が低い。'],
+['dusk','汐里','「……お世話になります」'],
+['dusk','祖母','「堅苦しいのはなしにしよう。あれが気になるかい」'],
+['dusk','祖母','「凪浦灯台。おじいさんが四十年、守った灯台だよ。今はもう、灯らないけどね」'],
+['attic','','祖母の家は坂の途中にあった。私にあてがわれたのは屋根裏の部屋で、小さな窓から夜の海が見えた。','第一章　屋根裏の箱'],
+['attic','','荷物を片付けていると、梁の陰に古いブリキの箱を見つけた。昔はお菓子の缶だったのだろう。蓋の絵はすっかり剥げている。'],
+['attic','','中には、手紙が詰まっていた。何十通、もしかしたら百通以上。どれも宛名は同じだった。'],
+['attic','','『凪浦灯台　灯台守さま』'],
+['attic','','一番上の封筒を開けてしまったのは、出来心だった。便箋には、震えるような鉛筆の字が並んでいた。'],
+['attic','手紙','灯台守さま。\n息子の船が、来週沖に出ます。あの子は口が悪くて、私にありがとうも言わない子です。\nでも、灯台の光が見えたら、母が見ていると伝えてください。'],
+['attic','','日付は昭和五十二年。差出人の名前はなかった。'],
+['attic','','次の封筒も、その次も。灯台に向けて書かれた、誰かへの言葉だった。海の向こうにいる人。もう会えない人。会えるけれど、面と向かっては言えない人。'],
+['attic','汐里','「……灯台は、郵便局じゃないのに」'],
+['attic','','呟いてから気づいた。束のいくつかには、別の紙がクリップで留めてある。万年筆の、角ばった字だった。'],
+['attic','手紙','確かに受け取りました。\n今夜、三度、光をお送りします。\n—— 灯台守'],
+['attic','','祖父は、返事を書いていたのだ。'],
+['town','','翌朝、私は手紙の束をひとつ鞄に入れて町に出た。誰に何を聞けばいいのかもわからないまま、港へ続く坂を下った。','第二章　湊'],
+['cafe','','港の角に、小さな喫茶店があった。看板には『みなと珈琲』。ドアを押すと、焙煎の香ばしい匂いが流れてきた。'],
+['cafe','湊','「いらっしゃい。……あ、見ない顔だ。もしかして、灯台のおばあちゃんとこの？」'],
+['cafe','','カウンターの向こうで、私と同い年くらいの男の子がドリップポットを傾けていた。'],
+['cafe','湊','「町じゅうで噂になってるよ。東京から孫が来たって。俺は湊。ここ父さんの店なんだけど、冬の間はほとんど俺が回してる」'],
+['cafe','汐里','「汐里です。……あの、これ、何か知りませんか」'],
+['cafe','','封筒を見せると、湊の手が止まった。'],
+['cafe','湊','「灯台守さま、か。懐かしいな。じいちゃんから聞いたことがある。昔、この町の人は灯台に手紙を出してたんだって。面と向かって言えないことを書いて」'],
+['cafe','湊','「で、灯台守のおじいさん——汐里のおじいさんだね——が、夜に光で返事をしてくれる。三回点滅したら『届いた』って意味」'],
+['cafe','汐里','「本当に、届いたんですか」'],
+['cafe','湊','「さあね。でも、届いたと思えたら、人は次の朝ちょっとだけ元気になれる。じいちゃんはそう言ってた」'],
+['cafe','','湊はカップを私の前に置いた。深い琥珀色。湯気の向こうで、彼は少しだけ声を落とした。'],
+['cafe','湊','「それと……灯台、来年の一月に取り壊されるんだ。知ってた？」'],
+['attic','','その夜、私は箱の手紙を全部、床に並べた。返事が留めてあるもの。ないもの。','第三章　返事を書く人'],
+['attic','','返事のない手紙は、ほとんどが祖父の亡くなった年より後のものだった。灯台が消えてからも、誰かが手紙を出し続けていたのだ。'],
+['attic','手紙','灯台守さま。\nもう誰もいないことは知っています。それでも書きます。\n夫が漁に出たまま帰ってきません。もう十年です。\nごはんは今でも毎日、二人分炊いてしまいます。'],
+['attic','手紙','灯台守さま。\n娘に謝りたいのです。電話番号は知っているのに、指が動きません。\n三十年、意地を張ってしまいました。'],
+['attic','','読みながら、私は自分のスマートフォンを見た。通知はゼロ。クラスのグループからは、とっくに抜けていた。'],
+['attic','','言えないことを抱えているのは、私も同じだった。ここに来た理由も、来る前に飲み込んだ言葉も。'],
+['town','','次の日、私は返事のない手紙を全部抱えて、湊の店へ行った。'],
+['cafe','汐里','「この人たちに、返事を書きたい。……灯台守の代わりに」'],
+['cafe','湊','「……光は？　灯台、もう電気きてないよ」'],
+['cafe','汐里','「わからない。でも、書くことならできる」'],
+['cafe','','湊はしばらく黙って私を見て、それからエプロンを外した。'],
+['cafe','湊','「差出人、探そう。この町、狭いから。消印と、便箋と、字のくせで、たぶん半分はわかる」'],
+['snow','','それから二週間、私たちは町を歩いた。初雪の日もあった。この町では、雪が積もるのは何年かに一度らしい。'],
+['town','','十年ごはんを二人分炊いていたのは、魚屋の隣のおばあさんだった。娘に謝りたかったのは、郵便局を定年退職したおじさんだった。'],
+['town','','私は彼らの手紙に、祖父の字を真似た角ばった字で返事を書き、ポストに入れた。'],
+['town','手紙','確かに受け取りました。\nあなたの言葉は、ちゃんと海を渡っています。\n—— 灯台守'],
+['cafe','湊','「郵便局のおじさん、娘さんに電話したってさ。三十分しゃべって、最後は二人とも泣いてたって」'],
+['cafe','汐里','「……そっか」'],
+['cafe','','私は笑ったつもりだった。けれど湊は何も言わずに、ティッシュの箱をそっと差し出した。'],
+['attic','','箱の底に、一通だけ封の切られていない手紙があった。宛名は『灯台守さま』ではなかった。','第四章　祖母'],
+['attic','','『健一さんへ』——祖父の名前だった。差出人の欄には、祖母の名前が書いてあった。'],
+['kitchen','祖母','「……ああ、それかい」'],
+['kitchen','','台所でやかんを火にかけながら、祖母は背中を向けたまま言った。'],
+['kitchen','祖母','「出しそびれたんだよ。四十年前に。喧嘩してね。灯台に泊まり込みのあの人に、言いたいことが山ほどあった。書いて、封をして、それきり」'],
+['kitchen','汐里','「読んでいい？」'],
+['kitchen','祖母','「だめ」'],
+['kitchen','','祖母は振り返って、少しだけ笑った。'],
+['kitchen','祖母','「でも、届けておくれ。あの人に」'],
+['kitchen','汐里','「おじいちゃんは、もう……」'],
+['kitchen','祖母','「わかってるよ。だから灯台に、さ。あの人は、手紙が届いたら光で返事をする人だったから」'],
+['cafe','湊','「灯台の発電機、まだ動くかもしれない」','第五章　最後の灯'],
+['cafe','湊','「町内会長に聞いたら、非常用のがそのまま残ってるって。燃料さえあれば、一晩くらいは」'],
+['cafe','湊','「それに、汐里が返事を書いた人たち——みんな、手伝うって言ってる」'],
+['lighthouse','','十二月二十四日。取り壊しの工事が始まる、ひと月前の夜。岬の灯台の下に、町の人たちが集まった。'],
+['lighthouse','','魚屋の隣のおばあさん。郵便局のおじさんと、東京から帰ってきた娘さん。湊のお父さん。軽油の缶を抱えた漁師たち。'],
+['lamp','','螺旋階段を上った先。灯室の大きなレンズは、埃をかぶったまま、静かに誰かを待っていた。'],
+['lamp','祖母','「汐里。手紙を」'],
+['lamp','','私は祖母の手紙を、レンズの前の台に置いた。祖母はそれを開けずに、手のひらでそっと撫でた。'],
+['lamp','湊','「……いくよ」'],
+['lit','','発電機が唸った。次の瞬間、世界が白くなった。'],
+['lit','','光は岬を越え、凪浦の湾を渡り、冬の沖へまっすぐ伸びていった。一度。二度。三度。'],
+['lit','祖母','「……届いたね」'],
+['lit','','祖母の頬が光るのを、私は見なかったことにした。下では誰かが拍手をして、誰かが泣いて、誰かが海に向かって、大切な人の名前を叫んでいた。'],
+['lit','','私はポケットの中の封筒を握りしめた。昨夜書いた、自分の手紙。宛名は、東京にいる母。'],
+['lit','','ここに来る前に言えなかったこと。ごめんね、と。それから、もう少しだけ待っててほしい、と。'],
+['dawn','','灯台は朝まで回り続けた。燃料が尽きる少し前、東の空が白み始めた。','終章　夜明け'],
+['dawn','湊','「寒っ。……コーヒー、持ってきた。魔法瓶だから、ぬるいけど」'],
+['dawn','汐里','「ありがとう」'],
+['dawn','湊','「汐里の手紙は？　灯台に置かなかったの」'],
+['dawn','汐里','「出すよ。ちゃんと、ポストから。灯台は、もうすぐなくなっちゃうから」'],
+['dawn','','湊は少し考えて、首を横に振った。'],
+['dawn','湊','「灯台がなくなっても、書く人がいて、受け取る人がいれば、たぶんそれが灯台なんだよ。じいちゃんなら、そう言う」'],
+['dawn','','海の上に太陽が出た。光が、私の手の中の封筒を照らした。'],
+['dawn','','春になったら、私は東京に戻る。その前に、もう何通か返事を書くだろう。返事を待つ手紙も、きっと何通か書くだろう。'],
+['dawn','','凪浦灯台は、一月の終わりに取り壊された。それでも今、この町の誰かが、ときどき言えないことを手紙に書いている。'],
+['dawn','','宛名は、いつも同じだ。\n『灯台守さま』']
+];
+
+const $=id=>document.getElementById(id);
+const chapters=P.map((p,k)=>p[3]?[p[3],k]:null).filter(Boolean);
+let i=0,cur='',active='bgA',typing=false,tm=null,autoOn=false,autoT=null,chapT=null;
+const store={get(){try{return localStorage.getItem('toudai-page')}catch(e){return null}},set(v){try{localStorage.setItem('toudai-page',v)}catch(e){}}};
+
+function setScene(k){if(k===cur)return;cur=k;const nx=active==='bgA'?'bgB':'bgA';$(nx).innerHTML=svg(k);$(nx).style.opacity=1;$(active).style.opacity=0;active=nx}
+function setSprite(n){const s=$('sprite');if(SP[n]){if(s.dataset.n!==n){s.innerHTML=spriteSvg(n);s.dataset.n=n}s.classList.add('show')}else s.classList.remove('show')}
+function chapterOf(n){let c=chapters[0][0];for(const [t,k] of chapters)if(k<=n)c=t;return c}
+function type(t){clearInterval(tm);const el=$('text'),ch=[...t];let k=0;el.textContent='';typing=true;$('next').classList.remove('show');
+ const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;if(fast){el.textContent=t;return done()}
+ tm=setInterval(()=>{el.textContent+=ch[k++]||'';if(k>=ch.length)done()},38)}
+function done(){clearInterval(tm);typing=false;$('text').textContent=P[i][2];$('next').classList.add('show');
+ if(autoOn){clearTimeout(autoT);autoT=setTimeout(advance,1400+P[i][2].length*45)}}
+function show(n,flash=true){i=Math.max(0,Math.min(P.length-1,n));const [s,sp,t,ch]=P[i];
+ setScene(s);setSprite(sp);const nm=$('name');nm.textContent=sp;nm.classList.toggle('show',!!sp);$('box').classList.toggle('letter',sp==='手紙');
+ $('chLabel').textContent=chapterOf(i);$('count').textContent=`${i+1} / ${P.length}`;$('prog').style.width=((i+1)/P.length*100)+'%';
+ if(ch&&flash){$('chapT').textContent=ch;$('chap').classList.add('show');clearTimeout(chapT);chapT=setTimeout(()=>$('chap').classList.remove('show'),1500)}
+ type(t);store.set(i)}
+function advance(){clearTimeout(autoT);if(typing)return done();if(i<P.length-1)show(i+1);else{$('end').classList.add('show');setAuto(false)}}
+function back(){clearTimeout(autoT);if(i>0)show(i-1,false)}
+function setAuto(v){autoOn=v;$('bAuto').classList.toggle('on',v);clearTimeout(autoT);if(v&&!typing)autoT=setTimeout(advance,900)}
+function openOv(id){setAuto(false);if(id==='logOv'){$('log').innerHTML=P.slice(0,i+1).map(p=>`<p>${p[1]?`<b>${p[1]}</b>`:''}${p[2].replace(/\n/g,'<br>')}</p>`).join('');}$(id).classList.add('show');if(id==='logOv')$(id).scrollTop=$(id).scrollHeight}
+function closeOv(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'))}
+function start(n){$('title').classList.add('hide');$('end').classList.remove('show');closeOv();show(n)}
+function toTitle(){setAuto(false);closeOv();$('end').classList.remove('show');$('title').classList.remove('hide');refreshTitle()}
+function refreshTitle(){const v=store.get();const b=$('tCont');if(v!==null&&+v>0&&+v<P.length){b.style.display='';b.textContent=`つづきから（${+v+1}頁）`}else b.style.display='none'}
+
+$('chapters').innerHTML=chapters.map(([t,k],j)=>`<button data-go="${k}">${t}<small>${k+1}頁〜</small></button>`).join('');
+$('titleBg').innerHTML=svg('lit');
+$('stage').addEventListener('click',e=>{if(e.target.closest('#bar'))return;advance()});
+$('bBack').onclick=back;$('bAuto').onclick=()=>setAuto(!autoOn);$('bLog').onclick=()=>openOv('logOv');$('bMenu').onclick=()=>openOv('menuOv');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeOv);
+$('chapters').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)start(+b.dataset.go)});
+$('bTitle').onclick=toTitle;$('eTitle').onclick=toTitle;$('eRestart').onclick=()=>start(0);
+$('tStart').onclick=()=>start(0);$('tCont').onclick=()=>start(+store.get());$('tMenu').onclick=()=>openOv('menuOv');
+document.addEventListener('keydown',e=>{if(!$('title').classList.contains('hide')||$('end').classList.contains('show'))return;
+ if(e.key==='Escape')return closeOv();if(document.querySelector('.ov.show'))return;
+ if(['Enter',' ','ArrowRight'].includes(e.key)){e.preventDefault();advance()}else if(e.key==='ArrowLeft'){e.preventDefault();back()}});
+refreshTitle();
+}
+</script>
+</body>
+</html>
