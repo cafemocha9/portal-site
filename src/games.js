@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import {
   Atom,
+  TrainFront,
   House,
   Calculator,
   Baby,
@@ -174,6 +175,7 @@ export const games = [
   { id: 'kotori-niwa', genre: 'relax', title: 'ことりの庭', icon: Bird, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
   { id: 'yoru-hondana', genre: 'relax', title: 'よるの本棚', icon: Library, color: 'bg-emerald-100', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'todaimori', genre: 'relax', title: '灯台守さま', icon: Lighthouse, color: 'bg-indigo-100', iconColor: 'text-indigo-800', type: 'html' },
+  { id: 'densha-untenshi', genre: 'relax', title: 'でんしゃ うんてんし', icon: TrainFront, color: 'bg-blue-100', iconColor: 'text-blue-800', type: 'html' },
 
   // --- おと ---
   { id: 'hazumu-rhythm', genre: 'music', title: 'はずむリズム', icon: Drum, color: 'bg-pink-200', iconColor: 'text-pink-900', type: 'html' },
