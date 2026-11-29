@@ -70,6 +70,7 @@ import {
   TreePalm,
   Volleyball,
   Zap,
+  School,
 } from 'lucide-react'
 
 /**
@@ -88,6 +89,7 @@ export const genres = [
   { id: 'learn', label: 'がくしゅう', icon: GraduationCap },
   { id: 'relax', label: 'のんびり・みんなで', icon: Sprout },
   { id: 'music', label: 'おと', icon: Music },
+  { id: 'kowai', label: 'こわい', icon: Ghost },
   { id: 'trial', label: 'おためし', icon: FlaskConical },
 ]
 
@@ -117,7 +119,6 @@ export const games = [
   { id: 'zanzo', genre: 'dodge', title: '残像 -ZANZO-', icon: Ghost, color: 'bg-slate-300', iconColor: 'text-slate-800', type: 'html' },
   { id: 'singularity', genre: 'dodge', title: '特異点', icon: Atom, color: 'bg-blue-300', iconColor: 'text-blue-900', type: 'html' },
   { id: 'houkago-dodge', genre: 'dodge', title: '放課後ドッジ', icon: Volleyball, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
-  { id: 'yoake-kaesanai', genre: 'dodge', title: '夜明けまで、帰さない', icon: Ghost, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   { id: 'soranobori', genre: 'action', title: 'そらのぼり', icon: CloudSun, color: 'bg-sky-200', iconColor: 'text-sky-800', type: 'html' },
   { id: 'pinch-pin', genre: 'tap', title: 'ピンチ！ピンくん', icon: Pin, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'lucky-mamori', genre: 'tap', title: 'ラッキーまもりがみ', icon: Clover, color: 'bg-emerald-100', iconColor: 'text-emerald-800', type: 'html' },
@@ -133,7 +134,6 @@ export const games = [
 
   { id: 'hikari-meikyu', genre: 'adventure', title: 'ひかりの迷宮', icon: Sparkles, color: 'bg-amber-100', iconColor: 'text-amber-700', type: 'html' },
   { id: 'hikari-shinso', genre: 'adventure', title: 'ひかりの迷宮 深層', icon: Gem, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
-  { id: 'eighth-passage', genre: 'adventure', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
 
   // --- さくせん ---
   { id: 'animal-defense', genre: 'strategy', title: 'どうぶつディフェンス', icon: PawPrint, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
@@ -148,7 +148,6 @@ export const games = [
 
   // --- パズル ---
   { id: 'white-room', genre: 'puzzle', title: '白い部屋からの脱出', icon: DoorClosed, color: 'bg-slate-100', iconColor: 'text-slate-700', type: 'html' },
-  { id: 'derarenai-ie', genre: 'puzzle', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'mouse-rocket', genre: 'puzzle', title: 'Mouse Rocket', icon: Rat, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'futatsu-no-kage', genre: 'puzzle', title: 'ふたつの影', icon: Rotate3d, color: 'bg-indigo-300', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'rensa-dojo', genre: 'learn', title: '連鎖道場', icon: Blocks, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
@@ -181,6 +180,12 @@ export const games = [
   { id: 'hazumu-rhythm', genre: 'music', title: 'はずむリズム', icon: Drum, color: 'bg-pink-200', iconColor: 'text-pink-900', type: 'html' },
   { id: 'hibiki-piano', genre: 'music', title: 'ひびきピアノ', icon: Piano, color: 'bg-indigo-100', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'tech-house-loop', genre: 'music', title: 'Tech House Loop', icon: Disc3, color: 'bg-zinc-300', iconColor: 'text-zinc-800', type: 'html' },
+
+  // --- こわい ---
+  { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },
+  { id: 'derarenai-ie', genre: 'kowai', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
+  { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
+  { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Ghost, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
 
   // --- おためし ---
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
