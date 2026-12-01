@@ -20,6 +20,7 @@ import {
   Brain,
   BrickWall,
   CarFront,
+  Gauge,
   Castle,
   ChessKnight,
   CircleDashed,
@@ -107,6 +108,7 @@ export const games = [
   // --- レース ---
   { id: 'mame-kart', genre: 'race', title: 'まめカートGP', icon: CarFront, color: 'bg-orange-300', iconColor: 'text-orange-800', type: 'html' },
   { id: 'rush-kart', genre: 'race', title: 'ラッシュカート', icon: Flag, color: 'bg-red-300', iconColor: 'text-red-800', type: 'html' },
+  { id: 'minicart', genre: 'race', title: 'ミニカート', icon: Gauge, color: 'bg-sky-300', iconColor: 'text-sky-800', type: 'html' },
 
   // --- とぶ・はしる / よける・たたかう / タップ ---
   { id: 'teppen-pickel', genre: 'action', title: 'てっぺんピッケル', icon: MountainSnow, color: 'bg-cyan-100', iconColor: 'text-cyan-900', type: 'html' },
