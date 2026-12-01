@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0d1014" />
+    <title>冤罪脱獄</title>
+    <script type="module" crossorigin src="./assets/index-CnOa_gp3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BqMpxTj8.css">
+  </head>
+  <body>
+    <!-- 3D描画 -->
+    <canvas id="view"></canvas>
+
+    <!-- タッチ操作を受ける層（左半分=移動、右半分=向き） -->
+    <div id="touch"></div>
+    <div id="stick-base"><div id="stick-knob"></div></div>
+
+    <!-- 追跡されているときに画面の縁が赤くなる -->
+    <div id="vignette"></div>
+    <div id="fade"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="hud-stage"></div>
+      <div id="hud-timer" class="hidden"></div>
+      <button id="btn-pause" class="hud-btn" aria-label="一時停止"><span class="pause-icon"></span></button>
+      <button id="btn-crouch" class="hud-btn round" aria-label="しゃがむ">しゃがむ</button>
+      <button id="btn-action" class="hud-btn round big hidden" aria-label="操作">開ける</button>
+      <div id="toast"></div>
+    </div>
+
+    <!-- タイトル -->
+    <section id="screen-title" class="screen title">
+      <div class="title-block">
+        <p class="kicker">STEALTH ESCAPE</p>
+        <h1>冤罪脱獄</h1>
+        <p class="sub">無実の罪で投獄された。ここから出るしかない。</p>
+      </div>
+      <div class="menu">
+        <button id="btn-start" class="primary">はじめる</button>
+        <button id="btn-continue" class="ghost">つづきから</button>
+        <button id="btn-title-settings" class="ghost">設定</button>
+      </div>
+    </section>
+
+    <!-- ステージ開始の演出（スキップ可） -->
+    <section id="screen-intro" class="screen intro hidden">
+      <div class="letterbox top"></div>
+      <div class="intro-body">
+        <p id="intro-stage" class="kicker"></p>
+        <p id="intro-text"></p>
+      </div>
+      <p class="skip">タップでスキップ</p>
+      <div class="letterbox bottom"></div>
+    </section>
+
+    <!-- ステージ選択 -->
+    <section id="screen-select" class="screen hidden">
+      <h2>ステージ選択</h2>
+      <div id="stage-list" class="stage-grid"></div>
+      <button id="btn-select-back" class="ghost small">戻る</button>
+    </section>
+
+    <!-- 一時停止 -->
+    <section id="screen-pause" class="screen hidden">
+      <h2>一時停止</h2>
+      <div class="menu">
+        <button id="btn-resume" class="primary">再開</button>
+        <button id="btn-restart" class="ghost">やり直し</button>
+        <button id="btn-pause-settings" class="ghost">設定</button>
+        <button id="btn-pause-title" class="ghost">タイトルへ</button>
+      </div>
+    </section>
+
+    <!-- クリア -->
+    <section id="screen-clear" class="screen hidden">
+      <p id="clear-stage" class="kicker"></p>
+      <h2 id="clear-title">脱出成功</h2>
+      <dl class="stats">
+        <div><dt>クリア時間</dt><dd id="clear-time"></dd></div>
+        <div><dt>捕まった回数</dt><dd id="clear-caught"></dd></div>
+        <div><dt>ベスト</dt><dd id="clear-best"></dd></div>
+      </dl>
+      <div class="menu row">
+        <button id="btn-next" class="primary">次のステージへ</button>
+        <button id="btn-clear-select" class="ghost">ステージ選択</button>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="screen-settings" class="screen hidden">
+      <h2>設定</h2>
+      <div class="settings">
+        <label class="set-row"><span>視点感度</span><input id="set-sens" type="range" min="0.1" max="0.6" step="0.05" /><output id="out-sens"></output></label>
+        <div class="set-row"><span>上下反転</span><button id="set-invert" class="toggle">オフ</button><output></output></div>
+        <label class="set-row"><span>音量</span><input id="set-volume" type="range" min="0" max="1" step="0.1" /><output id="out-volume"></output></label>
+      </div>
+      <button id="btn-settings-back" class="primary small">戻る</button>
+    </section>
+
+    <!-- エンディング -->
+    <section id="screen-ending" class="screen ending hidden">
+      <div class="roll-wrap">
+        <div id="ending-roll" class="roll">
+          <p>看守長の目をかいくぐり、正門を抜けた。</p>
+          <p>夜明けの道を、ただ走る。</p>
+          <p class="gap">自分が無実だと知っているのは、自分だけだ。</p>
+          <p>真実を確かめに行く。</p>
+          <h3 class="gap">冤罪脱獄</h3>
+          <p class="small">全6ステージ クリア</p>
+          <p class="gap small">遊んでくれてありがとう</p>
+        </div>
+      </div>
+      <button id="btn-ending-title" class="ghost small">タイトルへ</button>
+    </section>
+
+    <!-- 縦向きのときに表示 -->
+    <div id="rotate">
+      <div>
+        <div class="rotate-icon">⟳</div>
+        横向きにしてください
+      </div>
+    </div>
+
+  </body>
+</html>
