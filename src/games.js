@@ -72,6 +72,7 @@ import {
   TreePalm,
   Volleyball,
   Zap,
+  Timer,
   School,
   KeyRound,
 } from 'lucide-react'
@@ -115,6 +116,7 @@ export const games = [
   { id: 'teppen-pickel', genre: 'action', title: 'てっぺんピッケル', icon: MountainSnow, color: 'bg-cyan-100', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'sumimaru', genre: 'action', title: 'すみまる絵巻', icon: Scroll, color: 'bg-stone-200', iconColor: 'text-stone-900', type: 'html' },
   { id: 'nigekiri-city', genre: 'action', title: 'にげきれシティ', icon: Siren, color: 'bg-violet-200', iconColor: 'text-violet-900', type: 'html' },
+  { id: 'run-off', genre: 'action', title: 'RUN OFF', icon: Timer, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
   { id: 'neon-hop', genre: 'action', title: 'NEON HOP', icon: Music, color: 'bg-pink-300', iconColor: 'text-pink-900', type: 'html' },
   { id: 'neon-survivor', genre: 'dodge', title: 'NEON SURVIVOR', icon: Zap, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'danmaku', genre: 'dodge', title: '幻想弾幕', icon: Crosshair, color: 'bg-purple-300', iconColor: 'text-purple-900', type: 'html' },

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#14171c" />
+  <title>RUN OFF</title>
+  <script type="module" crossorigin src="./assets/index-CGcIplX3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DCSg9czR.css">
+</head>
+<body>
+  <div id="app">
+    <div id="view"></div>
+    <div id="touch-layer"></div>
+    <div id="stick"><div id="stick-knob"></div></div>
+
+    <!-- プレイ中の表示 -->
+    <div id="hud" class="hidden">
+      <div id="crosshair"></div>
+      <button id="btn-pause" class="hud-btn tl" aria-label="一時停止">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <div id="clock">
+        <div id="time">8:00</div>
+        <div id="prize">¥0</div>
+        <div id="mission-timer" class="hidden"></div>
+      </div>
+      <div class="tr">
+        <button id="btn-phone" class="hud-btn" aria-label="スマホ">
+          <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1.2"/></svg>
+          <span id="phone-badge" class="hidden"></span>
+        </button>
+        <div id="left-count">残り7人</div>
+      </div>
+      <div id="notices"></div>
+      <div id="stamina"><div id="stamina-fill"></div></div>
+      <div id="status-line"></div>
+      <button id="btn-crouch" class="hud-btn touch-only">しゃがむ</button>
+      <button id="btn-interact" class="hidden"></button>
+      <div id="key-hint" class="pc-only">WASD 移動 ／ Shift 走る ／ C しゃがむ ／ E 調べる ／ Tab スマホ ／ Esc 一時停止</div>
+      <div id="calling" class="hidden">
+        <div class="call-title">通話中…</div>
+        <div id="call-count">5</div>
+        <div class="call-sub">その場を動けません</div>
+      </div>
+      <div id="click-to-look" class="hidden pc-only">クリックして視点操作を始める</div>
+    </div>
+
+    <!-- ゲーム内スマホ（重ねて表示。時間は止まらない） -->
+    <div id="phone" class="hidden">
+      <div class="phone-head"><span>MAP</span><span id="phone-time"></span></div>
+      <canvas id="map" width="320" height="320"></canvas>
+      <div id="phone-msg"></div>
+      <div class="phone-legend"><span class="lg me"></span>自分 <span class="lg tel"></span>電話 <span class="lg goal"></span>目的地 <span class="lg hun"></span>ハンター</div>
+    </div>
+
+    <div id="flash"></div>
+
+    <!-- 画面 -->
+    <section id="scr-title" class="screen">
+      <div class="panel title-panel">
+        <div class="logo">RUN OFF</div>
+        <div class="tagline">街の8分間を、逃げ切れ。</div>
+        <button class="btn primary" id="btn-start">スタート</button>
+        <button class="btn" id="btn-settings">設定</button>
+        <div id="best-box"></div>
+        <div class="earphone">イヤホン推奨 — ハンターの足音で位置を察しよう</div>
+      </div>
+    </section>
+
+    <section id="scr-rules" class="screen hidden">
+      <div class="panel">
+        <h2>ルール</h2>
+        <ol class="rules">
+          <li>ハンターに<strong>捕まらずに逃げ切れ</strong>。捕まると賞金は0円。</li>
+          <li>賞金は<strong>毎秒100円</strong>ずつ増える。</li>
+          <li>公衆電話で<strong>自首</strong>すれば、その時点の賞金を持ち帰れる。</li>
+        </ol>
+        <div class="controls touch-only">
+          <div><b>左半分</b>：触った所にスティック（強く倒すと走る）</div>
+          <div><b>右半分</b>：ドラッグで視点</div>
+          <div><b>右のボタン</b>：しゃがむ・調べる ／ 右上：スマホ</div>
+        </div>
+        <div class="controls pc-only">
+          <div><b>WASD</b> 移動 ／ <b>Shift</b> 走る ／ <b>C</b> しゃがむ</div>
+          <div><b>マウス</b> 視点（画面をクリック） ／ <b>E</b> 調べる</div>
+          <div><b>Tab</b> スマホ（地図とミッション） ／ <b>Esc</b> 一時停止</div>
+        </div>
+        <p class="note">ハンターは自分より速い。角や物陰で視界を切って見失わせよう。</p>
+        <button class="btn primary" id="btn-rules-go">はじめる</button>
+      </div>
+    </section>
+
+    <section id="scr-pause" class="screen hidden">
+      <div class="panel">
+        <h2>一時停止</h2>
+        <button class="btn primary" id="btn-resume">再開</button>
+        <button class="btn" id="btn-restart">やり直す</button>
+        <button class="btn" id="btn-pause-settings">設定</button>
+        <button class="btn" id="btn-to-title">タイトルへ</button>
+      </div>
+    </section>
+
+    <section id="scr-settings" class="screen hidden">
+      <div class="panel">
+        <h2>設定</h2>
+        <label class="row">視点の感度 <span id="sens-val"></span><input type="range" id="set-sens" min="0.3" max="2.5" step="0.1" /></label>
+        <label class="row check"><input type="checkbox" id="set-invert" /> 上下反転</label>
+        <label class="row check"><input type="checkbox" id="set-bob" /> 視点の揺れ（酔いやすい人は切る）</label>
+        <label class="row">音量 <span id="vol-val"></span><input type="range" id="set-vol" min="0" max="1" step="0.05" /></label>
+        <button class="btn primary" id="btn-settings-back">戻る</button>
+      </div>
+    </section>
+
+    <section id="scr-confirm" class="screen hidden dim">
+      <div class="panel">
+        <h2>自首しますか？</h2>
+        <p>5秒間の通話中は動けません。通話中に捕まると確保になります。</p>
+        <p class="big" id="confirm-prize"></p>
+        <button class="btn primary" id="btn-confirm-yes">自首する</button>
+        <button class="btn" id="btn-confirm-no">やめる</button>
+      </div>
+    </section>
+
+    <section id="scr-result" class="screen hidden">
+      <div class="panel">
+        <div id="res-reason" class="res-reason"></div>
+        <div id="res-prize" class="res-prize"></div>
+        <div id="res-new" class="res-new hidden">自己ベスト更新！</div>
+        <table class="res-table">
+          <tr><th>生存時間</th><td id="res-time"></td></tr>
+          <tr><th>残った逃走者</th><td id="res-left"></td></tr>
+          <tr><th>自己ベスト</th><td id="res-best"></td></tr>
+        </table>
+        <button class="btn primary" id="btn-again">もう一度</button>
+        <button class="btn" id="btn-res-title">タイトルへ</button>
+      </div>
+    </section>
+
+    <section id="scr-rotate" class="screen hidden">
+      <div class="panel"><h2>横向きにしてください</h2><p>このゲームはスマホを横に持って遊びます。</p></div>
+    </section>
+  </div>
+</body>
+</html>
