@@ -717,7 +717,7 @@ function resetWorld(){
   Object.assign(PL,{x:START.x,z:START.z,yaw:0,speed:0,stam:1,tired:false,crouch:false,caught:false});$('#bCrouch').setAttribute('aria-pressed','false');
   cam.yaw=Math.PI;
   NPC_DEF.forEach(([name,shirt,pants,hair],i)=>{const p=randFree({x:START.x,z:START.z},38);const n={name,x:p.x,z:p.z,r:.4,yaw:Math.random()*TAU,speed:0,phase:0,path:null,pi:0,state:'wander',flee:0,alive:true,m:makeRunner({shirt,pants,skin:[0xf1c9a5,0xd9a67c,0xb5835a][i%3],hair}),repath:Math.random(),goal:null};NPC.push(n);});
-  Object.assign(GS,{runId:(GS.runId||0)+1,t:0,money:0,spotted:0,dist:0,chasedBy:0,mission:null,missionsDone:[],bonus:0,end:null,released:0,nextSeekCheck:0,sw:SWITCHES.map(()=>false),vaultOpen:false,holdT:0,plSeenT:-99,lostT:-99});
+  Object.assign(GS,{runId:(GS.runId||0)+1,t:0,money:0,spotted:0,dist:0,chasedBy:0,mission:null,missionsDone:[],bonus:0,end:null,released:0,nextSeekCheck:0,sw:SWITCHES.map(()=>false),vaultOpen:false,holdT:0,chaseShown:false,chaseDiffT:0,chaseMsgT:-99});
   for(let i=0;i<D().seek;i++)addSeeker(10+i*.8);
   $('#feed').innerHTML='';showMission(false);$('#bigmsg').innerHTML='';
 }
@@ -761,7 +761,6 @@ function updateSeekers(dt){
       // stay locked on the current target unless another one is clearly closer (no flip-flopping between targets)
       if(s.state==='chase'&&curSeen&&best!==s.target&&curD<bd+3){best=s.target;bd=curD;}
       if(best){
-        if(best===PL)notePlayerSeen();
         if(s.state!=='chase'||s.target!==best){s.path=null;s.chaseT=0;}
         s.state='chase';s.target=best;s.last={x:best.x,z:best.z};s.lastSeenT=GS.t;
         // body-width straight line (not the 1 m nav grid, which marks the cells hugging walls as blocked)
@@ -779,8 +778,7 @@ function updateSeekers(dt){
         s.repath-=dt;if(!s.path||s.repath<=0){const near=hyp(s.last.x-s.x,s.last.z-s.z)<9;s.path=(near&&finePath(s.x,s.z,s.last.x,s.last.z))||astar(s.x,s.z,s.last.x,s.last.z);s.pi=0;s.repath=near?.3:.5;}
         const done=follow(s,spd*.95,dt);
         if(done&&since<1.5){steer(s,dx/dd,dz/dd,spd*.9,dt);} // at the approach point but the target is still in view: close the last metres directly
-        else if(done||since>6){s.state='search';s.look=3.2;s.path=null;
-          if(t===PL&&!SEEK.some(o=>o!==s&&o.state==='chase'&&o.target===PL)&&GS.t-GS.lostT>4){GS.lostT=GS.t;feed('シーカーを まいた','cy');}}
+        else if(done||since>6){s.state='search';s.look=3.2;s.path=null;}
       }
       if(t===PL)GS.chasedBy++;
       if(dd<(t===PL?1.05:.85)){catchTarget(s,t);}
@@ -917,7 +915,19 @@ const MINI_BG={city:'rgba(58,59,68,.9)',nature:'rgba(80,120,62,.92)',mall:'rgba(
 const MINI_COL={bld:'#8b8aa3',cage:'#ff3b4a',car:'#55566a',wall:'#22202e',water:'#3a8fc4',rock:'#8e8a80',cabin:'#8a5a36',log:'#6e4a2e',cliff:'#3a3a2a',shop:'#9a8f80',swall:'#7a7064',shelf:'#b0a090',counter:'#6a5a4a',table:'#c9b48f',escalator:'#8a909a',pillar:'#6a6a6a',bench:'#9a6a3e',mallwall:'#4a4038',fountain:'#6fd0f0',hedge:'#2f6b34',fence:'#7c8a99'};
 let spotT=0;function spotFlash(){spotT=1.6;$('#spot').classList.add('on');}
 // one "spotted" alert per sighting: re-alert only after no seeker has seen you for a while
-function notePlayerSeen(){if(GS.t-GS.plSeenT>4){GS.spotted++;sfx('spot');spotFlash();}GS.plSeenT=GS.t;}
+// "見つかった" / "まいた" follow one chase state with hysteresis, so a seeker that keeps glimpsing and losing
+// you does not flood the screen: lost must hold 4 s, and a new chase within 10 s of the last message must hold 3 s
+// (the red vignette and the direction arrow still react instantly)
+function updateChaseMsg(dt){
+  if(GS.state!=='play')return;
+  const actual=GS.chasedBy>0;
+  if(actual===GS.chaseShown){GS.chaseDiffT=0;return;}
+  GS.chaseDiffT+=dt;
+  const need=actual?(GS.t-GS.chaseMsgT<10?3:0):4;
+  if(GS.chaseDiffT<need)return;
+  GS.chaseShown=actual;GS.chaseDiffT=0;GS.chaseMsgT=GS.t;
+  if(actual){GS.spotted++;sfx('spot');spotFlash();}else feed('シーカーを まいた','cy');
+}
 function drawMini(){
   const W=mini.width,s=W/(N+4),X=x=>(x+HALF+2)*s,Z=z=>(z+HALF+2)*s;
   mg.clearRect(0,0,W,W);
@@ -957,7 +967,7 @@ function tick(dt){
     if(GS.t<10&&Math.floor(GS.t)!==Math.floor(GS.t-dt))feed(`シーカー放出まで ${10-Math.floor(GS.t)}秒`,'red');
     if(GS.t>=TOTAL){GS.money=TOTAL*RATE+GS.bonus;finish('escaped');}
   }
-  if(GS.state==='play'||GS.state==='caught'){updatePlayer(dt);updateSeekers(dt);updateNPCs(dt);updateAction(dt);updateHUD(dt);}
+  if(GS.state==='play'||GS.state==='caught'){updatePlayer(dt);updateSeekers(dt);updateChaseMsg(dt);updateNPCs(dt);updateAction(dt);updateHUD(dt);}
   SW_MESH.forEach(g=>{if(!g.visible)return;g.userData.btn.material.color.setHex(g.userData.on?0x4fe39a:0x4fe3ff);g.userData.beam.visible=!g.userData.on;g.userData.btn.rotation.y+=dt*2;});
   PHONES.forEach(p=>{p.sign.lookAt(camera.position.x,p.sign.getWorldPosition(new THREE.Vector3()).y,camera.position.z);});
   music(dt);
