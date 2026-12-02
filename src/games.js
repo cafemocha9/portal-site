@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import {
   Atom,
+  UsersRound,
   TrainFront,
   House,
   Calculator,
@@ -167,6 +168,7 @@ export const games = [
   { id: 'chess2', genre: 'board', title: 'チェス2', icon: Crown, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'react', component: lazy(() => import('./games/chess2/Game.jsx')) },
   { id: 'shinkei', genre: 'board', title: '神経衰弱', icon: Spade, color: 'bg-green-200', iconColor: 'text-green-900', type: 'html' },
   { id: 'reversi', genre: 'board', title: 'リバーシ', icon: CircleDot, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html' },
+  { id: 'reversi-4p', genre: 'board', title: '4人対戦リバーシ', icon: UsersRound, color: 'bg-lime-100', iconColor: 'text-lime-800', type: 'html' },
   { id: 'diamond-game', genre: 'board', title: 'ダイヤモンドゲーム', icon: Diamond, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'line-protocol', genre: 'board', title: '五目並べ', icon: Grid3x3, color: 'bg-teal-300', iconColor: 'text-teal-900', type: 'react', component: lazy(() => import('./games/line-protocol/Game.jsx')) },
 
