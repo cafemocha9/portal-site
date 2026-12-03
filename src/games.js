@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import {
   Atom,
+  Flame,
   UsersRound,
   TrainFront,
   House,
@@ -130,6 +131,7 @@ export const games = [
   { id: 'lucky-mamori', genre: 'tap', title: 'ラッキーまもりがみ', icon: Clover, color: 'bg-emerald-100', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'korokoro', genre: 'action', title: 'コロコロ大玉', icon: CircleDashed, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'html' },
   { id: 'balloon', genre: 'tap', title: 'ふうせん わり', icon: Balloon, color: 'bg-rose-200', iconColor: 'text-rose-700', type: 'react', component: lazy(() => import('./games/balloon/Balloon.jsx')) },
+  { id: 'gekimuzu-balloon', genre: 'tap', title: 'げきむず ふうせんわり', icon: Flame, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'html' },
   { id: 'kami-sumo', genre: 'tap', title: 'トントン紙ずもう', icon: Hand, color: 'bg-amber-100', iconColor: 'text-amber-800', type: 'html' },
   { id: 'megaton-breaker', genre: 'tap', title: 'メガトン・ブレイカー', icon: Hammer, color: 'bg-violet-100', iconColor: 'text-violet-800', type: 'html' },
   { id: 'akachan-osewa', genre: 'tap', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
