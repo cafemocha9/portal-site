@@ -1,6 +1,9 @@
 import { lazy } from 'react'
 import {
   Atom,
+  Apple,
+  Hourglass,
+  Lightbulb,
   Flame,
   UsersRound,
   TrainFront,
@@ -130,8 +133,10 @@ export const games = [
   { id: 'pinch-pin', genre: 'tap', title: 'ピンチ！ピンくん', icon: Pin, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'lucky-mamori', genre: 'tap', title: 'ラッキーまもりがみ', icon: Clover, color: 'bg-emerald-100', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'korokoro', genre: 'action', title: 'コロコロ大玉', icon: CircleDashed, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'html' },
+  { id: 'fruit-catch', genre: 'action', title: 'フルーツキャッチ', icon: Apple, color: 'bg-red-100', iconColor: 'text-red-700', type: 'html' },
   { id: 'balloon', genre: 'tap', title: 'ふうせん わり', icon: Balloon, color: 'bg-rose-200', iconColor: 'text-rose-700', type: 'react', component: lazy(() => import('./games/balloon/Balloon.jsx')) },
   { id: 'gekimuzu-balloon', genre: 'tap', title: 'げきむず ふうせんわり', icon: Flame, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'html' },
+  { id: 'tap-10byo', genre: 'tap', title: '10びょう タップ', icon: Hourglass, color: 'bg-cyan-100', iconColor: 'text-cyan-800', type: 'html' },
   { id: 'kami-sumo', genre: 'tap', title: 'トントン紙ずもう', icon: Hand, color: 'bg-amber-100', iconColor: 'text-amber-800', type: 'html' },
   { id: 'megaton-breaker', genre: 'tap', title: 'メガトン・ブレイカー', icon: Hammer, color: 'bg-violet-100', iconColor: 'text-violet-800', type: 'html' },
   { id: 'akachan-osewa', genre: 'tap', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
@@ -168,6 +173,7 @@ export const games = [
   { id: 'kyushoku-balance', genre: 'learn', title: '給食バランス大作戦', icon: Salad, color: 'bg-green-100', iconColor: 'text-green-800', type: 'html' },
   { id: 'python-kame', genre: 'learn', title: 'Pythonカメ教室', icon: Turtle, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
   { id: 'tashihiki-quest', genre: 'learn', title: '足し引きクエスト', icon: Calculator, color: 'bg-sky-100', iconColor: 'text-sky-800', type: 'html' },
+  { id: 'zatsugaku-quiz', genre: 'learn', title: 'なるほど 雑学クイズ', icon: Lightbulb, color: 'bg-yellow-100', iconColor: 'text-yellow-800', type: 'html' },
   { id: 'chess', genre: 'board', title: 'チェス', icon: Crown, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'react', component: lazy(() => import('./games/chess/Game.jsx')) },
   { id: 'chess2', genre: 'board', title: 'チェス2', icon: Crown, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'react', component: lazy(() => import('./games/chess2/Game.jsx')) },
   { id: 'shinkei', genre: 'board', title: '神経衰弱', icon: Spade, color: 'bg-green-200', iconColor: 'text-green-900', type: 'html' },

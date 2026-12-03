@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>なるほど 雑学クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: こども向けクイズ番組。明るく、テンポよく
+   IDEA: クイズ番組の解答パネル。4色のA〜Dボタン
+   PICTURE: 問題カードと大きな4つの答えボタン
+   COLOUR and TYPE: 黄色い地、黒い文字、A赤・B青・C緑・Dオレンジ。M PLUS Rounded 1c
+   LAYOUT: 上に進み具合、中央に問題、下に答え。スマホは1列 */
+:root{color-scheme:light;--bg:#ffd84d;--ink:#1f1a12;--card:#fffdf6;--ok:#1fa55b;--ng:#e5383b;--a:#e5383b;--b:#2f6fe0;--c:#1fa55b;--d:#f28c1b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+ background-image:radial-gradient(circle at 20% 10%,rgb(255 255 255/.35) 0 120px,transparent 121px),radial-gradient(circle at 90% 80%,rgb(255 255 255/.25) 0 160px,transparent 161px)}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 28px)}
+svg{flex:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dots{display:flex;gap:5px;flex:1}
+.dots i{flex:1;height:10px;border-radius:99px;background:rgb(0 0 0/.12)}
+.dots i.ok{background:var(--ok)}.dots i.ng{background:var(--ng)}.dots i.now{background:var(--ink)}
+.no{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qcard{background:var(--card);border-radius:24px;padding:20px 20px 22px;box-shadow:0 6px 0 rgb(0 0 0/.12)}
+.cat{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px;color:#fff;margin-bottom:10px}
+.cat svg{width:18px;height:18px}
+.q{font-size:clamp(21px,5.4vw,27px);line-height:1.45;font-weight:800;margin:0;text-wrap:pretty}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:520px){.choices{grid-template-columns:minmax(0,1fr)}}
+.ch{font:inherit;font-size:18px;font-weight:800;text-align:left;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:18px;border:3px solid transparent;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 rgb(0 0 0/.14);transition:transform .08s}
+.ch:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgb(0 0 0/.14)}
+.ch:focus-visible,.btn:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.ch .k{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
+.ch .t{flex:1;line-height:1.35}
+.ch .m{width:28px;height:28px;display:none}
+.ch:disabled{cursor:default}
+.ch.right{border-color:var(--ok);background:#e6f7ec}.ch.right .m{display:block;color:var(--ok)}
+.ch.wrong{border-color:var(--ng);background:#fde8e8}.ch.wrong .m{display:block;color:var(--ng)}
+.ch.dim{opacity:.5}
+.exp{margin-top:14px;background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 rgb(0 0 0/.12);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media(prefers-reduced-motion:reduce){.exp,.res{animation:none}}
+.verdict{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800;margin-bottom:4px}
+.verdict svg{width:30px;height:30px}
+.verdict.ok{color:var(--ok)}.verdict.ng{color:var(--ng)}
+.exp p{margin:0 0 4px}
+.exp .ans{font-weight:800}
+.why{display:flex;gap:8px;align-items:flex-start;color:#4a4236}
+.why svg{width:20px;height:20px;margin-top:3px;color:#d29b00}
+.btn{font:inherit;font-weight:800;font-size:20px;min-height:54px;padding:0 28px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 5px 0 rgb(0 0 0/.3)}
+.btn svg{width:22px;height:22px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgb(0 0 0/.3)}
+.btn.wide{width:100%;justify-content:center;margin-top:14px}
+.hero{text-align:center;padding-top:clamp(10px,6vh,60px)}
+.logo{width:120px;height:120px;margin:0 auto 10px;border-radius:32px;background:var(--ink);display:grid;place-items:center;box-shadow:0 8px 0 rgb(0 0 0/.18);transform:rotate(-6deg)}
+.logo svg{width:70px;height:70px;color:var(--bg)}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.08;margin:6px 0 10px;font-weight:800;text-wrap:balance}
+.sub{font-size:17px;margin:0 0 18px}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 22px}
+.cats span{display:inline-flex;align-items:center;gap:5px;background:var(--card);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.cats svg{width:16px;height:16px}
+.best{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin:14px 0 0}
+.best svg{width:20px;height:20px;color:#a46f00}
+.res{background:var(--card);border-radius:24px;padding:22px 18px;box-shadow:0 6px 0 rgb(0 0 0/.12);text-align:center;animation:pop .3s ease}
+.score{font-size:76px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:26px}
+.msg{font-size:20px;font-weight:800;margin:8px 0 4px}
+.new{display:inline-flex;align-items:center;gap:6px;background:#fff1b8;color:#8a5a00;font-weight:800;border-radius:999px;padding:4px 14px;margin-top:6px}
+.new svg{width:18px;height:18px}
+.rev{list-style:none;padding:0;margin:16px 0 0;text-align:left}
+.rev li{display:flex;gap:10px;padding:10px 2px;border-top:1px dashed #e2d9c3;font-size:15px;line-height:1.45}
+.rev li svg{width:22px;height:22px;margin-top:1px}
+.rev .okc{color:var(--ok)}.rev .ngc{color:var(--ng)}
+.rev b{display:block;font-size:14px;color:#6b604d;font-weight:500}
+
+/* ポータル版の修正：横向きでスタートが画面外に出るため、ロゴを隠して詰める */
+@media (max-height:520px) and (orientation:landscape){
+ .hero{padding-top:6px}.logo{display:none}h1{font-size:30px;margin:0 0 4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const app=document.getElementById('app');
+const ICON={
+ paw:'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+ body:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+ orbit:'<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/>',
+ mountain:'<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+ apple:'<path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>',
+ map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+ flask:'<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>',
+ ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ ng:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+ next:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+ trophy:'<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/>',
+ again:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'
+};
+const svg=(n,c='currentColor')=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const CATS={
+ iki:{name:'いきもの',icon:'paw',c:'#1fa55b'},
+ kara:{name:'からだ',icon:'body',c:'#e5383b'},
+ uchu:{name:'うちゅう',icon:'orbit',c:'#5b3fd1'},
+ chi:{name:'ちきゅう',icon:'mountain',c:'#0f8f9b'},
+ tabe:{name:'たべもの',icon:'apple',c:'#f28c1b'},
+ nihon:{name:'にっぽん',icon:'map',c:'#c2185b'},
+ sekai:{name:'せかい',icon:'globe',c:'#2f6fe0'},
+ kaga:{name:'かがく',icon:'flask',c:'#6d5a2e'}
+};
+// [ジャンル, もんだい, せいかい, まちがい1, まちがい2, まちがい3, かいせつ]
+const Q=[
+['iki','タコの しんぞうは いくつある？','3つ','1つ','2つ','8つ','エラに血をおくる心臓が2つ、体じゅうに血をおくる心臓が1つあります。'],
+['iki','キリンの 首の ほねの 数は いくつ？','7こ','3こ','15こ','30こ','人間と同じ7こ。1つ1つのほねがとても長いので、首が長くなります。'],
+['iki','生まれたばかりの ジャイアントパンダの 赤ちゃんの おもさは？','やく100〜200グラム','やく1キロ','やく3キロ','やく10キロ','お母さんの1000分の1くらい。スマホより軽いほど小さく生まれます。'],
+['iki','カバが ひふから 出す、あせのような えきは 何色？','赤っぽい色','青','みどり','むらさき','赤っぽい色のえきは、日やけ止めやばいきんよけのはたらきをすると考えられています。'],
+['iki','ペンギンは 何の なかま？','とり','さかな','けもの','カエル','ペンギンは空をとべない鳥。つばさをヒレのように使って、水の中をすいすい泳ぎます。'],
+['iki','クジラは 何の なかま？','けもの（ほにゅうるい）','さかな','とり','カメ','クジラは肺でいきをして、赤ちゃんにお乳をあげます。人間と同じほにゅうるいです。'],
+['iki','地上で いちばん 足が はやい 動物は？','チーター','ライオン','ウマ','ダチョウ','チーターは時速100キロ近くで走れるといわれます。ただし長い時間は走れません。'],
+['iki','世界で いちばん 大きい 動物は？','シロナガスクジラ','アフリカゾウ','キリン','ジンベエザメ','長さ30メートル近くになることもある、地球の歴史でもトップクラスの大きさの動物です。'],
+['iki','コアラが おもに 食べるものは？','ユーカリの はっぱ','タケ','バナナ','虫','ユーカリには毒もあるので、ほかの動物はあまり食べません。コアラはそれを食べられる特別なおなかを持っています。'],
+['iki','クモの 足は 何本？','8本','6本','4本','10本','クモは8本足なので、昆虫（6本足）のなかまではありません。'],
+['iki','アリの 足は 何本？','6本','4本','8本','10本','アリは昆虫。昆虫の足はみんな6本です。'],
+['iki','世界で いちばん 大きい たまごを うむ 鳥は？','ダチョウ','ペンギン','ワシ','ニワトリ','ダチョウのたまごは、ニワトリのたまご20〜25こ分くらいの大きさがあります。'],
+['iki','フラミンゴが ピンク色なのは なぜ？','食べものの 色のせい','生まれつき ピンクだから','ひやけしたから','花の 中で ねるから','エビのなかまや藻にふくまれる色のもとを食べて、ピンクになります。生まれたばかりのヒナは灰色です。'],
+['iki','カンガルーの 赤ちゃんは どこで 育つ？','おなかの ふくろ','木の 上の す','土の 中','お父さんの せなか','とても小さく生まれた赤ちゃんは、お母さんのおなかのふくろで、お乳をのんで大きくなります。'],
+['iki','イルカは どうやって いきを する？','頭の 上の あなから 肺で','エラで','ひふで','口から 水を のんで','イルカもクジラのなかま。水面に出て、頭の上の「ふんきこう」から肺でいきをします。'],
+['iki','ナマケモノが 木から おりてくるのは 何のため？','トイレ','おひるね','あそび','水あび','ナマケモノはほとんど木の上でくらし、1週間に1回くらいトイレのために地面へおります。'],
+['iki','ゾウの はなは、何が のびて できたもの？','はなと 上くちびる','した','あご','首','はなと上くちびるがいっしょにのびたもの。ものをつかんだり、水をすいあげたりできます。'],
+['iki','人の 血を すう カは どれ？','メスだけ','オスだけ','オスも メスも','子どもの カだけ','たまごをうむための栄養として、メスだけが血をすいます。オスは花のみつなどをなめます。'],
+['iki','ホタルは 体の どこが 光る？','おしりの ほう','目','はね','あたま','おなかの先のほうが光ります。光り方で、なかまに合図をおくっています。'],
+['iki','ウシの いの数は いくつ？','4つ','1つ','2つ','6つ','4つのいで、かたい草を何回もかみなおしながら、ゆっくり消化します。'],
+['iki','ハチドリは 1秒間に はねを 何回くらい うごかす？','やく50〜80回','やく1回','やく5回','やく1000回','目にも見えない速さではばたくので、空中でとまったり、うしろへとんだりできます。'],
+['iki','ラッコは ねるとき、ながされないように どうする？','なかまと 手を つなぐことがある','すなに もぐる','木に のぼる','ねむらない','手をつないだり、海そうを体にまきつけたりして、ながされないようにしてねます。'],
+['kara','大人の 体には ほねが およそ 何本 ある？','やく206本','やく60本','やく500本','やく1000本','赤ちゃんのときはもっと多く、大きくなるにつれてくっついて、およそ206本になります。'],
+['kara','生まれたばかりの 赤ちゃんの ほねの 数は、大人と くらべて？','多い','少ない','同じ','ほねが ない','赤ちゃんはやく300本。育つうちに、いくつかのほねがくっついて1本になります。'],
+['kara','人の 体で いちばん かたい ところは？','歯の 表面','頭の ほね','ツメ','足の うら','歯の表面の「エナメル質」は、体の中でいちばんかたいところです。'],
+['kara','大人の 体の およそ 何わりが 水？','やく6わり','やく1わり','やく3わり','やく9わり','体のおよそ60%は水。だから、こまめな水分補給が大切です。'],
+['kara','人の しんぞうは 1日に およそ 何回 うごく？','やく10万回','やく100回','やく1000回','やく1億回','1分に70回くらい動くとすると、1日でおよそ10万回になります。'],
+['kara','おなかの 中で いちばん 大きい ないぞうは？','かんぞう','いぶくろ','しんぞう','じんぞう','かんぞうは大人で1キロ以上。栄養をたくわえたり、毒を分解したりします。'],
+['kara','手の ツメは 1日に どれくらい のびる？','やく0.1ミリ','やく1ミリ','やく1センチ','のびない','1か月で3ミリくらい。足のツメはもっとゆっくりのびます。'],
+['kara','うちゅうで くらすと、うちゅうひこうしの 身長は？','少し のびる','少し ちぢむ','かわらない','はんぶんになる','重力がないので背骨の間がひろがり、1〜2センチくらいのびることがあります。地球に帰るともどります。'],
+['uchu','太陽系で いちばん 大きい わく星は？','木星','地球','土星','火星','木星は地球の直径の11倍くらい。地球が1300こ以上入る大きさです。'],
+['uchu','地球に いちばん 近い こうせい（自分で 光る星）は？','太陽','北極星','シリウス','月','太陽も夜空の星と同じ「こうせい」。月は自分では光りません。'],
+['uchu','月から 地球まで、光は どれくらいで とどく？','やく1秒','やく1分','やく1時間','やく1日','光は1秒で地球を7まわり半するほど速いので、月まではおよそ1.3秒でとどきます。'],
+['uchu','太陽の 光が 地球に とどくまで どれくらい？','やく8分','やく8秒','やく8時間','やく8日','いま見ている太陽の光は、およそ8分前に太陽を出た光です。'],
+['uchu','大きな わが あることで 有名な わく星は？','土星','水星','金星','火星','土星のわは、氷や岩のつぶがたくさん集まってできています。'],
+['uchu','太陽系の わく星は いくつ？','8こ','5こ','9こ','12こ','水・金・地・火・木・土・天・海の8こ。めいおう星は2006年に、わく星からはずれました。'],
+['uchu','太陽系で いちばん あつい わく星は？','金星','水星','火星','木星','太陽にいちばん近いのは水星ですが、金星はぶあつい雲が熱をとじこめるので、もっとあつくなります。'],
+['uchu','火星が 赤く 見えるのは なぜ？','土に さびた 鉄が 多いから','火が もえているから','赤い 海が あるから','赤い 光を 出しているから','火星の地面には、さびた鉄（さんか鉄）をふくむ砂がたくさんあります。'],
+['uchu','地球から 見える 月の もようは？','いつも ほぼ 同じ 面が 見える','毎日 ちがう 面が 見える','1年ごとに うら返る','もようは ない','月は地球のまわりを1回まわる間に1回自転するので、いつもほぼ同じ面を地球にむけています。'],
+['uchu','うちゅうで 音は 聞こえる？','空気が ないので 聞こえない','よく 聞こえる','高い 音だけ 聞こえる','大きな 音だけ 聞こえる','音は空気などがふるえて伝わります。空気がほとんどないうちゅうでは、音は伝わりません。'],
+['chi','日本で いちばん 高い 山は？','富士山','北岳','阿蘇山','エベレスト','富士山の高さは3776メートル。2番目は南アルプスの北岳です。'],
+['chi','世界で いちばん 高い 山は？','エベレスト','富士山','キリマンジャロ','モンブラン','エベレストの高さはおよそ8849メートル。ネパールと中国の国境にあります。'],
+['chi','世界で いちばん 大きい 海は？','太平洋','大西洋','インド洋','日本海','太平洋は、地球上のすべての陸地を合わせたよりも広い海です。'],
+['chi','地球の 表面の およそ 何わりが 海？','やく7わり','やく3わり','やく5わり','やく9わり','地球の表面のおよそ70%が海。だから宇宙から見ると青く見えます。'],
+['chi','かみなりで、先に とどくのは？','光','音','どちらも 同時','かぜ','光は音よりずっと速いので、先にピカッと光って、あとからゴロゴロ聞こえます。'],
+['chi','日本では、にじは ふつう 何色と いわれる？','7色','3色','5色','10色','赤・だいだい・黄・緑・青・あい・むらさきの7色。国によっては6色や5色ということもあります。'],
+['chi','世界で いちばん 大きい 大陸は？','ユーラシア大陸','アフリカ大陸','南アメリカ大陸','オーストラリア大陸','日本のとなりにあるユーラシア大陸には、アジアとヨーロッパがふくまれます。'],
+['chi','南極と 北極、氷の 下に 大きな 陸地が あるのは？','南極','北極','どちらも','どちらも ない','南極には大陸があります。北極は海にうかぶ氷がほとんどです。'],
+['chi','にじが 見えるのは どっちの 空？','太陽を せなかに した ほう','太陽の ある ほう','真上','真下','太陽の光が雨つぶの中で折れ曲がってはね返るので、太陽と反対の空に見えます。'],
+['chi','地球は 1日に 何回 回る（自転する）？','1回','2回','12回','365回','地球が1回まわると1日。だから朝と夜がやってきます。'],
+['tabe','イチゴの つぶつぶ 1つ1つは なに？','実（中に たねが ある）','ただの もよう','虫の たまご','あせ','つぶつぶが本当の実で、中にたねが1つずつ入っています。赤くて甘いところは、花の土台がふくらんだものです。'],
+['tabe','バナナは 何に なる？','とても 大きな 草','木','ツル','キノコ','バナナの「木」は、実はとても大きな草。幹のように見えるのは、はっぱの根もとが重なったものです。'],
+['tabe','みどりの ピーマンを そのまま 育てると 何色に なる？','赤','青','むらさき','白','みどりのピーマンは、まだ熟す前の実。そのままにすると、赤などに色がかわります。'],
+['tabe','とうふの もとになる 豆は？','だいず','あずき','そらまめ','えんどう','とうふも、なっとうも、みそも、しょうゆも、だいずから作られます。'],
+['tabe','チーズは 何から 作る？','牛乳など の ミルク','小麦','たまご','豆','牛やヤギなどのミルクを固めて作ります。'],
+['tabe','こんにゃくは 何から 作る？','こんにゃくいも','ジャガイモ','米','海そう','こんにゃくいもという、サトイモのなかまのいもから作ります。'],
+['tabe','スイカは、農林水産省の わけ方では どっちの なかま？','野菜','くだもの','きのこ','海そう','畑で育つ草にできる実なので、野菜のなかま。お店ではくだものとして売られることが多いです。'],
+['tabe','トマトが はじめて そだっていた ところは？','南アメリカ','日本','アフリカ','南極','アンデス山脈のあたりが、トマトのふるさとだと考えられています。'],
+['tabe','ジャガイモの 食べるところは、植物の どこ？','くき','ね','はっぱ','花','地面の下のくきがふくらんだもの。サツマイモは根がふくらんだものです。'],
+['tabe','カレーの もとになった 料理が 生まれた 国は？','インド','イタリア','アメリカ','フランス','インドの料理がイギリスに伝わり、そこから日本にやってきて、今のカレーライスになりました。'],
+['tabe','はちみつを 作る 生きものは？','ミツバチ','チョウ','アリ','クマ','ミツバチが花のみつを集めて、巣の中でこくしてはちみつにします。1さいになるまでの赤ちゃんには食べさせてはいけません。'],
+['tabe','ポップコーンに なる 穀物は？','トウモロコシ','米','小麦','だいず','ポップコーン用のトウモロコシは、中の水分が熱でふくらんで、皮がはじけます。'],
+['nihon','日本で いちばん 大きい みずうみは？','びわ湖','十和田湖','霞ヶ浦','浜名湖','滋賀県のびわ湖は、県の面積のおよそ6分の1をしめる大きさです。'],
+['nihon','日本の 都道府県は いくつ？','47','43','50','100','1都（東京）・1道（北海道）・2府（大阪・京都）・43県で、あわせて47です。'],
+['nihon','日本で いちばん 面積が 大きい 都道府県は？','北海道','岩手県','東京都','長野県','北海道は、2番目の岩手県の5倍以上の広さがあります。'],
+['nihon','日本で いちばん 面積が 小さい 都道府県は？','香川県','大阪府','東京都','沖縄県','うどんで有名な香川県がいちばん小さい県です。'],
+['nihon','日本で いちばん 長い 川は？','信濃川','利根川','石狩川','多摩川','長野県と新潟県を流れる信濃川は、およそ367キロメートルあります。'],
+['nihon','新幹線が はじめて 走った 年は？','1964年','1924年','1994年','2004年','東京オリンピックの年に、東京と新大阪の間を走りはじめました。'],
+['nihon','日本の お金で、まんなかに あなが あいているのは？','5円と 50円','1円と 10円','100円と 500円','10円と 100円','あなをあけることで、ほかのお金と見分けやすくしたり、材料をへらしたりしています。'],
+['nihon','日本の「国の鳥」は どれ？','キジ','ツル','スズメ','ハト','キジは昔話「ももたろう」にも出てくる、日本の国鳥です。'],
+['nihon','日本で いちばん 深い みずうみは？','田沢湖','びわ湖','摩周湖','芦ノ湖','秋田県の田沢湖は、深さがおよそ423メートルもあります。'],
+['nihon','日本には 島が およそ いくつ ある？','やく1万4000','やく140','やく1400','やく14万','2023年に数えなおして、およそ1万4000以上あることがわかりました。'],
+['nihon','2024年からの 新しい 1万円札の 人物は？','渋沢栄一','福沢諭吉','野口英世','北里柴三郎','日本にたくさんの会社をつくった渋沢栄一です。千円札は北里柴三郎、五千円札は津田梅子です。'],
+['nihon','日本で いちばん 人口が 多い 都道府県は？','東京都','大阪府','北海道','愛知県','東京都にはおよそ1400万人がくらしています。'],
+['sekai','世界で いちばん 人口が 多い 国は（2023年から）？','インド','中国','アメリカ','日本','2023年ごろに、インドが中国をこえて世界一になったとされています。'],
+['sekai','世界で いちばん 面積が 大きい 国は？','ロシア','アメリカ','中国','ブラジル','ロシアは日本のおよそ45倍の広さがあります。'],
+['sekai','「自由の女神」が 立っている 国は？','アメリカ','フランス','イタリア','イギリス','ニューヨークにあります。フランスからおくられたものです。'],
+['sekai','大きな ピラミッドで 有名な 国は？','エジプト','インド','ブラジル','カナダ','ギザの大ピラミッドは、およそ4500年前につくられました。'],
+['sekai','野生の カンガルーや コアラが すむ 国は？','オーストラリア','アフリカの ケニア','カナダ','ノルウェー','オーストラリアには、ふくろで赤ちゃんを育てる動物がたくさんいます。'],
+['sekai','オリンピックの マークの わは いくつ？','5つ','3つ','4つ','7つ','5つのわは、世界の5つの大陸がつながることをあらわしています。'],
+['sekai','サッカーで、1チームが 試合に 出られる 人数は？','11人','5人','9人','15人','ゴールキーパーをふくめて11人。フットサルは5人です。'],
+['sekai','パンダの ふるさとの 国は？','中国','日本','インド','タイ','野生のジャイアントパンダは、中国の山の中にだけすんでいます。'],
+['kaga','水が ふっとうする 温度は（ふつうの 気圧で）？','100度','50度','0度','200度','水は0度でこおり、100度でふっとうします。高い山の上では、もっと低い温度でふっとうします。'],
+['kaga','氷が 水に うくのは なぜ？','氷の ほうが 同じ大きさで 軽いから','氷の ほうが 重いから','空気を はいているから','水が おしているから','水はこおるとかさが1わりくらいふえるので、同じ大きさでくらべると軽くなります。'],
+['kaga','じしゃくに くっつくのは どれ？','鉄の くぎ','アルミの カン','10円玉','紙','じしゃくにつくのは鉄などの一部の金属。アルミや銅（10円玉）はつきません。'],
+['kaga','空が 青く 見えるのは なぜ？','青い 光が 空気で ちらばりやすいから','海が うつっているから','空気が 青い色だから','太陽が 青いから','太陽の光の中の青い光は、空気のつぶにあたって四方にちらばりやすいので、空ぜんたいが青く見えます。'],
+['kaga','えんぴつの しんの 材料は？','黒鉛と ねんど','なまり','炭','黒い プラスチック','黒鉛（こくえん）とねんどをまぜて焼いたもの。ねんどの量で、かたさ（HやB）がかわります。'],
+['kaga','うるう年は 何年に 1回？','4年に 1回','2年に 1回','10年に 1回','100年に 1回','地球が太陽を1周するのは、365日とおよそ6時間。そのずれを、4年に1回1日たしてそろえます。'],
+['kaga','日本の 横向きの しんごう、左から ならぶ 色は？','青・黄・赤','赤・黄・青','黄・青・赤','青・赤・黄','いちばん大事な赤は、木のえだなどでかくれにくい、道路のまん中がわ（右）にあります。'],
+['kaga','1時間は 何秒？','3600秒','60秒','100秒','1000秒','1分は60秒。60分で1時間なので、60×60で3600秒です。'],
+['kaga','電気を よく 通すのは どれ？','鉄の スプーン','木の はし','ゴムの わゴム','ガラスの コップ','金属は電気をよく通します。木やゴムやガラスはほとんど通しません。']
+];
+const KEYS=['A','B','C','D'],KC=['var(--a)','var(--b)','var(--c)','var(--d)'];
+let set=[],idx=0,answers=[],best=0,seen=[];
+try{best=+localStorage.getItem('quiz-best')||0;seen=JSON.parse(localStorage.getItem('quiz-seen')||'[]').filter(Number.isInteger)}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// まだ出ていない 問題を ゆうせんして 10問 えらぶ
+function pick(){
+ let fresh=Q.map((_,i)=>i).filter(i=>!seen.includes(i));
+ if(fresh.length<10){seen=[];fresh=Q.map((_,i)=>i)}
+ const ids=shuffle(fresh).slice(0,10);
+ seen=[...seen,...ids];try{localStorage.setItem('quiz-seen',JSON.stringify(seen))}catch(e){}
+ return ids.map(i=>{const [c,q,a,...rest]=Q[i];const e=rest.pop();return{c,q,a,e,ch:shuffle([a,...rest])}});
+}
+function title(){
+ app.innerHTML=`<div class="hero">
+  <div class="logo">${svg('bulb')}</div>
+  <h1>なるほど<br>雑学クイズ</h1>
+  <p class="sub">4つの中から こたえを えらぼう。<br>毎回 ちがう 10問が 出るよ！</p>
+  <div class="cats">${Object.values(CATS).map(c=>`<span style="color:${c.c}">${svg(c.icon)}${c.name}</span>`).join('')}</div>
+  <button class="btn" id="go">${svg('play')}スタート</button>
+  <p class="best">${svg('trophy')}さいこう記録：${best}問 / 10問</p>
+ </div>`;
+ document.getElementById('go').onclick=start;
+}
+function start(){set=pick();idx=0;answers=[];show()}
+function dots(){return`<div class="top"><div class="dots">${set.map((_,i)=>`<i class="${i<answers.length?(answers[i]?'ok':'ng'):i===idx?'now':''}"></i>`).join('')}</div><div class="no">${idx+1} / 10</div></div>`}
+function show(){
+ const it=set[idx],c=CATS[it.c];
+ app.innerHTML=`${dots()}
+ <div class="qcard"><span class="cat" style="background:${c.c}">${svg(c.icon)}${c.name}</span><p class="q">${esc(it.q)}</p></div>
+ <div class="choices">${it.ch.map((t,i)=>`<button class="ch" data-i="${i}"><span class="k" style="background:${KC[i]}">${KEYS[i]}</span><span class="t">${esc(t)}</span><span class="m">${svg(t===it.a?'ok':'ng')}</span></button>`).join('')}</div>
+ <div id="exp"></div>`;
+ app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+ window.scrollTo({top:0});
+}
+function answer(i){
+ const it=set[idx],pickT=it.ch[i],ok=pickT===it.a;
+ answers.push(ok);it.mine=pickT;
+ app.querySelectorAll('.ch').forEach((b,k)=>{b.disabled=true;const t=it.ch[k];if(t===it.a)b.classList.add('right');else if(k===i)b.classList.add('wrong');else b.classList.add('dim')});
+ app.querySelector('.top').outerHTML=dots();
+ const last=idx===9;
+ document.getElementById('exp').innerHTML=`<div class="exp">
+  <div class="verdict ${ok?'ok':'ng'}">${svg(ok?'ok':'ng')}${ok?'せいかい！':'ざんねん…'}</div>
+  ${ok?'':`<p class="ans">こたえは「${esc(it.a)}」</p>`}
+  <p class="why">${svg('bulb')}<span>${esc(it.e)}</span></p>
+ </div>
+ <button class="btn wide" id="nx">${last?'けっかを 見る':'つぎの もんだい'}${svg('next')}</button>`;
+ const nx=document.getElementById('nx');nx.onclick=()=>{if(last)result();else{idx++;show()}};
+ nx.focus({preventScroll:true});
+ document.getElementById('exp').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+function result(){
+ const n=answers.filter(Boolean).length,isNew=n>best;
+ if(isNew){best=n;try{localStorage.setItem('quiz-best',best)}catch(e){}}
+ const msg=n===10?'パーフェクト！ 雑学はかせだ！':n>=8?'すごい！ 物知りだね！':n>=5?'いいね！ あと少しで はかせ！':n>=1?'あたらしい ことを たくさん 知れたね！':'つぎは きっと できる！';
+ app.innerHTML=`<div class="res">
+  <p style="margin:0;font-weight:800">けっか</p>
+  <div class="score">${n}<small> / 10問</small></div>
+  ${isNew?`<div class="new">${svg('trophy')}さいこう記録 こうしん！</div>`:''}
+  <p class="msg">${msg}</p>
+  <button class="btn wide" id="again">${svg('again')}べつの 10問に ちょうせん</button>
+  <ul class="rev">${set.map((it,i)=>`<li>${answers[i]?svg('ok','var(--ok)'):svg('ng','var(--ng)')}<span>${esc(it.q)}<b>こたえ：${esc(it.a)}${answers[i]?'':`（えらんだのは「${esc(it.mine)}」）`}</b></span></li>`).join('')}</ul>
+ </div>`;
+ document.getElementById('again').onclick=start;
+ window.scrollTo({top:0});
+}
+title();
+}
+</script>
+</body>
+</html>
