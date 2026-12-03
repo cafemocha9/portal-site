@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import {
   Atom,
+  Sunrise,
   Apple,
   Hourglass,
   Lightbulb,
@@ -201,7 +202,7 @@ export const games = [
   { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },
   { id: 'derarenai-ie', genre: 'kowai', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
-  { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Ghost, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
+  { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
 
   // --- おためし ---
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
