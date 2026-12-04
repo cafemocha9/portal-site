@@ -81,6 +81,9 @@ import {
   School,
   KeyRound,
   Layers,
+  TimerReset,
+  MousePointerClick,
+  SwatchBook,
 } from 'lucide-react'
 
 /**
