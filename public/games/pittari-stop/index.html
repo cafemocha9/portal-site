@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ぴったり ストップ</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14b8a6;--ink:#06302c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;background:var(--bg);color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .3s}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;touch-action:manipulation}
+.goal{font-size:20px;opacity:.9}
+#t{font-size:clamp(80px,26vw,150px);line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 6px 0 rgb(0 0 0/.15);transition:opacity .4s}
+#t.hide{opacity:0}
+#msg{font-size:22px;min-height:1.5em;text-align:center}
+#sub{font-size:16px;opacity:.85;min-height:1.4em}
+.secs{display:flex;gap:10px}
+.secs button,#go{font:inherit;border:0;border-radius:999px;cursor:pointer}
+.secs button{min-width:64px;min-height:48px;font-size:18px;background:rgb(255 255 255/.25);color:#fff}
+.secs button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#go{min-width:220px;min-height:84px;font-size:30px;background:#fff;color:var(--ink);box-shadow:0 8px 0 rgb(0 0 0/.18)}
+#go:active{transform:translateY(5px);box-shadow:0 3px 0 rgb(0 0 0/.18)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#best{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:16px;font-size:15px;opacity:.9}
+</style>
+</head>
+<body>
+<div id="best"></div>
+<div id="app">
+ <div class="secs" id="secs"></div>
+ <div class="goal" id="goal"></div>
+ <div id="t">0.00</div>
+ <div id="msg">とちゅうで タイマーが きえるよ</div>
+ <div id="sub"></div>
+ <button id="go">スタート</button>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),SEC=[3,5,10];
+let goal=5,state='ready',t0=0,raf=0,best={},lock=0;
+try{best=JSON.parse(localStorage.getItem('pittari-best')||'{}')||{}}catch(e){}
+const fmt=v=>v.toFixed(2);
+function ui(){
+ $('secs').innerHTML=SEC.map(s=>`<button data-s="${s}" aria-pressed="${s===goal}" ${state==='run'?'disabled':''}>${s}びょう</button>`).join('');
+ $('goal').textContent=`${goal}.00びょうで とめよう`;
+ $('best').textContent=best[goal]!=null?`さいこう ±${fmt(best[goal])}`:'';
+}
+function tick(){const v=(performance.now()-t0)/1000;$('t').textContent=fmt(v);if(v>1.5)$('t').classList.add('hide');raf=requestAnimationFrame(tick)}
+function press(){
+ if(performance.now()<lock)return;
+ if(state!=='run'){state='run';t0=performance.now();$('t').classList.remove('hide');$('msg').textContent='…';$('sub').textContent='';$('go').textContent='ストップ';document.body.style.background='#14b8a6';ui();tick();return}
+ cancelAnimationFrame(raf);const v=(performance.now()-t0)/1000,d=Math.abs(v-goal);
+ state='done';lock=performance.now()+600;$('t').textContent=fmt(v);$('t').classList.remove('hide');$('go').textContent='もういちど';
+ const r=d<.02?['かみわざ！！','#f59e0b']:d<.1?['すごい！ ほぼ ぴったり','#22c55e']:d<.3?['おしい！','#3b82f6']:d<1?['まあまあ','#8b5cf6']:['ずれちゃった…','#ef4444'];
+ $('msg').textContent=r[0];document.body.style.background=r[1];
+ const isNew=best[goal]==null||d<best[goal];if(isNew){best[goal]=d;try{localStorage.setItem('pittari-best',JSON.stringify(best))}catch(e){}}
+ $('sub').textContent=`${v<goal?'はやすぎ':'おそすぎ'} ${fmt(d)}びょう`+(isNew?'　しんきろく！':'');ui();
+}
+$('go').addEventListener('pointerdown',e=>{e.preventDefault();press()});
+$('go').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});
+$('secs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&state!=='run'){goal=+b.dataset.s;state='ready';$('t').textContent='0.00';$('msg').textContent='とちゅうで タイマーが きえるよ';$('sub').textContent='';$('go').textContent='スタート';document.body.style.background='#14b8a6';ui()}});
+ui();
+}
+</script>
+</body>
+</html>
