@@ -80,6 +80,7 @@ import {
   Timer,
   School,
   KeyRound,
+  Layers,
 } from 'lucide-react'
 
 /**
@@ -141,6 +142,7 @@ export const games = [
   { id: 'kami-sumo', genre: 'tap', title: 'トントン紙ずもう', icon: Hand, color: 'bg-amber-100', iconColor: 'text-amber-800', type: 'html' },
   { id: 'megaton-breaker', genre: 'tap', title: 'メガトン・ブレイカー', icon: Hammer, color: 'bg-violet-100', iconColor: 'text-violet-800', type: 'html' },
   { id: 'akachan-osewa', genre: 'tap', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
+  { id: 'stack-tower', genre: 'tap', title: 'つみあげタワー', icon: Layers, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
 
   // --- ぼうけん・つくる ---
   { id: 'craftbox', genre: 'adventure', title: 'CraftBox', icon: Pickaxe, color: 'bg-green-300', iconColor: 'text-green-900', type: 'html' },

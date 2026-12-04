@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>つみあげタワー</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2a4a;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);text-align:center;color:#fff;pointer-events:none}
+#sc{font-size:64px;line-height:1;text-shadow:0 4px 0 rgb(0 0 0/.2)}
+#msg{font-size:18px;margin-top:8px;opacity:.9}
+#best{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 14px);color:#fff;font-size:15px;opacity:.85;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ui"><div id="sc">0</div><div id="msg">タップで スタート</div></div>
+<div id="best"></div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),$=id=>document.getElementById(id);
+let W,H,dpr,stack,cur,cam,camT,state='ready',score=0,combo=0,best=0,bits=[],ac=null,T=0,flash=0;
+try{best=+localStorage.getItem('stack-best')||0}catch(e){}
+const BH=()=>Math.max(26,H*.045);
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const hue=i=>(200+i*9)%360;
+function reset(){const w=Math.min(W*.6,260);stack=[{x:(W-w)/2,w,i:0}];bits=[];score=0;combo=0;cam=camT=0;spawn();$('sc').textContent=0}
+function spawn(){const top=stack[stack.length-1],i=stack.length,sp=Math.min(2.2+i*.09,6.5)*(W/400)*60;
+ cur={w:top.w,i,x:i%2?0:W-top.w,dir:i%2?1:-1,sp}}
+function tone(f,d,v=.15,type='triangle'){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}
+function tap(){
+ if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(state!=='play'){reset();state='play';$('msg').textContent='';return}
+ const top=stack[stack.length-1],l=Math.max(cur.x,top.x),r=Math.min(cur.x+cur.w,top.x+top.w),ov=r-l;
+ if(ov<=0){bits.push({x:cur.x,w:cur.w,i:cur.i,y:cur.i,vy:0,vx:cur.dir*2});over();return}
+ if(Math.abs(cur.x-top.x)<4){ // ぴったり！ ボーナスで 少し ひろがる
+  combo++;const g=combo>=3?Math.min(12,top.w*.08):0;
+  stack.push({x:top.x-g/2,w:top.w+g,i:cur.i});flash=1;tone(523*Math.pow(1.06,Math.min(combo,12)),.25,.18);
+  $('msg').textContent=combo>=3?`ぴったり ×${combo}　ひろがった！`:`ぴったり ×${combo}`;
+ }else{
+  combo=0;$('msg').textContent='';
+  const cutX=cur.x<top.x?cur.x:r,cutW=cur.w-ov;
+  bits.push({x:cutX,w:cutW,i:cur.i,y:cur.i,vy:0,vx:cur.x<top.x?-1.5:1.5});
+  stack.push({x:l,w:ov,i:cur.i});tone(330+score*6,.12,.12);
+ }
+ score++;$('sc').textContent=score;camT=Math.max(0,(stack.length-H/BH()*.55))*BH();spawn();
+}
+function over(){state='over';tone(200,.5,.18,'sawtooth');
+ if(score>best){best=score;try{localStorage.setItem('stack-best',best)}catch(e){}}
+ $('msg').textContent=`おしまい！ タップで もういちど`;hud()}
+function hud(){$('best').textContent=`さいこう ${best}`}
+function block(x,i,w,yy,a=1){const y=H-(yy+1)*BH()-H*.12+cam,h=BH();
+ c.globalAlpha=a;c.fillStyle=`hsl(${hue(i)} 75% 58%)`;c.fillRect(x,y,w,h);
+ c.fillStyle=`hsl(${hue(i)} 70% 45%)`;c.fillRect(x,y+h*.72,w,h*.28);
+ c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x,y,w,h*.18);c.globalAlpha=1}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ if(state==='play'){cur.x+=cur.dir*cur.sp*dt;if(cur.x+cur.w>W+cur.w*.3&&cur.dir>0||cur.x<-cur.w*.3&&cur.dir<0)cur.dir*=-1}
+ cam+=(camT-cam)*Math.min(1,dt*6);flash=Math.max(0,flash-dt*3);
+ for(const b of bits){b.vy+=30*dt;b.y-=b.vy*dt;b.x+=b.vx;}bits=bits.filter(b=>b.y>-40);
+ const g=c.createLinearGradient(0,0,0,H),k=Math.min(1,(stack?stack.length:0)/60);
+ g.addColorStop(0,`hsl(${230-k*40} 50% ${18+k*6}%)`);g.addColorStop(1,`hsl(${200-k*170} 60% ${40+k*10}%)`);c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let s=0;s<40;s++){c.fillStyle=`rgba(255,255,255,${.2+.3*Math.sin(T+s)})`;c.fillRect((s*97)%W,((s*53)%H+cam*.2)%H,2,2)}
+ if(stack){for(const b of stack)block(b.x,b.i,b.w,b.i);
+  if(state==='play')block(cur.x,cur.i,cur.w,cur.i);
+  for(const b of bits)block(b.x,b.i,b.w,b.y,.85);
+  if(flash>0){const t=stack[stack.length-1];c.strokeStyle=`rgba(255,255,255,${flash})`;c.lineWidth=3;const y=H-(t.i+1)*BH()-H*.12+cam;c.strokeRect(t.x-6*(1-flash),y-6*(1-flash),t.w+12*(1-flash),BH()+12*(1-flash))}}
+ requestAnimationFrame(loop)}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();tap()}});
+reset();state='ready';hud();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
