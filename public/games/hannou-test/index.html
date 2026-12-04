@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>はんのう テスト</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#2563eb;cursor:pointer;touch-action:manipulation}
+#app.wait{background:#dc2626}#app.now{background:#16a34a}#app.bad{background:#7c3aed}
+#big{font-size:clamp(44px,13vw,84px);line-height:1.1}
+#small{font-size:18px;opacity:.9;max-width:420px}
+.dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;background:rgb(255 255 255/.3)}.dots i.on{background:#fff}
+#best{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:16px;font-size:15px;opacity:.9;pointer-events:none}
+#list{font-size:16px;opacity:.9;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="app" role="button" tabindex="0" aria-label="タップ">
+ <div class="dots" id="dots"></div>
+ <div id="big">はんのう テスト</div>
+ <div id="small">あかの あいだは まって、みどりに なったら すぐ タップ！<br>5かいの へいきんで きまるよ。タップで スタート</div>
+ <div id="list"></div>
+</div>
+<div id="best"></div>
+<script>
+{
+const $=id=>document.getElementById(id),app=$('app'),N=5;
+let st='ready',times=[],tm=0,t0=0,best=0,lock=0;
+try{best=+localStorage.getItem('hannou-best')||0}catch(e){}
+const show=(cls,big,small)=>{app.className=cls;$('big').textContent=big;$('small').textContent=small;$('dots').innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<times.length?'on':''}"></i>`).join('');$('best').textContent=best?`さいこう ${best}ミリびょう`:''};
+function arm(){st='wait';show('wait','まって…','みどりに なるまで さわらないで');tm=setTimeout(()=>{st='now';t0=performance.now();show('now','いま！','')},1200+Math.random()*2800)}
+function hit(){
+ if(performance.now()<lock)return;
+ if(st==='ready'||st==='done'){times=[];$('list').textContent='';arm();return}
+ if(st==='wait'){clearTimeout(tm);st='bad';lock=performance.now()+500;show('bad','フライング！','タップで やりなおし（この かいは かぞえないよ）');return}
+ if(st==='bad'){arm();return}
+ if(st==='now'){const ms=Math.round(performance.now()-t0);times.push(ms);$('list').textContent=times.map(t=>t+'ms').join('  ');
+  if(times.length<N){st='bad';lock=performance.now()+400;show('','',''); $('big').textContent=ms+'ミリびょう';$('small').textContent='タップで つぎへ';app.className='';return}
+  const avg=Math.round(times.reduce((a,b)=>a+b)/N),isNew=!best||avg<best;if(isNew){best=avg;try{localStorage.setItem('hannou-best',best)}catch(e){}}
+  const r=avg<200?'ネコなみ！':avg<250?'アスリートなみ！':avg<300?'すばやい！':avg<400?'ふつう':'のんびりさん';
+  st='done';lock=performance.now()+800;show('',`へいきん ${avg}ms`,`${r}${isNew?'　しんきろく！':''}　タップで もういちど`);}
+}
+app.addEventListener('pointerdown',e=>{e.preventDefault();hit()});
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();hit()}});
+show('','はんのう テスト',$('small').textContent);
+}
+</script>
+</body>
+</html>
