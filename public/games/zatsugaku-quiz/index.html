@@ -58,9 +58,19 @@ svg{flex:none}
 .logo svg{width:70px;height:70px;color:var(--bg)}
 h1{font-size:clamp(34px,9vw,48px);line-height:1.08;margin:6px 0 10px;font-weight:800;text-wrap:balance}
 .sub{font-size:17px;margin:0 0 18px}
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 22px}
-.cats span{display:inline-flex;align-items:center;gap:5px;background:var(--card);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
-.cats svg{width:16px;height:16px}
+.pick-h{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;font-weight:800}
+.all{font:inherit;font-size:14px;font-weight:800;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.all:disabled{opacity:.35;cursor:default}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 12px}
+.cat-t{font:inherit;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;
+ border:2px solid var(--cc);background:var(--card);color:var(--cc);box-shadow:0 3px 0 rgb(0 0 0/.12);transition:background .12s,color .12s}
+.cat-t[aria-pressed="true"]{background:var(--cc);color:#fff}
+.cat-t[aria-pressed="false"]{opacity:.55;border-style:dashed}
+.cat-t:active{transform:translateY(2px);box-shadow:0 1px 0 rgb(0 0 0/.12)}
+.cat-t:focus-visible,.all:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.cats svg{width:18px;height:18px}
+.cnt{font-size:14px;margin:0 0 18px;font-weight:800;color:#5c4a12;min-height:1.6em}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:0 5px 0 rgb(0 0 0/.3)}
 .best{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin:14px 0 0}
 .best svg{width:20px;height:20px;color:#a46f00}
 .res{background:var(--card);border-radius:24px;padding:22px 18px;box-shadow:0 6px 0 rgb(0 0 0/.12);text-align:center;animation:pop .3s ease}
@@ -406,17 +416,32 @@ const Q=[
 ['kaga','1メートルは 何センチメートル？','100センチメートル','10センチメートル','1000センチメートル','60センチメートル','「センチ」は100分の1という意味です。'],
 ['kaga','1キログラムは 何グラム？','1000グラム','100グラム','10グラム','60グラム','「キロ」は1000倍という意味です。1キロメートルも1000メートルです。'],
 ['kaga','青い リトマス紙を 赤く かえる 水よう液の せいしつは？','さん性','アルカリ性','中性','ねばり性','さん性の水よう液は青いリトマス紙を赤く、アルカリ性の水よう液は赤いリトマス紙を青くします。'],
-['kaga','レモンの しるの せいしつは？','さん性','アルカリ性','中性','あま性','レモンにはクエン酸がふくまれていて、すっぱい味はさん性のしるしです。']
+['kaga','レモンの しるの せいしつは？','さん性','アルカリ性','中性','あま性','レモンにはクエン酸がふくまれていて、すっぱい味はさん性のしるしです。'],
+['kara','あつい ときに 体温を 下げる ために 出る ものは？','あせ','なみだ','つば','はなみず','あせがひふの上でかわくときに、体の熱をうばって体温を下げてくれます。'],
+['kara','ほねと ほねの つなぎ目で、曲げられる ところを 何という？','関節','きんにく','じんたい','ひふ','ひじやひざ、指などの関節のおかげで、体を曲げたりのばしたりできます。'],
+['uchu','日本の 宇宙の 研究や ロケットの 打ち上げを している 組織は？','JAXA','NASA','ESA','JR','JAXA（宇宙航空研究開発機構）は、はやぶさなどの探査機も打ち上げています。NASAはアメリカの組織です。'],
+['chi','日本の 震度の 階級で、いちばん 大きいのは？','震度7','震度5','震度10','震度100','震度は0から7まで（5と6は弱・強に分かれる）の10段階です。'],
+['tabe','ケチャップの おもな 材料は？','トマト','イチゴ','パプリカ','リンゴ','トマトをにつめて、さとうや酢、スパイスで味をつけて作ります。'],
+['nihon','「金閣寺」が ある 都市は？','京都','奈良','鎌倉','大阪','室町時代に足利義満が建てた建物で、金ぱくがはられてかがやいています。'],
+['sekai','ヨーロッパの 多くの 国で 使われている お金の 名前は？','ユーロ','ドル','ポンド','元','ドイツやフランス、イタリアなど20か国ほどで、同じユーロが使われています。'],
+['sekai','南アメリカの ペルーの 山の 上に ある、古い 都市の あとは？','マチュ・ピチュ','アンコール・ワット','ポンペイ','ストーンヘンジ','インカ帝国の時代につくられた都市で、「空中都市」ともよばれます。'],
+['kaga','水が 水じょう気に なって 空気中に 出ていく ことを 何という？','じょうはつ','ぎょうけつ','ゆうかい','ちんでん','せんたくものがかわくのも、水がじょうはつして空気中に出ていくからです。']
 ];
 const KEYS=['A','B','C','D'],KC=['var(--a)','var(--b)','var(--c)','var(--d)'];
 let set=[],idx=0,answers=[],best=0,seen=[];
-try{best=+localStorage.getItem('quiz-best')||0;seen=JSON.parse(localStorage.getItem('quiz-seen')||'[]').filter(Number.isInteger)}catch(e){}
+// えらんでいる ジャンル。はじめて ひらいたときは ぜんぶ えらんだ状態
+let sel=new Set(Object.keys(CATS));
+try{best=+localStorage.getItem('quiz-best')||0;seen=JSON.parse(localStorage.getItem('quiz-seen')||'[]').filter(Number.isInteger);
+ const sc=JSON.parse(localStorage.getItem('quiz-cats')||'null');
+ if(Array.isArray(sc)){const v=sc.filter(k=>k in CATS);if(v.length)sel=new Set(v)}}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('quiz-cats',JSON.stringify([...sel]))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// まだ出ていない 問題を ゆうせんして 10問 えらぶ
+// えらんだ ジャンルの 中から、まだ出ていない 問題を ゆうせんして 10問 えらぶ
 function pick(){
- let fresh=Q.map((_,i)=>i).filter(i=>!seen.includes(i));
- if(fresh.length<10){seen=[];fresh=Q.map((_,i)=>i)}
+ const pool=Q.map((_,i)=>i).filter(i=>sel.has(Q[i][0]));
+ let fresh=pool.filter(i=>!seen.includes(i));
+ if(fresh.length<10){seen=seen.filter(i=>!sel.has(Q[i]?.[0]));fresh=pool}
  const ids=shuffle(fresh).slice(0,10);
  seen=[...seen,...ids];try{localStorage.setItem('quiz-seen',JSON.stringify(seen))}catch(e){}
  return ids.map(i=>{const [c,q,a,...rest]=Q[i];const e=rest.pop();return{c,q,a,e,ch:shuffle([a,...rest])}});
@@ -426,11 +451,23 @@ function title(){
   <div class="logo">${svg('bulb')}</div>
   <h1>なるほど<br>雑学クイズ</h1>
   <p class="sub">4つの中から こたえを えらぼう。<br>毎回 ちがう 10問が 出るよ！</p>
-  <div class="cats">${Object.values(CATS).map(c=>`<span style="color:${c.c}">${svg(c.icon)}${c.name}</span>`).join('')}</div>
+  <div class="pick-h"><span>ジャンルを えらぼう</span><button class="all" id="all" type="button">ぜんぶ えらぶ</button></div>
+  <div class="cats">${Object.entries(CATS).map(([k,c])=>`<button class="cat-t" type="button" data-k="${k}" style="--cc:${c.c}">${svg(c.icon)}${c.name}</button>`).join('')}</div>
+  <p class="cnt" id="cnt" aria-live="polite"></p>
   <button class="btn" id="go">${svg('play')}スタート</button>
   <p class="best">${svg('trophy')}さいこう記録：${best}問 / 10問</p>
  </div>`;
- document.getElementById('go').onclick=start;
+ const go=document.getElementById('go'),all=document.getElementById('all'),cnt=document.getElementById('cnt');
+ const sync=()=>{
+  app.querySelectorAll('.cat-t').forEach(b=>b.setAttribute('aria-pressed',sel.has(b.dataset.k)));
+  const n=Q.filter(q=>sel.has(q[0])).length;
+  cnt.textContent=sel.size?`${n}問の 中から 出るよ`:'ジャンルを 1つ 以上 えらんでね';
+  go.disabled=!sel.size;all.disabled=sel.size===Object.keys(CATS).length;
+ };
+ app.querySelectorAll('.cat-t').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);saveSel();sync()});
+ all.onclick=()=>{sel=new Set(Object.keys(CATS));saveSel();sync()};
+ go.onclick=()=>{if(sel.size)start()};
+ sync();
 }
 function start(){set=pick();idx=0;answers=[];show()}
 function dots(){return`<div class="top"><div class="dots">${set.map((_,i)=>`<i class="${i<answers.length?(answers[i]?'ok':'ng'):i===idx?'now':''}"></i>`).join('')}</div><div class="no">${idx+1} / 10</div></div>`}
@@ -469,9 +506,11 @@ function result(){
   ${isNew?`<div class="new">${svg('trophy')}さいこう記録 こうしん！</div>`:''}
   <p class="msg">${msg}</p>
   <button class="btn wide" id="again">${svg('again')}べつの 10問に ちょうせん</button>
+  <button class="all" id="home" type="button" style="margin-top:12px">ジャンルを えらびなおす</button>
   <ul class="rev">${set.map((it,i)=>`<li>${answers[i]?svg('ok','var(--ok)'):svg('ng','var(--ng)')}<span>${esc(it.q)}<b>こたえ：${esc(it.a)}${answers[i]?'':`（えらんだのは「${esc(it.mine)}」）`}</b></span></li>`).join('')}</ul>
  </div>`;
  document.getElementById('again').onclick=start;
+ document.getElementById('home').onclick=()=>{title();window.scrollTo({top:0})};
  window.scrollTo({top:0});
 }
 title();
