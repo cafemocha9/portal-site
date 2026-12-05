@@ -85,12 +85,14 @@ import {
   MousePointerClick,
   SwatchBook,
   Factory,
+  Sun,
 } from 'lucide-react'
 
 /**
  * ジャンル一覧（トップページの切り替えボタンと見出しの順番）
  */
 export const genres = [
+  { id: 'uranai', label: 'うらない', icon: Sparkles },
   { id: 'race', label: 'レース', icon: Trophy },
   { id: 'action', label: 'とぶ・はしる', icon: Footprints },
   { id: 'dodge', label: 'よける・たたかう', icon: Swords },
@@ -117,6 +119,8 @@ export const genres = [
  * color: カードの背景色、iconColor: アイコンの色（Tailwindのクラス）
  */
 export const games = [
+  { id: 'omikuji-orange', genre: 'uranai', title: 'あさの おみくじ（オレンジ）', icon: Sun, color: 'bg-orange-100', iconColor: 'text-orange-600', type: 'html' },
+  { id: 'omikuji-lavender', genre: 'uranai', title: 'あさの おみくじ（むらさき）', icon: Sun, color: 'bg-violet-100', iconColor: 'text-violet-600', type: 'html' },
   // --- レース ---
   { id: 'mame-kart', genre: 'race', title: 'まめカートGP', icon: CarFront, color: 'bg-orange-300', iconColor: 'text-orange-800', type: 'html' },
   { id: 'rush-kart', genre: 'race', title: 'ラッシュカート', icon: Flag, color: 'bg-red-300', iconColor: 'text-red-800', type: 'html' },

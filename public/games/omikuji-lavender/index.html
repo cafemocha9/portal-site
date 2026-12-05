@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>あさの おみくじ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: こども向け。朝の わくわくと、ちょっとした おまじない
+   IDEA: 神社の みくじ箱と、朝やけの 空
+   PICTURE: ふると 棒が 出てくる 六角形の みくじ箱、ひらく おみくじの 紙
+   COLOUR and TYPE: うすむらさきの 朝の 空、ラベンダー、白い紙、金。M PLUS Rounded 1c と 運勢だけ 明朝
+   LAYOUT: 1列。上に あいさつ、まん中に 箱 or おみくじ、下に れんぞく記録 */
+:root{color-scheme:light;--ink:#2e2140;--sub:#76679a;--red:#8b67d6;--gold:#e0a826;--paper:#fffcff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;background:#faf6ff linear-gradient(180deg,#cdb8f6 0,#e2d4fb 260px,#efe7fd 620px,#faf6ff 1000px) no-repeat;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+svg{flex:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sun{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff6d0,#ffd86b);display:grid;place-items:center;color:#b07a00;box-shadow:0 0 0 6px rgb(255 255 255/.45)}
+.sun svg{width:26px;height:26px}
+h1{font-size:clamp(28px,7vw,36px);line-height:1.1;margin:0;font-weight:800}
+.hello{margin:0 0 14px;color:#5b3f86;font-weight:800;font-size:17px}
+.name{font:inherit;border:0;border-bottom:2px dashed #a58bd8;background:transparent;width:7.5em;font-weight:800;color:var(--red);font-size:17px;padding:0 2px;min-height:32px}
+.name:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 10px}
+#box{width:min(62vw,240px);height:auto;overflow:visible;cursor:pointer}
+#box.shake{animation:shake 1.1s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}50%{transform:rotate(-8deg)}60%{transform:rotate(8deg)}70%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+#stick{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+#box.out #stick{transform:translateY(-70px)}
+.btn{font:inherit;font-weight:800;font-size:22px;min-height:60px;padding:0 34px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 6px 0 #6346a8;display:inline-flex;align-items:center;gap:10px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #6346a8}
+.btn:disabled{opacity:.6}
+.btn svg{width:24px;height:24px}
+.btn:focus-visible,.mbtn:focus-visible,.link:focus-visible{outline:4px solid #2563eb;outline-offset:3px}
+.hint{margin:0;color:var(--sub);font-size:15px;text-align:center}
+/* おみくじの 紙 */
+.paper{background:var(--paper);border-radius:6px;box-shadow:0 10px 30px rgb(80 50 140/.18);position:relative;overflow:hidden;animation:open .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes open{from{transform:scaleY(.08);opacity:.3}}
+.paper::before{content:"";position:absolute;inset:8px;border:2px solid var(--red);border-radius:3px;pointer-events:none}
+.head{background:var(--red);color:#fff;text-align:center;padding:10px 16px 12px;position:relative}
+.head .no{font-size:14px;letter-spacing:.05em;opacity:.95}
+.fortune{font-family:"Shippori Mincho B1",serif;font-size:clamp(64px,18vw,92px);line-height:1;margin:6px 0 2px}
+.yomi{font-size:15px;font-weight:800}
+.body{padding:16px 22px 22px}
+.msg{font-size:18px;font-weight:800;text-align:center;margin:4px 0 14px;text-wrap:balance}
+.cat{display:grid;grid-template-columns:32px 6.2em minmax(0,1fr);gap:4px 8px;align-items:start;padding:9px 0;border-top:1px dashed #ddd0f2}
+.cat .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.cat .ic svg{width:18px;height:18px}
+.cat b{font-size:16px;line-height:1.9}
+.stars{display:flex;gap:1px;padding-top:6px}
+.stars svg{width:17px;height:17px}
+.cat p{grid-column:2/-1;margin:0;font-size:15px;line-height:1.55;color:#41355a}
+.lucky{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.lk{background:#f4eefe;border-radius:12px;padding:8px 6px;text-align:center}
+.lk small{display:block;font-size:11px;white-space:nowrap;color:var(--sub);font-weight:800}
+.lk span{display:block;font-weight:800;font-size:16px;line-height:1.3;margin-top:2px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid rgb(0 0 0/.2)}
+.mission{margin-top:14px;background:#fff7d6;border:2px solid var(--gold);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;position:relative}
+.mission>svg{width:24px;height:24px;color:#a87a00}
+.mission .t{flex:1;font-weight:800;line-height:1.45}
+.mission .t small{display:block;font-size:12px;color:#a87a00}
+.mbtn{font:inherit;font-weight:800;font-size:15px;min-height:46px;padding:0 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;cursor:pointer;box-shadow:0 3px 0 #a57a10;white-space:nowrap}
+.mbtn:disabled{background:#3fb66b;box-shadow:0 3px 0 #23824a}
+.mission .stamp{position:absolute;right:-8px;top:-30px;width:78px;height:78px;transform:rotate(-12deg);animation:stamp .4s cubic-bezier(.3,1.8,.5,1)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#box.shake,.paper,.stamp{animation:none}#stick{transition:none}}
+.foot{margin-top:16px;background:rgb(255 255 255/.75);border-radius:16px;padding:12px 14px}
+.streak{display:flex;align-items:center;gap:8px;font-weight:800}
+.streak svg{width:22px;height:22px;color:#e2559b}
+.streak b{font-size:24px;color:#e2559b}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}
+.week div{font-size:12px;color:var(--sub);font-weight:800}
+.week i{display:grid;place-items:center;height:40px;border-radius:10px;background:#ece4f8;font-style:normal;font-family:"Shippori Mincho B1",serif;font-size:15px;color:#b3a6c9;margin-top:3px;position:relative}
+.week i.on{background:#fff;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.week i.done::after{content:"";position:absolute;right:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#3fb66b}
+.week .today{color:var(--red)}
+.next{margin:12px 0 0;text-align:center;color:#5b3f86;font-weight:800}
+.link{font:inherit;background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline;cursor:pointer;min-height:44px;padding:8px;display:block;margin:10px auto 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="sun" id="sunI"></div><h1>あさの おみくじ</h1></div>
+ <p class="hello" id="hello"></p>
+ <div id="main"></div>
+ <div class="foot" id="foot"></div>
+ <button class="link" id="reset">きょうの くじを ひきなおす（おうちの人用）</button>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---- Lucide アイコン ----
+const ICON={
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ book:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+ ball:'<path d="M11.1 7.1a16.55 16.55 0 0 1 10.9 4"/><path d="M12 12a12.6 12.6 0 0 1-8.7 5"/><path d="M16.8 13.6a16.55 16.55 0 0 1-9 7.5"/><path d="M20.7 17a12.8 12.8 0 0 0-8.7-5 13.3 13.3 0 0 1 0-10"/><path d="M6.3 3.8a16.55 16.55 0 0 0 1.9 11.5"/><circle cx="12" cy="12" r="10"/>',
+ waves:'<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ house:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ spark:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ heart:'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+ star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'
+};
+const svg=(n,c='currentColor',f='none')=>`<svg viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)],rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+// ---- おみくじの 中身 ----
+// こども向けなので「凶」は 入れない
+const F=[
+ {name:'大吉',yomi:'だいきち',w:15,st:[4,5],msg:['さいこうの 1日！ なんでも やってみよう','きょうの あなたは キラキラ。えがおで いこう','いいことが つぎつぎ おこりそうな 日']},
+ {name:'中吉',yomi:'ちゅうきち',w:25,st:[3,5],msg:['がんばると いいことが かえってくる日','ちいさな ラッキーが まっているよ','あさごはんを たべて げんき いっぱい']},
+ {name:'小吉',yomi:'しょうきち',w:25,st:[2,4],msg:['ちいさな しあわせを みつけられる日','ゆっくり ていねいに すると うまくいく','みんなに やさしくすると いいことが あるよ']},
+ {name:'吉',yomi:'きち',w:20,st:[2,4],msg:['いつもどおりで だいじょうぶな日','コツコツ がんばると いいことが ある日','わすれものに 気をつけると ◎']},
+ {name:'末吉',yomi:'すえきち',w:15,st:[1,3],msg:['あとから どんどん よくなる日。ゆうがたが たのしみ','ゆっくり スタートで OK。ごごから うんが あがるよ','いまは たねまきの 日。がんばりが あとで おはなに なる']}];
+const C=[
+ {id:'school',name:'がっこう',icon:'book',c:'#7c6fe0',
+  hi:['手を あげて はっぴょうすると いいこと あり','テストで 花まるが もらえそう','ノートを ていねいに 書くと 先生に ほめられるかも'],
+  mid:['わからない ことは 先生に きいてみよう','しゅくだいを はやめに はじめると ◎','おんどくを 大きな こえで してみよう'],
+  lo:['あわてず ゆっくり。見なおしが たいせつな日','つくえの 上を かたづけると がんばれる','わすれものチェックを しっかりね']},
+ {id:'english',name:'えいご',icon:'chat',c:'#ec6fa8',
+  hi:['えいごの ことばが すらすら でてくる日','あたらしい たんごを たくさん おぼえられそう','えいごの うたを うたうと もっと じょうずに'],
+  mid:['プリントを 1まい ていねいに やってみよう','CDの こえを まねして いってみよう','Good morning! と あいさつしてみよう'],
+  lo:['きょうは ふくしゅうの 日。まえの ページを もういちど','ゆっくり よむと ちゃんと わかるよ','わからない ことばは おうちの人に きいてみよう']},
+ {id:'dance',name:'ダンス',icon:'music',c:'#a855f7',
+  hi:['ステップが ピタッと きまる日！','えがおで おどると いちばん かがやく日','あたらしい ふりつけを すぐ おぼえられそう'],
+  mid:['かがみを 見て れんしゅうすると ◎','リズムを よく きいて おどってみよう','すきな きょくで 1回 おどってみよう'],
+  lo:['ストレッチを しっかりすると からだが かるくなる','まちがえても にっこり えがおで','ゆっくり ていねいに ふりを たしかめよう']},
+ {id:'swim',name:'スイミング',icon:'waves',c:'#38a3d8',
+  hi:['水の 中で からだが かるい日','けのびが すいすい のびる日','バタあしが いつもより つよく なりそう'],
+  mid:['いきつぎを ゆっくり すると らくに およげる','じゅんびたいそうを しっかりすると ◎','あたまを しずめて まっすぐ のびてみよう'],
+  lo:['ちからを ぬいて リラックスすると うまくいく','むりしないで、たのしく およごう','ゴーグルと ぼうしの わすれものに 気をつけて']},
+ {id:'friend',name:'なかよし',icon:'heart',c:'#f08a4b',
+  hi:['おともだちと いっぱい わらえる日','あたらしい おともだちが できるかも','かぞくに ほめられる いいことが ありそう'],
+  mid:['じぶんから「おはよう」と いってみよう','「ありがとう」を いうと みんな にっこり','おうちの人に きょうの おはなしを してみよう'],
+  lo:['おこりそうな ときは 10 かぞえて ひと休み','やさしい ことばを 1つ かけてみよう','ゆずって あげると あとで いいことが かえってくる']}];
+const COLORS=[['ラベンダー','#b9a1ef'],['ピンク','#f06292'],['みずいろ','#4fc3f7'],['きいろ','#f2c200'],['あか','#e53935'],['みどり','#2e9e4f'],['しろ','#ffffff'],['オレンジ','#f57c00'],['むらさき','#7e57c2'],['ミントグリーン','#7fd8b8'],['きんいろ','#d4a017'],['ぎんいろ','#c0c4cc']];
+const ITEMS=['リボン','ヘアゴム','ぬいぐるみ','いろえんぴつ','シール','ハンカチ','ゴーグル','スニーカー','すいとう','えほん','ペンケース','キラキラペン','ヘアピン','くつした','ぼうし','おりがみ'];
+const MISSIONS=['あさごはんを のこさず たべる','大きな こえで あいさつを する','くつを そろえて ぬぐ','「Good morning!」と いってみる','えいごの たんごを 3つ いってみる','くもんの プリントを 1まい やる','ダンスの ステップを 3回 れんしゅうする','すきな きょくで 1回 おどる','ストレッチを 5ふん する','おてつだいを 1つ する','「ありがとう」を 3回 いう','9時までに ねる','おみずを たくさん のむ','えほんを 1さつ よむ','はみがきを ていねいに 3ぷん','つくえの 上を かたづける','おともだちの いいところを 1つ みつける','かぞくに きょうの おはなしを する','にっこり えがおで「おはよう」','ハンカチを もって でかける'];
+
+// ---- 保存 ----
+let S={name:'',days:{}};
+try{const s=JSON.parse(localStorage.getItem('asa-omikuji-lavender')||'null');if(s&&typeof s==='object'&&s.days)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem('asa-omikuji-lavender',JSON.stringify(S))}catch(e){}};
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>key(new Date());
+
+function draw(){
+ let r=Math.random()*100,fi=0;for(;fi<F.length;fi++){r-=F[fi].w;if(r<0)break}fi=Math.min(fi,F.length-1);
+ const f=F[fi];
+ const cats=C.map(c=>{const st=rint(f.st[0],f.st[1]);return{id:c.id,st,m:pick(st>=4?c.hi:st===3?c.mid:c.lo)}});
+ const col=pick(COLORS);
+ return{no:rint(1,100),f:fi,msg:pick(f.msg),cats,color:col,item:pick(ITEMS),num:rint(1,9),mission:pick(MISSIONS),done:false};
+}
+// 古い きろくは 60日分だけ のこす
+function trim(){const ks=Object.keys(S.days).sort();while(ks.length>60)delete S.days[ks.shift()]}
+
+// ---- 画面 ----
+function hello(){
+ const h=new Date().getHours(),nm=`<input class="name" id="nm" value="${esc(S.name)}" placeholder="なまえ" aria-label="なまえ" maxlength="10">`;
+ const g=h<11?'おはよう':h<17?'こんにちは':'こんばんは';
+ $('hello').innerHTML=`${g}、${nm} ちゃん！`;
+ $('nm').addEventListener('input',e=>{S.name=e.target.value.slice(0,10);save()});
+}
+function boxSVG(no){
+ return`<svg id="box" viewBox="0 0 200 260" role="img" aria-label="みくじばこ">
+  <g id="stick"><rect x="93" y="18" width="14" height="90" rx="4" fill="#fbe9b8" stroke="#8a6a2b" stroke-width="2"/>
+  <text x="100" y="40" font-size="12" font-weight="800" text-anchor="middle" fill="#8b67d6" font-family="Shippori Mincho B1,serif">${no?no:''}</text></g>
+  <path d="M40 70 L70 52 L130 52 L160 70 L160 232 L130 250 L70 250 L40 232 Z" fill="#c7b2f2" stroke="#5a3d99" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M70 52 L70 250 M130 52 L130 250" stroke="#a68ae0" stroke-width="3"/>
+  <path d="M40 70 L70 88 L130 88 L160 70" fill="none" stroke="#5a3d99" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M70 88 L70 250 M130 88 L130 250" stroke="#5a3d99" stroke-width="3" opacity=".5"/>
+  <rect x="80" y="115" width="40" height="100" rx="4" fill="#fffcff" stroke="#8b67d6" stroke-width="3"/>
+  <text x="100" y="150" font-size="26" font-weight="800" text-anchor="middle" fill="#8b67d6" font-family="Shippori Mincho B1,serif">み</text>
+  <text x="100" y="178" font-size="26" font-weight="800" text-anchor="middle" fill="#8b67d6" font-family="Shippori Mincho B1,serif">く</text>
+  <text x="100" y="206" font-size="26" font-weight="800" text-anchor="middle" fill="#8b67d6" font-family="Shippori Mincho B1,serif">じ</text>
+  <ellipse cx="100" cy="64" rx="10" ry="5" fill="#3b2366"/>
+ </svg>`;
+}
+function showBox(){
+ $('main').innerHTML=`<div class="stage">${boxSVG('')}<button class="btn" id="go">${svg('spark')}くじを ひく</button><p class="hint">はこを ふって、きょうの うんせいを うらなおう！</p></div>`;
+ const go=()=>{const b=$('go');if(b.disabled)return;b.disabled=true;const r=draw();const box=$('box');box.querySelector('#stick text').textContent=r.no;
+  box.classList.add('shake');tone();setTimeout(()=>{box.classList.add('out');chime()},1150);
+  setTimeout(()=>{S.days[today()]=r;trim();save();showResult(true)},1900)};
+ $('go').onclick=go;$('box').onclick=go;
+}
+function stars(n){return Array.from({length:5},(_,i)=>i<n?svg('star','#f2b100','#f2b100'):svg('star','#e3d3c8','#efe4dc')).join('')}
+const STAMP=`<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#e2559b" stroke-width="6"/><path d="M50 14c18 0 34 14 33 34-1 18-16 32-33 32-18 0-32-14-32-31 0-13 9-24 22-27" fill="none" stroke="#e2559b" stroke-width="5" stroke-linecap="round"/><text x="50" y="57" font-size="16" font-weight="800" text-anchor="middle" fill="#e2559b" font-family="M PLUS Rounded 1c,sans-serif">できた</text></svg>`;
+function showResult(fresh){
+ const r=S.days[today()],f=F[r.f];
+ $('main').innerHTML=`<article class="paper" ${fresh?'':'style="animation:none"'}>
+  <div class="head"><div class="no">だい ${r.no} ばん</div><div class="fortune">${f.name}</div><div class="yomi">${f.yomi}</div></div>
+  <div class="body">
+   <p class="msg">${esc(r.msg)}</p>
+   ${r.cats.map(x=>{const c=C.find(k=>k.id===x.id);return`<div class="cat"><span class="ic" style="background:${c.c}">${svg(c.icon)}</span><b>${c.name}</b><span class="stars" aria-label="ほし${x.st}こ">${stars(x.st)}</span><p>${esc(x.m)}</p></div>`}).join('')}
+   <div class="lucky">
+    <div class="lk"><small>ラッキーカラー</small><span><i class="sw" style="background:${r.color[1]}"></i>${esc(r.color[0])}</span></div>
+    <div class="lk"><small>ラッキーアイテム</small><span>${esc(r.item)}</span></div>
+    <div class="lk"><small>ラッキーナンバー</small><span>${r.num}</span></div>
+   </div>
+   <div class="mission">${svg('flag')}<div class="t"><small>きょうの ミッション</small>${esc(r.mission)}</div><button class="mbtn" id="done" ${r.done?'disabled':''}>${r.done?'クリア！':'できた！'}</button>${r.done?STAMP:''}</div>
+  </div></article>`;
+ $('done').onclick=()=>{r.done=true;save();showResult(false);fanfare()};
+ foot();
+}
+function streak(){let n=0;const d=new Date();if(!S.days[key(d)])d.setDate(d.getDate()-1);while(S.days[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function foot(){
+ const d=new Date(),W=['日','月','火','水','木','金','土'],cells=[];
+ for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);const r=S.days[key(x)];cells.push(`<div class="${i===0?'today':''}">${i===0?'きょう':W[x.getDay()]}<i class="${r?'on':''} ${r&&r.done?'done':''}">${r?F[r.f].name:'・'}</i></div>`)}
+ const n=streak(),cleared=Object.values(S.days).filter(r=>r.done).length;
+ const has=!!S.days[today()];
+ $('foot').innerHTML=`<div class="streak">${svg('flame')}<span><b>${n}</b> 日 れんぞく</span><span style="margin-inline-start:auto;font-size:14px;color:var(--sub)">ミッション クリア ${cleared}回</span></div>
+ <div class="week">${cells.join('')}</div>
+ ${has?'<p class="next">あしたの あさ、また ひきに きてね</p>':''}`;
+}
+// ---- 音 ----
+let ac=null;function A(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ac}
+function beep(f,d,t0=0,type='triangle',v=.12){const a=A();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function tone(){for(let i=0;i<8;i++)beep(300+(i%2)*80,.06,i*.13,'square',.05)}
+function chime(){[784,988,1175,1568].forEach((f,i)=>beep(f,.5,i*.12))}
+function fanfare(){[523,659,784,1046].forEach((f,i)=>beep(f,.25,i*.1))}
+
+let resetArm=0;
+$('reset').onclick=()=>{const b=$('reset');if(Date.now()<resetArm){delete S.days[today()];save();b.textContent='きょうの くじを ひきなおす（おうちの人用）';resetArm=0;render()}else{resetArm=Date.now()+3000;b.textContent='もういちど おすと ひきなおせます';setTimeout(()=>{if(Date.now()>=resetArm)b.textContent='きょうの くじを ひきなおす（おうちの人用）'},3100)}};
+function render(){$('sunI').innerHTML=svg('sun');hello();if(S.days[today()])showResult(false);else showBox();foot()}
+// 日づけが かわったら 自動で 新しい くじに
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==lastDay){lastDay=today();render()}});
+render();
+}
+</script>
+</body>
+</html>
