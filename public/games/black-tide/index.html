@@ -1,0 +1,11 @@
+﻿<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK TIDE | 海賊船バトル</title><link rel="stylesheet" href="style.css"></head><body><main>
+<header><div class="brand"><canvas id="skull" width="32" height="32"></canvas><div><h1>BLACK TIDE</h1><p>海賊船バトル</p></div></div><div class="actions"><button id="sound" aria-label="効果音をオン">♪</button><button id="pause" aria-label="一時停止">Ⅱ</button></div></header>
+<section class="console"><div class="bar"><b><i></i> BATTLE VIEW</b><span>SECTOR 01 <em>/</em> コーラル湾</span></div>
+<div class="map"><canvas id="sea" width="720" height="310" aria-label="海戦マップ。敵船をクリックまたはタップして攻撃"></canvas><div class="wave">WAVE <strong id="wave">01</strong> / 15</div><div id="boss" hidden></div><div id="overlay" hidden><strong id="message"></strong><button id="resume"></button></div></div>
+<div class="stats"><div><small>HULL <span>船体耐久</span></small><div class="health"><div class="track"><i id="hpbar"></i></div><b id="hp">100</b></div></div><div><small>SUNK <span>撃沈数</span></small><strong id="kills">00</strong><label> 隻</label></div><div><small>SCORE <span>スコア</span></small><strong id="score">000000</strong></div></div></section>
+<h2>ARSENAL <span>装備</span></h2><div class="weapons"><button class="weapon chosen" data-id="0"><img src="Previews/cannon-mobile.png" alt=""><div><b>大砲</b><small>単発・重い一撃</small></div><kbd>1</kbd></button><button class="weapon" data-id="1"><canvas id="gun" width="40" height="32"></canvas><div><b>フリントロック銃</b><small>高速連射</small></div><kbd>2</kbd></button>
+<button class="weapon" data-id="2"><span class="shot-icon" aria-hidden="true">⁙</span><div><b>散弾砲</b><small>近距離・扇状に5発</small></div><kbd>3</kbd></button>
+<button class="weapon" data-id="3"><span class="shot-icon pierce" aria-hidden="true">➳</span><div><b>貫通砲</b><small>一直線に複数の敵を貫通</small></div><kbd>4</kbd></button></div>
+<footer><span class="touchhelp">海面をタップして移動 · 敵船を長押しして射撃</span><span><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> 移動</span><span><kbd>クリック / タップ</kbd> 照準・攻撃</span><span><kbd>1 ～ 4</kbd> 武器切替</span></footer></main><script src="game.js"></script></body></html>
+
