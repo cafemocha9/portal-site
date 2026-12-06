@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101c20"><title>WILD BUN DINER ｜ 森のバーガー店経営</title><link rel="icon" href="burger.svg"><link rel="stylesheet" href="style.css"></head>
+<body><main id="cover">
+<header><div class="brand"><img src="burger.svg" alt=""> WILD BUN <span>/</span> GAMES</div><button class="icon sound" aria-label="効果音を切り替え"></button></header>
+<article class="hero"><div class="eyebrow"><i></i> FIRST-PERSON DINER SIMULATOR</div><h1>WILD BUN<span>DINER</span></h1><p class="subtitle">森のバーガーショップ経営記</p><p class="intro">森の街道沿いに、小さなダイナーを開こう。<br>動物たちと過ごす、あなただけの120日。</p>
+<div class="actions"><button class="primary" id="start"><b>▶</b> ゲームスタート</button><button class="secondary" id="guide">遊び方</button></div><button class="link" id="resume" hidden>保存した営業を再開</button></article>
+<footer><div class="spec"><span>営業期間<strong>120 <small>日</small></strong></span><span>メニュー<strong>46 <small>種類</small></strong></span><span>営業時間<strong>5 <small>分 / 日</small></strong></span></div><span class="edition">WILD BUN DINER &nbsp; / &nbsp; VOL. 01</span></footer>
+</main>
+<section id="game" hidden><canvas id="world" aria-label="一人称視点の店内"></canvas><div class="hud"><div class="hudbrand"><img src="burger.svg" alt=""><b>WILD BUN</b></div><div id="stats"></div><button class="icon" id="pause" aria-label="一時停止">Ⅱ</button></div><div class="reticle"></div><aside id="ticket"></aside><div id="controls"><button class="secondary" id="sweep" hidden>掃く（スペース）</button><button id="use" class="primary"></button><div class="hint">WASD 移動　 ドラッグ 視点　 E 操作</div></div>
+<nav id="pad" aria-label="移動"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></nav></section>
+<dialog id="panel"><div class="dialogtop"><div class="brand"><img src="burger.svg" alt="">WILD BUN DINER</div><button class="icon" id="close" aria-label="閉じる">×</button></div><div id="content"></div></dialog><div id="toast" role="status"></div>
+<script src="engine.js"></script><script src="scene.js"></script><script src="game.js"></script></body></html>

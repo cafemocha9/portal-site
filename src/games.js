@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import {
   Atom,
+  Hamburger,
   Sunrise,
   Apple,
   Hourglass,
@@ -177,6 +178,7 @@ export const games = [
   { id: 'pet-shop', genre: 'manage', title: 'わくわくペットショップ', icon: PawPrint, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'sushi-shokunin', genre: 'manage', title: 'にぎって！すし職人', icon: Fish, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'belt-factory', genre: 'manage', title: 'ベルトコンベヤー こうじょう', icon: Factory, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
+  { id: 'wild-bun-diner', genre: 'manage', title: 'WILD BUN DINER', icon: Hamburger, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
 
   // --- パズル ---
   { id: 'white-room', genre: 'puzzle', title: '白い部屋からの脱出', icon: DoorClosed, color: 'bg-slate-100', iconColor: 'text-slate-700', type: 'html' },
