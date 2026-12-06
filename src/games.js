@@ -163,6 +163,8 @@ export const games = [
 
   { id: 'hikari-meikyu', genre: 'adventure', title: 'ひかりの迷宮', icon: Sparkles, color: 'bg-amber-100', iconColor: 'text-amber-700', type: 'html' },
   { id: 'hikari-shinso', genre: 'adventure', title: 'ひかりの迷宮 深層', icon: Gem, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
+  { id: '99days', genre: 'adventure', title: '森の灯り', icon: Flame, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'night-ward', genre: 'adventure', title: '夜の動物病院', icon: PawPrint, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
 
   // --- さくせん ---
   { id: 'animal-defense', genre: 'strategy', title: 'どうぶつディフェンス', icon: PawPrint, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
