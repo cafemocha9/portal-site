@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {advanceWalk,floorHeight} from './patient-walk.js';
+import {advanceWalk,floorHeight,receptionDesk,examChair,treatmentBed} from './patient-walk.js';
 const rooms=[['受付','RECEPTION',-1,7],['診察室','EXAMINATION',1,7],['倉庫','SUPPLY ROOM',-1,0],['治療室','TREATMENT',1,0],['売店','NIGHT STORE',-1,-7],['待合室','WAITING AREA',1,-7]];
 const upstairs=[['入院室','INPATIENT WARD',-1,7],['手術室','OPERATING ROOM',1,7],['記録室','ARCHIVES',-1,0],['回復室','RECOVERY',1,0],['休憩室','STAFF ROOM',-1,-7],['器材室','EQUIPMENT',1,-7]];
 export function createWorld(container, callbacks){
@@ -15,8 +15,34 @@ export function createWorld(container, callbacks){
  function bed(x,z){box(x,.53,z,2.7,.65,1.22,0x536963,true);box(x,.94,z,2.9,.25,1.4,0xb2c2ac);box(x+.88,1.12,z,.72,.15,1.13,0xe3ddc4);box(x-.46,1.1,z,1.45,.11,1.42,0x577f76);box(x+1.48,.88,z,.1,1.23,1.47,0xced3bf)}
  function shelving(x,z){for(let i=0;i<3;i++){box(x,.43+i*.75,z,1.2,.09,3.6,0x66776e);for(let j=0;j<4;j++)box(x,.68+i*.75,z-1.25+j*.8,.9,.43,.59,[0xa39070,0x8cafa1,0xc8bca0][(i+j)%3])}for(const a of [-.52,.52])for(const b of [-1.7,1.7])box(x+a,1.35,z+b,.06,2.7,.06,0x758780);solids.push([x-.65,x+.65,z-1.85,z+1.85])}
  function screen(x,z){box(x,1.62,z,.85,.58,.1,0x192e2a);box(x,1.64,z+.058,.74,.44,.015,0x4d9280,false,true);box(x,1.22,z,.1,.32,.1,0x303f3c)}
+ const bottleGeometry=new T.CylinderGeometry(.5,.5,1,20);
+ function waterDispenser(x,z){
+  box(x,1.40,z,.48,.45,.42,0xd8e3dc);
+  shape(bottleGeometry,x,1.86,z,.40,.47,.40,0x6db8d4);
+  box(x,1.42,z+.24,.09,.08,.13,0x487a96);
+  box(x,1.21,z+.23,.39,.05,.22,0x5a7476);
+  for(let i=0;i<3;i++)shape(bottleGeometry,x+.38,1.26+i*.035,z,.13,.16,.13,0xf5f2e4);
+  label('飲料水','DRINKING WATER',x,1.51,z+.218,0,.45);
+  spots.push({name:'給水器',x,z:z+1,radius:1.15});
+ }
+ let child=null;
+ const profiles={
+  キリン:[.9,1.08,1,0xc9a160],サイ:[1.3,1.03,1.4,0x889094],アルパカ:[.94,1.05,.92,0xdccdb2],
+  レッサーパンダ:[.82,.78,.95,0xb55d3e],ハリネズミ:[.72,.58,.91,0x9a896a],カンガルー:[.95,1.12,1.09,0xb58c65],
+  リス:[.7,.62,.86,0xad764d],アナグマ:[.95,.78,1.07,0x797875],ユニコーン:[1.02,1.13,1.15,0xf4ecdf],
+  オオカミ:[1,1.08,1.1,0x777c79],キツネ:[.81,.88,1,0xc57139],ウサギ:[.75,.72,.87,0xe0d6bd],
+  クマ:[1.36,1.19,1.35,0x704e38],ネコ:[.74,.70,.84,0xc4a584],イヌ:[.95,.93,1,0xa87c55],
+  シカ:[.85,1.22,.96,0xa9764e],パンダ:[1.23,.98,1.24,0xd9d9cd],コアラ:[.89,.68,1,0x929a97],
+  カワウソ:[.76,.84,1.16,0x90684a],アライグマ:[.88,.78,1,0x989082],ヤギ:[.9,1,.95,0xd7c7ac],
+  ヒツジ:[1.18,.93,1.14,0xdad3bb],ウマ:[1.03,1.23,1.26,0x946242],ロバ:[.93,1.07,1.18,0x969082],
+  ウシ:[1.29,1.14,1.34,0xe2dcca],ブタ:[1.19,.78,1.24,0xcf9990],イノシシ:[1.22,.92,1.29,0x765841],
+  ライオン:[1.17,1.1,1.16,0xc49c58],ヒョウ:[.93,1.03,1.05,0xc4a267],ゾウ:[1.36,1.24,1.4,0x8c9491],
+  ラッコ:[.9,.71,1.14,0x896f59],ハムスター:[.76,.53,.83,0xd9b079],モルモット:[.87,.57,1,0xb18763],
+  シロクマ:[1.28,1.22,1.31,0xe1e0d1],トラ:[1.12,1.06,1.1,0xcf8639]
+ };
  function animal(name,index=0){const g=new T.Group();g.userData.legs=[];g.userData.arms=[];const long=/ウサギ|ロバ|ウマ/.test(name),cat=/ネコ|トラ|ヒョウ|ライオン/.test(name),round=/クマ|パンダ|コアラ|シロクマ|カワウソ|ラッコ|ハムスター|モルモット/.test(name),horn=/シカ|ヤギ|ヒツジ|ウシ/.test(name);
- const fur=name==='トラ'?0xcf8639:[0x837f72,0xb16c43,0xd5c3a1,0x786353,0xa4a098,0xb9936b][index%6];const s=(x,y,z,w,h,d,c,geo=ball)=>shape(geo,x,y,z,w,h,d,c,g);
+ const [width,height,depth,fur]=profiles[name];g.scale.set(width,height,depth);g.userData.height=height;
+ const s=(x,y,z,w,h,d,c,geo=ball)=>shape(geo,x,y,z,w,h,d,c,g);
  s(0,.69,0,.44,.6,.34,0x567b72);s(0,1.39,.06,.40,.4,.35,fur);s(0,1.29,.37,.24,.17,cat?.14:.23,0xc7b9a0);s(0,1.37,cat?.49:.56,.082,.054,.054,0x242a26);
  for(const side of [-1,1]){s(side*.21,1.47,.35,.066,.062,.04,0xd5ab64);s(side*.21,1.47,.384,.032,.047,.02,0x101411);s(side*.216,1.49,.4,.011,.011,.006,0xffffff);s(side*.28,1.74,0,.135,long?.45:round?.14:.31,.13,fur,round||long?ball:cone);g.userData.arms.push(s(side*.41,.75,0,.13,.37,.13,fur));g.userData.legs.push(s(side*.21,.25,.02,.17,.27,.19,0x364d47));if(horn)s(side*.2,1.9,-.02,.09,.43,.1,0xbeb19a,cone);if(name==='トラ')for(let n=0;n<3;n++)s(side*(.25+n*.025),1.52-n*.1,.29,.09,.021,.04,0x28251f)}
  if(name==='ゾウ'){s(0,1.12,.49,.095,.3,.10,fur);for(const side of [-1,1])s(side*.39,1.44,-.04,.25,.35,.08,fur)}
@@ -27,21 +53,85 @@ export function createWorld(container, callbacks){
  if(/ウマ|ロバ/.test(name)){s(0,1.36,.31,.215,.27,.32,fur);s(0,1.78,-.1,.1,.17,.25,0x4c392c)}
  if(name==='ヒツジ')for(let j=0;j<10;j++){const a=j*Math.PI/5;s(Math.cos(a)*.26,1.68,Math.sin(a)*.22,.16,.14,.14,0xdfd6be)}
  if(name==='キツネ'||name==='アライグマ'){const tail=s(.3,.56,-.38,.14,.41,.18,fur);tail.rotation.z=-.5;s(.43,.85,-.38,.12,.16,.14,0xddd8be)}
+ for(const side of [-1,1]){
+  if(name==='シカ'){s(side*.32,1.97,-.04,.047,.36,.046,0x826647).rotation.z=-side*.43;s(side*.43,2.14,-.02,.038,.15,.04,0x826647).rotation.z=side*.38}
+  if(name==='イヌ')s(side*.37,1.53,.02,.12,.27,.11,0x76543e);
+  if(name==='コアラ')s(side*.39,1.67,0,.22,.23,.12,fur);
+  if(name==='イノシシ')s(side*.17,1.3,.46,.055,.21,.055,0xe4d9ba,cone);
+  if(name==='ハムスター'||name==='モルモット')s(side*.27,1.31,.19,.22,.20,.20,fur);
+  if(name==='ウサギ')s(side*.28,1.83,.10,.07,.28,.04,0xc39692);
+  if(name==='ゾウ')s(side*.17,1.17,.38,.055,.27,.08,0xe4d9bc);
+ }
+ if(/ネコ|ヒョウ|ライオン|カワウソ|ラッコ/.test(name))s(.18,.51,-.48,.09,.38,.14,fur).rotation.x=.87;
+ if(name==='ヤギ')s(0,1.09,.33,.10,.24,.09,fur,cone).rotation.z=Math.PI;
+ if(name==='キリン'||name==='アルパカ'){
+  const rise=name==='キリン'?.63:.36;
+  for(const piece of g.children)if(piece.position.y>1.03)piece.position.y+=rise;
+  s(0,1.22+rise*.4,0,.24,.37+rise*.5,.23,fur);
+  if(name==='キリン')for(const side of [-1,1])s(side*.16,1.94+rise,0,.05,.16,.05,0x80623f);
+ }
+ if(name==='ユニコーン'){
+  shape(cone,0,1.92,.22,.085,.59,.085,0xffdf92,g,true).rotation.x=.19;
+  for(let j=0;j<5;j++)s(0,1.76-j*.08,-.15-j*.025,.13,.18,.17,[0xeac4ef,0xaacfea,0xa2dcca][j%3]);
+ }
+ if(name==='サイ')s(0,1.5,.46,.1,.34,.1,0xc6bfa3,cone);
+ if(name==='ハリネズミ')for(let i=0;i<17;i++){const a=i*2.4;s(.32*Math.cos(a),1.45+.22*Math.sin(i),-.23+.1*Math.sin(a),.08,.32,.09,0x705944,cone).rotation.x=-.65}
+ if(name==='リス'||name==='カンガルー'||name==='レッサーパンダ'){const tail=s(.2,.65,-.48,.16,name==='リス'?.58:.43,.2,fur);tail.rotation.x=name==='リス'?-.25:.8}
+ if(name==='カンガルー')for(const side of [-1,1])s(side*.22,.13,.18,.18,.11,.31,fur);
+ if(name==='レッサーパンダ'||name==='アナグマ')for(const side of [-1,1])s(side*.19,1.53,.30,.09,.15,.052,name==='アナグマ'?0x353432:0xf3e4ce);
  return g}
+ const stunGun=new T.Group();camera.add(stunGun);scene.add(camera);stunGun.visible=false;
+ shape(cube,.18,-.16,-.37,.1,.095,.23,0x566f70,stunGun);
+ shape(ball,.18,-.145,-.49,.045,.039,.06,0x82efc4,stunGun,true);
+ shape(cube,.18,-.225,-.32,.067,.12,.08,0x233c39,stunGun);
+ const sight=new T.Raycaster(),center=new T.Vector2(0,0);
+ function shoot(){
+  if(!active||!patient?.visible||!patientInfo.armed||floor!==1)return false;
+  scene.updateMatrixWorld(true);sight.setFromCamera(center,camera);
+  const hit=sight.intersectObject(patient,true)[0];if(!hit)return false;
+  const obstacle=sight.intersectObject(floorGroup,true)[0];
+  return !obstacle||hit.distance<obstacle.distance;
+ }
  function setPatient(info){
-  if(patientInfo?.walk!==info.walk){patient?.removeFromParent();patient=animal(info.name,info.index);scene.add(patient)}
+  if(patientInfo?.walk!==info.walk){patient?.removeFromParent();patient=animal(info.name,info.index);scene.add(patient);
+   child?.removeFromParent();child=null;
+   if(info.withChild){child=animal(info.name,info.index);child.scale.multiplyScalar(.54);scene.add(child)}
+   if(info.anomaly){for(const side of [-1,1])shape(cone,side*.33,1.96,-.03,.095,.52,.09,0x99ffdd,patient,true).rotation.z=-side*.36;
+    shape(ball,0,1.62,.34,.095,.065,.045,0xd6ff74,patient,true)}
+  }
+  stunGun.visible=info.armed;
   patientInfo=info;posePatient();
  }
+ const lyingRotation=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,-Math.PI/2,0,'YXZ'));
  function posePatient(){
   if(!patient)return;
   const walk=patientInfo.walk,[x,y,z]=walk.position,localY=y-(floor-1)*floorHeight;
   patient.visible=localY<3.85&&localY> -2.1;
-  const stride=walk.route.length&&!walk.hold?Math.sin(walk.steps):0;
-  const seated=walk.target==='待合室'&&!walk.route.length;
+  const stride=walk.route.length&&!walk.hold&&!walk.turn&&!walk.bedPose?Math.sin(walk.steps):0;
+  const seated=(walk.target==='待合室'||walk.target==='診察室')&&!walk.route.length;
   patient.position.set(x,localY+(seated?.36:Math.abs(stride)*.045),z);
-  patient.rotation.y=seated?-Math.PI/2:walk.heading+(walk.hold?Math.sin(clock*3)*.5:0);
+  patient.rotation.set(0,walk.heading+(walk.hold?Math.sin(clock*3)*.5:0),0);
+
+  if(walk.bedPose>0){
+   const jump=Math.min(1,walk.bedPose/.45);
+   const settle=T.MathUtils.smoothstep(walk.bedPose,.45,1);
+   const arc=.28*4*jump*(1-jump);
+   const footX=treatmentBed.x+.88-1.39*patient.userData.height;
+   patient.position.set(T.MathUtils.lerp(x,footX,jump),localY+treatmentBed.mattress*(1-(1-jump)**2)+arc+.34*patient.scale.z*settle,T.MathUtils.lerp(z,treatmentBed.z,jump));
+   patient.quaternion.slerp(lyingRotation,settle);
+  }
   patient.userData.legs.forEach((leg,i)=>{const swing=stride*(i?1:-1);leg.rotation.x=seated?1.35:swing*.55;leg.position.z=seated?.23:.02+swing*.14});
   patient.userData.arms.forEach((arm,i)=>{arm.rotation.x=stride*(i?-1:1)*.48});
+  if(child){
+   child.visible=patient.visible;child.rotation.y=walk.heading;
+   const swing=stride?Math.sin(walk.steps*1.45):0;
+   const waiting=seated&&walk.target==='待合室';
+   const chairApproach=Math.abs(z+7)<.01&&localY===0?T.MathUtils.smoothstep(x,5.8,7.8):0;
+   const gap=.68+.87*chairApproach;
+   child.position.set(x,localY+(waiting?.44:.025*Math.abs(swing)),z+gap);
+   child.userData.legs.forEach((leg,i)=>{leg.rotation.x=waiting?1.35:swing*(i?.55:-.55);leg.position.z=waiting?.23:.02});
+   child.userData.arms.forEach((arm,i)=>arm.rotation.x=swing*(i?-.45:.45));
+  }
  }
  function build(n,watchEntrance=false){if(floorGroup){scene.remove(floorGroup);floorGroup.traverse(m=>{if(m.geometry?.type==='PlaneGeometry')m.geometry.dispose()})}floor=n;floorGroup=new T.Group();scene.add(floorGroup);solids=[];spots=[];tiger=null;current=null;
  function deck(y,h,c,opening,finish){const parts=opening?[[0,1.25,22,21.5],[-6.85,-10.75,8.3,2.5],[6.85,-10.75,8.3,2.5]]:[[0,0,22,24]];for(const [x,z,w,d] of parts){const slab=box(x,y,z,w,h,d,c);if(finish)slab.material=floorFinish}}
@@ -81,13 +171,16 @@ export function createWorld(container, callbacks){
  wall(side*7.05,z-3.48,7.90,.16);box(side*3.1,3.15,z,.23,1.12,2.3,0x61796e);
  label(name,en,side*2.96,2.99,z,-side*Math.PI/2,2.12);label(name,en,x,2.33,z-3.37,0,2.7);
  spots.push({name,x:side*5.6,z});box(x,3.62,z,2.6,.08,.6,0xe1f5d9,false,true);
- if(name==='待合室'){
-  for(const cz of [-8.55,-7,-5.45]){
-   box(7.8,.43,cz,.84,.15,.94,0x668d7f,true);box(8.19,.83,cz,.13,.75,.94,0x567e72);
-   for(const dx of [-.32,.32])for(const dz of [-.37,.37])box(7.8+dx,.20,cz+dz,.065,.40,.065,0x8d9d94);
-   for(const dz of [-.50,.50])box(7.8,.65,cz+dz,.66,.08,.06,0x89a397);
+ if(name==='待合室'||name==='診察室'){
+  const cx=name==='診察室'?examChair.x:7.8;
+  for(const cz of name==='診察室'?[examChair.z]:[-8.55,-7,-5.45]){
+   box(cx,.43,cz,.84,.15,.94,0x668d7f,true);box(cx+.39,.83,cz,.13,.75,.94,0x567e72);
+   for(const dx of [-.32,.32])for(const dz of [-.37,.37])box(cx+dx,.20,cz+dz,.065,.40,.065,0x8d9d94);
+   for(const dz of [-.50,.50])box(cx,.65,cz+dz,.66,.08,.06,0x89a397);
   }
- }else if(name==='倉庫'){
+ }
+ if(name==='待合室')continue;
+ if(name==='倉庫'){
   spots.pop();
   ['検査器具棚','処置用品棚','滅菌用品棚'].forEach((rack,i)=>{
    const cx=-4.85-2.45*i,cz=-2.68,tint=[0x7aa8ac,0xc19d65,0x76a386][i];
@@ -104,8 +197,8 @@ export function createWorld(container, callbacks){
    box(cx,2.14,cz+.32,1.98,.21,.07,tint);label(rack,['EXAMINATION','TREATMENT','STERILE'][i],cx,2.41,cz+.42,0,1.85);
   });
  }else if(name==='器材室'||name==='記録室'){shelving(side*9.4,z);shelving(side*7.6,z-1.2)}
- else if(['治療室','手術室','入院室','回復室','診察室'].includes(name)){bed(side*8,z+.65);box(side*8.5,.55,z-2.15,2,1.1,.9,0x84988f,true);screen(side*8.5,z-2.15);box(side*9,1.47,z+1.8,.05,2.1,.05,0xbcc9bf);box(side*9,2.29,z+1.8,.23,.35,.14,0xaccabd)}
- else{box(x,.55,z-1.2,3.5,1.1,.95,0x775e45,true);box(x,1.13,z-1.2,3.65,.09,1.07,0xb0a283);screen(x+.75,z-1.2);if(name==='売店'&&callbacks.shopOpen()){tiger=animal('トラ');tiger.position.set(x,0,z-2.4);floorGroup.add(tiger)}}
+ else if(['治療室','手術室','入院室','回復室','診察室'].includes(name)){if(name==='治療室')bed(treatmentBed.x,treatmentBed.z);else bed(side*8,z+.65);box(side*8.5,.55,z-2.15,2,1.1,.9,0x84988f,true);screen(side*8.5,z-2.15);box(side*9,1.47,z+1.8,.05,2.1,.05,0xbcc9bf);box(side*9,2.29,z+1.8,.23,.35,.14,0xaccabd)}
+ else{const desk=name==='受付'?receptionDesk:{x,z:z-1.2};box(desk.x,.55,desk.z,3.5,1.1,.95,0x775e45,true);box(desk.x,1.13,desk.z,3.65,.09,1.07,0xb0a283);screen(desk.x+.75,desk.z);if(name==='受付')waterDispenser(desk.x-1.15,desk.z);if(name==='売店'&&callbacks.shopOpen()){tiger=animal('トラ');tiger.position.set(x,0,z-2.4);floorGroup.add(tiger)}}
  }
  for(let z=-9;z<12;z+=4){box(0,3.61,z,1.7,.08,.3,0xedffe8,false,true);box(-2.69,.015,z,.1,.015,4,0x9eae99)}
  for(let i=0;i<18;i++){const h=(i+1)*floorHeight/18;box(-2.25+(i+.5)*.25,h-.11-(n-1)*floorHeight,-10.65,.25,.22,1.75,0x819388)}
@@ -121,15 +214,15 @@ export function createWorld(container, callbacks){
  const resize=()=>{const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};window.addEventListener('resize',resize);
  function can(x,z){return Math.abs(x)<10.55&&Math.abs(z)<11.5&&!solids.some(([a,b,c,d])=>x>a-.25&&x<b+.25&&z>c-.25&&z<d+.25)}
  function look(dx,dy){yaw-=dx*.004*callbacks.sensitivity();pitch=T.MathUtils.clamp(pitch-dy*.004*callbacks.sensitivity(),-1.25,1.25)}
- const cv=renderer.domElement;cv.onpointerdown=e=>{if(!active)return;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'&&!document.pointerLockElement)cv.requestPointerLock?.()?.catch?.(()=>{})};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+ const cv=renderer.domElement;cv.addEventListener("click",e=>{if(active&&patientInfo?.armed&&e.pointerType!=="touch")callbacks.fire()});cv.onpointerdown=e=>{if(!active)return;drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);if(e.pointerType==='mouse'&&!document.pointerLockElement)cv.requestPointerLock?.()?.catch?.(()=>{})};cv.onpointerup=cv.onpointercancel=()=>drag=null;
  document.addEventListener('pointermove',e=>{if(!active)return;if(document.pointerLockElement===cv)look(e.movementX,e.movementY);else if(drag){look(e.clientX-drag.x,e.clientY-drag.y);drag={x:e.clientX,y:e.clientY}}});
  function tick(t){requestAnimationFrame(tick);const dt=Math.min((t-frame)/1000,.06);frame=t;if(!active)return;clock+=dt;const f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),r=Number(keys.has('d'))-Number(keys.has('a'));yaw+=(Number(keys.has('arrowleft'))-Number(keys.has('arrowright')))*dt*1.9;
- const speed=dt*3.45/(f&&r?Math.SQRT2:1),dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*speed;const p=camera.position;if(can(p.x+dx,p.z))p.x+=dx;if(can(p.x,p.z+dz))p.z+=dz;p.y=1.62+(f||r?Math.sin(clock*9)*.027:0);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);if(patient){advanceWalk(patientInfo.walk,dt);posePatient();patient.scale.y=1+Math.sin(clock*2)*.006}
+ const speed=dt*3.45/(f&&r?Math.SQRT2:1),dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*speed,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*speed;const p=camera.position;if(can(p.x+dx,p.z))p.x+=dx;if(can(p.x,p.z+dz))p.z+=dz;p.y=1.62+(f||r?Math.sin(clock*9)*.027:0);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);if(patient){advanceWalk(patientInfo.walk,dt);posePatient();patient.scale.y=patient.userData.height*(1+Math.sin(clock*2)*.006)}
  if(doorPanels.length&&patientInfo){const [px,py,pz]=patientInfo.walk.position;
   const open=py===0&&Math.abs(px)<1.9&&Math.abs(pz-12)<3.15;
   doorOpen=T.MathUtils.damp(doorOpen,Number(open),7,dt);
   doorPanels.forEach((panel,i)=>panel.position.x=(i?1:-1)*(.84+1.47*doorOpen));
  }
  current=spots.filter(s=>Math.hypot(s.x-p.x,s.z-p.z)<(s.radius??(s.name==='階段'?2.2:2.9))).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];callbacks.frame(dt,current?.name,floor);renderer.render(scene,camera)}
- resize();requestAnimationFrame(tick);return {build,setPatient,setActive(v){active=v;keys.clear();drag=null;if(!v&&document.pointerLockElement)document.exitPointerLock();if(v)resize()},keys,near:()=>current?.name,floor:()=>floor};
+ resize();requestAnimationFrame(tick);return {build,setPatient,shoot,setActive(v){active=v;keys.clear();drag=null;if(!v&&document.pointerLockElement)document.exitPointerLock();if(v)resize()},keys,near:()=>current?.name,floor:()=>floor};
 }
