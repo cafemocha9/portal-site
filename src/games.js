@@ -88,6 +88,7 @@ import {
   SwatchBook,
   Factory,
   Sun,
+  Users,
 } from 'lucide-react'
 
 /**
@@ -151,6 +152,7 @@ export const games = [
   { id: 'animal-tennis', genre: 'action', title: 'どうぶつテニス', icon: Volleyball, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'popo-adventure', genre: 'action', title: 'ポポの だいぼうけん', icon: Sprout, color: 'bg-emerald-200', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'home-dash', genre: 'action', title: 'ホームで ダッシュ！', icon: TrainFront, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
+  { id: 'zorozoro-run', genre: 'action', title: 'ぞろぞろ ラン', icon: Users, color: 'bg-blue-200', iconColor: 'text-blue-800', type: 'html' },
   { id: 'balloon', genre: 'tap', title: 'ふうせん わり', icon: Balloon, color: 'bg-rose-200', iconColor: 'text-rose-700', type: 'react', component: lazy(() => import('./games/balloon/Balloon.jsx')) },
   { id: 'gekimuzu-balloon', genre: 'tap', title: 'げきむず ふうせんわり', icon: Flame, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'html' },
   { id: 'tap-10byo', genre: 'tap', title: '10びょう タップ', icon: Hourglass, color: 'bg-cyan-100', iconColor: 'text-cyan-800', type: 'html' },
