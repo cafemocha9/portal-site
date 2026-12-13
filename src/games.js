@@ -89,6 +89,7 @@ import {
   Factory,
   Sun,
   Users,
+  Shovel,
 } from 'lucide-react'
 
 /**
@@ -164,6 +165,7 @@ export const games = [
   { id: 'hannou-test', genre: 'tap', title: 'はんのう テスト', icon: MousePointerClick, color: 'bg-green-200', iconColor: 'text-green-900', type: 'html' },
   { id: 'iro-chigai', genre: 'tap', title: 'いろ ちがい さがし', icon: SwatchBook, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'patapata', genre: 'tap', title: 'ぱたぱた ひよこ', icon: Bird, color: 'bg-yellow-100', iconColor: 'text-yellow-700', type: 'html' },
+  { id: 'mogura', genre: 'tap', title: 'もぐら ポコポコ', icon: Shovel, color: 'bg-amber-200', iconColor: 'text-amber-800', type: 'html' },
 
   // --- ぼうけん・つくる ---
   { id: 'craftbox', genre: 'adventure', title: 'CraftBox', icon: Pickaxe, color: 'bg-green-300', iconColor: 'text-green-900', type: 'html' },
