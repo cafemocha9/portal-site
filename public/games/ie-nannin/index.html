@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>この家には なんにん？</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a2a1a;--accent:#ff8a3d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a2340;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));pointer-events:none}
+.pill{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.2);white-space:nowrap}
+#clock{font-size:22px;min-width:92px;text-align:center}
+#qtext{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(255,255,255,.94);box-shadow:0 -2px 8px rgba(0,0,0,.2)}
+button{font-family:inherit;font-weight:800;border:none;border-radius:14px;cursor:pointer;color:var(--ink);background:#ffe9b8;box-shadow:0 3px 0 #d8b778;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #d8b778}
+button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:46px;height:46px;flex:none}
+#spd{width:56px;height:46px;flex:none;font-size:16px}
+#ans{height:46px;padding:0 14px;flex:none;background:#ff8a3d;color:#fff;box-shadow:0 3px 0 #c25a17;font-size:16px}
+#ans.glow{animation:glow 1s infinite}
+@keyframes glow{50%{transform:scale(1.07)}}
+#ans:disabled{background:#ccc;box-shadow:0 3px 0 #999;animation:none}
+#tl{flex:1;min-width:60px;accent-color:#ff8a3d;height:34px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,15,40,.55);padding:16px;z-index:5}
+.ov.show{display:flex}
+.card{background:#fffaf0;border-radius:22px;padding:20px 18px;max-width:560px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.card h1{margin:4px 0 8px;font-size:28px;color:#d9622b}
+.card h2{margin:4px 0 10px;font-size:22px}
+.card p{margin:6px 0;font-weight:500;line-height:1.6}
+.big{font-size:20px;padding:12px 26px;margin:8px 4px;background:#ff8a3d;color:#fff;box-shadow:0 4px 0 #c25a17}
+.sub{font-size:15px;padding:10px 16px;margin:6px 4px}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0}
+.opt{min-width:72px;height:64px;font-size:26px;padding:0 12px}
+.popt{flex-direction:column;width:96px;height:auto;padding:6px 4px;font-size:13px}
+.popt canvas,.who canvas{position:static;width:76px;height:92px}
+.ok{background:#7bd88f!important;box-shadow:0 3px 0 #3f9a52!important}
+.ng{background:#ff8f8f!important;box-shadow:0 3px 0 #c44!important}
+.lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}
+.who{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;position:relative;width:80px}
+.new{position:absolute;top:0;right:2px;background:#e63946;color:#fff;border-radius:8px;padding:1px 6px;font-size:11px}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.stars svg{width:38px;height:38px;stroke:#c9a227;stroke-width:1.6}
+.qnum{font-size:13px;color:#a07040;font-weight:800}
+.mark{font-size:22px;font-weight:800;min-height:30px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top"><div class="pill" id="day">1にちめ</div><div class="pill" id="qtext">この家に すんでいるのは なんにん？</div><div class="pill" id="clock">6:00</div></div>
+<div id="bar">
+ <button class="ib" id="play" aria-label="さいせい"></button>
+ <input type="range" id="tl" min="0" max="18" step="0.01" value="0">
+ <button id="spd">x1</button>
+ <button id="ans" disabled><svg viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>こたえる</button>
+</div>
+<div id="rot" class="pill" style="position:fixed;left:50%;transform:translateX(-50%);top:64px;font-size:13px;display:none;pointer-events:none">よこむきに すると 大きく 見えるよ</div>
+<div class="ov" id="ovTitle"><div class="card">
+ <svg viewBox="0 0 24 24" style="width:56px;height:56px;stroke:#d9622b;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+ <h1>この家には なんにん？</h1>
+ <p>ある家の 1日（あさ6じ〜よる12じ）を のぞいてみよう。<br>この家に <b>すんでいる人</b>は なんにん？</p>
+ <p style="font-size:14px">・おきゃくさんや いぬは かぞえないよ<br>・おふろと トイレは なかが みえないよ<br>・バーを うごかすと 時間を もどせるよ<br>・1日ごとに すむ人が ふえていく…かも？</p>
+ <div id="titleBtns"></div>
+ <p id="bestTxt" style="font-size:14px"></p>
+</div></div>
+<div class="ov" id="ovQ"><div class="card" id="qcard"></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),c=cv.getContext('2d');
+const IC={play:'<svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>',pause:'<svg viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>',
+ eye:'<svg viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>',
+ star:f=>`<svg viewBox="0 0 24 24" style="fill:${f?'#ffd23f':'#eee'}"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>`};
+const DAYS=8,T0=6;
+let rng=Math.random;
+const rnd=(a,b)=>a+rng()*(b-a),pick=a=>a[Math.floor(rng()*a.length)];
+// ---- 家の へや ----
+const R={
+ genkan:{n:'げんかん',x0:150,x1:300,f:1},living:{n:'リビング',x0:300,x1:580,f:1},kitchen:{n:'だいどころ',x0:580,x1:780,f:1},bath:{n:'おふろ',x0:780,x1:950,f:1,hid:1},
+ hall:{n:'ろうか',x0:150,x1:300,f:2},roomA:{n:'こどもべや',x0:300,x1:480,f:2},bed:{n:'しんしつ',x0:480,x1:660,f:2},roomB:{n:'わしつ',x0:660,x1:820,f:2},toilet:{n:'トイレ',x0:820,x1:950,f:2,hid:1},
+ yard:{n:'にわ',x0:25,x1:135,f:1},out:{n:'そと',x0:-90,x1:-90,f:1}};
+const FY={1:560,2:360};
+const pickX=r=>{const o=R[r];if(r==='out')return -90;const m=r==='genkan'?20:28;return o.x0+m+rng()*(o.x1-o.x0-m*2)};
+function pts(a,b){const p=[[a.x,FY[R[a.room].f]]];const fa=R[a.room].f,fb=R[b.room].f;
+ if(fa!==fb){if(fa===1)p.push([290,560],[165,360]);else p.push([165,360],[290,560])}p.push([b.x,FY[fb]]);return p}
+const plen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
+const travel=(a,b)=>plen(pts(a,b))/900+.03;
+class Sched{constructor(){this.st=[];this.t=0}
+ get last(){return this.st[this.st.length-1]}
+ add(room,dur,pose='stand',x){x=x??pickX(room);if(this.st.length)this.t+=travel(this.last,{room,x});this.st.push({room,x,t0:this.t,t1:this.t+dur,pose});this.t+=dur;return this}
+ until(room,T,pose,x){x=x??pickX(room);const tt=this.st.length?travel(this.last,{room,x}):0;return this.add(room,Math.max(.15,T-this.t-tt),pose,x)}
+ wander(T,pool){let g=0;while(this.t<T-.55&&g++<40){const prev=this.last?this.last.room:null;let r=pick(pool);if(r===prev&&pool.length>1)continue;
+   let d=(r==='genkan')?rnd(.25,.5):(r==='toilet'||r==='bath')?rnd(.2,.4):rnd(.7,1.9);if(this.t+d>T-.35)d=Math.max(.3,T-this.t-.3);this.add(r,d)}return this}}
+// ---- すむ人 ----
+const RES=[
+ {id:'papa',name:'パパ',type:'out',lv:[7.5,8.3],rt:[18,20.3],sl:[22.8,23.8],bed:['bed',505],sp:{h:112,shirt:'#3d7bd9',pants:'#2b3550',hair:'#2a1f1a',style:'short'}},
+ {id:'mama',name:'ママ',type:'home',shop:1,sl:[22.6,23.6],bed:['bed',565],sp:{h:104,shirt:'#ef7aa6',pants:'#6b4a8a',hair:'#6b3e22',style:'long'}},
+ {id:'nee',name:'おねえちゃん',type:'out',kid:1,lv:[7.6,8.1],rt:[15.3,17],sl:[21,21.8],bed:['roomA',325],sp:{h:80,kid:1,shirt:'#ffd23f',pants:'#e05b8a',hair:'#3a2414',style:'pig'}},
+ {id:'oto',name:'おとうと',type:'out',kid:1,lv:[7.8,8.3],rt:[14.5,16],sl:[20.8,21.5],bed:['roomA',385],sp:{h:70,kid:1,shirt:'#4fbf5a',pants:'#2b4a8a',hair:'#1f1a17',style:'short'}},
+ {id:'jii',name:'おじいちゃん',type:'home',walk:1,sl:[21.4,22.2],bed:['roomB',690],sp:{h:104,shirt:'#8a6a4a',pants:'#4a4a4a',hair:'#ddd',style:'bald',glasses:1}},
+ {id:'baa',name:'おばあちゃん',type:'home',shop:1,sl:[21.5,22.3],bed:['roomB',748],sp:{h:98,shirt:'#9b6bd1',pants:'#555',hair:'#ccc',style:'bun'}},
+ {id:'baby',name:'あかちゃん',type:'baby',sl:[20.2,20.8],bed:['bed',628],sp:{h:46,kid:1,baby:1,shirt:'#fff4c2',pants:'#fff4c2',hair:'#6b4a2a',style:'tuft'}},
+ {id:'nii',name:'おにいちゃん',type:'late',rt:[21,22.6],sl:[23.2,23.9],bed:['living',350],sp:{h:100,shirt:'#e5484d',pants:'#333',hair:'#222',style:'spiky'}},
+ {id:'oba',name:'おばさん',type:'out',lv:[9,10],rt:[13,15],sl:[22.5,23.5],bed:['roomB',800],sp:{h:102,shirt:'#ff9b3d',pants:'#5a4a3a',hair:'#4a2a1a',style:'curly'}},
+ {id:'itoko',name:'いとこ',type:'out',kid:1,lv:[7.7,8.2],rt:[15,16.8],sl:[21,21.7],bed:['roomA',445],sp:{h:76,kid:1,shirt:'#2ec4b6',pants:'#444',hair:'#2a2a2a',style:'short',glasses:1}},
+ {id:'oji',name:'おじさん',type:'night',sl:[0,0],bed:['living',430],sp:{h:110,shirt:'#2a3a6a',pants:'#333',hair:'#333',style:'short',beard:1}}];
+const VIS=[
+ {name:'たくはいびん',room:'genkan',d:[.25,.4],sp:{h:105,shirt:'#8a5a2b',pants:'#5a3a1a',hair:'#222',style:'short',cap:'#8a5a2b',box:1}},
+ {name:'おともだち',room:'roomA',d:[1,2],sp:{h:72,kid:1,shirt:'#ff6b6b',pants:'#3a4a8a',hair:'#3a2a1a',style:'short',cap:'#3a86ff'}},
+ {name:'おきゃくさん',room:'living',d:[1,1.8],sp:{h:108,shirt:'#5d6470',pants:'#3b3f47',hair:'#555',style:'short',glasses:1}},
+ {name:'しゅうりやさん',room:'kitchen',d:[.8,1.4],sp:{h:108,shirt:'#2f6fb5',pants:'#2f6fb5',hair:'#222',style:'short',helmet:'#ffd23f'}}];
+const KIDPOOL=['living','roomA','kitchen','toilet','genkan'],ADPOOL=['living','kitchen','toilet','genkan'];
+function buildRes(m,lateBath){
+ const s=new Sched(),pool=m.kid?KIDPOOL:[...ADPOOL,m.bed[0]];const sl=rnd(...m.sl);
+ const bedTo=()=>{if(lateBath){s.wander(23.3,pool);s.until('bath',23.6);s.add('bath',rnd(.5,.8));s.add(m.bed[0],30,'sleep',m.bed[1])}
+  else{s.wander(sl-.55,pool);if(rng()<.55)s.add('bath',rnd(.3,.45));s.until(m.bed[0],30,'sleep',m.bed[1]);s.last.t1=30}};
+ if(m.type==='night'){s.add('out',rnd(6.4,7.3));s.add(m.bed[0],rnd(12.5,13.8)-s.t-.2,'sleep',m.bed[1]);s.wander(rnd(19.3,20.8),[...ADPOOL,'living']);s.add('out',30);return s}
+ const wake=m.type==='baby'?rnd(6.5,7.3):rnd(6.3,7.6);s.add(m.bed[0],wake,'sleep',m.bed[1]);
+ if(rng()<.5&&m.type!=='baby')s.add('toilet',rnd(.15,.3));
+ if(m.type==='baby'){s.wander(12.8,['living','bed']);s.until('bed',12.9,'stand');s.add('bed',rnd(1.2,1.8),'sleep',m.bed[1]+0);s.wander(sl-.3,['living','kitchen']);s.until(m.bed[0],30,'sleep',m.bed[1]);s.last.t1=30;return s}
+ s.add('kitchen',rnd(.4,.6));
+ if(m.type==='out'||m.type==='late'){const lv=m.type==='late'?rnd(7.6,8.2):rnd(...m.lv);s.wander(lv-.3,pool);s.until('genkan',lv);s.add('genkan',.1);
+  const rt=rnd(...m.rt);s.until('out',rt);s.add('genkan',.15);bedTo();return s}
+ // home
+ const outs=[];if(m.shop)outs.push([rnd(9.5,15),rnd(1,1.8)]);if(m.walk)outs.push([rnd(8.5,10.5),rnd(.8,1.3)]);
+ for(const [a,d] of outs){s.wander(a,pool);s.until('genkan',a);s.add('genkan',.1);s.add('out',d);s.add('genkan',.15)}
+ bedTo();return s}
+function buildVis(v,a){const s=new Sched();s.add('out',a);s.add(v.room,rnd(...v.d));s.add('out',30);return s}
+function buildDog(){const s=new Sched();s.add('living',rnd(6.3,7),'sleep',520);s.wander(21.8,['yard','genkan','living','kitchen','yard']);s.until('living',30,'sleep',520);s.last.t1=30;return s}
+// ---- いち ----
+function posAt(ch,t){const st=ch.s.st;
+ for(let i=0;i<st.length;i++){const s=st[i];if(t<=s.t1)return{x:s.x,y:FY[R[s.room].f],room:s.room,pose:s.pose,walk:0,face:ch.face||1};
+  const n=st[i+1];if(n&&t<n.t0){const p=pts(s,n),L=plen(p),f=(t-s.t1)/(n.t0-s.t1);let d=f*L;
+   for(let k=1;k<p.length;k++){const sl=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);if(d<=sl||k===p.length-1){const u=sl?Math.min(1,d/sl):1;const x=p[k-1][0]+(p[k][0]-p[k-1][0])*u,y=p[k-1][1]+(p[k][1]-p[k-1][1])*u;return{x,y,room:null,pose:'walk',walk:1,face:p[k][0]>=p[k-1][0]?1:-1}}d-=sl}}}
+ const s=st[st.length-1];return{x:s.x,y:FY[R[s.room].f],room:s.room,pose:s.pose,walk:0,face:1}}
+// ---- 1日を つくる ----
+let G=null;
+function makeDay(day){
+ const n=3+day,res=RES.slice(0,n),lb=day>=2&&rng()<.6?pick(res.filter(m=>!m.kid&&m.type!=='night'&&m.type!=='baby')):null;
+ const chars=res.map(m=>({m,res:1,sp:m.sp,s:buildRes(m,m===lb),face:rng()<.5?1:-1}));
+ const nv=Math.min(4,1+Math.floor(day/2)),vis=[];const order=[...VIS].sort(()=>rng()-.5);
+ for(let i=0;i<nv;i++){const v=order[i%order.length];vis.push({m:v,res:0,sp:v.sp,s:buildVis(v,rnd(9.3,18.5)),face:1})}
+ const dog={dog:1,s:buildDog(),face:1};
+ G={day,n,res:chars,vis,dog,all:[...chars,...vis],qs:[]};
+ G.qs.push({kind:'count',text:'この家に すんでいるのは なんにん？',ans:n,opts:numOpts(n,Math.max(1,n-3))});
+ const q2=pickQ2();if(q2)G.qs.push(q2);
+}
+function numOpts(a,min){let st=a-Math.floor(rng()*4);st=Math.max(min,st);return[st,st+1,st+2,st+3]}
+const hhmm=t=>{const h=Math.floor(t+1e-6),m=Math.round((t-h)*60/5)*5;return m===60?`${h+1}:00`:`${h}:${String(m).padStart(2,'0')}`};
+const jtime=t=>{const h=Math.floor(t),m=Math.round((t-h)*60);return m?`${h}じ${m}ぷん`:`${h}じ`};
+function pickQ2(){
+ const cand=[];
+ cand.push(()=>({kind:'count',text:'おきゃくさん（すんでいない人）は なんにん きた？',ans:G.vis.length,opts:numOpts(G.vis.length,0)}));
+ cand.push(()=>{const ws=G.res.filter(ch=>ch.s.st[0].pose==='sleep').map(ch=>({ch,t:ch.s.st[0].t1})).sort((a,b)=>a.t-b.t);
+  if(ws.length<3||ws[1].t-ws[0].t<.2)return null;return whoQ('いちばん はやく おきたのは だれ？',ws[0].ch,ws.map(w=>w.ch))});
+ cand.push(()=>{const rs=[];for(const ch of G.res){const st=ch.s.st;for(let i=1;i<st.length;i++)if(st[i-1].room==='out'&&st[i].room!=='out'&&st[i].t0<24)rs.push({ch,t:st[i].t0})}
+  const best={};for(const r of rs)if(!best[r.ch.m.id]||best[r.ch.m.id].t<r.t)best[r.ch.m.id]=r;const arr=Object.values(best).sort((a,b)=>b.t-a.t);
+  if(arr.length<2||arr[0].t-arr[1].t<.3)return null;return whoQ('いちばん さいごに 家に かえってきたのは だれ？',arr[0].ch,arr.map(a=>a.ch))});
+ cand.push(()=>{for(let g=0;g<60;g++){const T=Math.round(rnd(8,22.5)*2)/2,room=pick(['living','kitchen','roomA','bed','roomB']);let cnt=0,bad=0;
+   for(const ch of G.all){const a=posAt(ch,T-.25),b=posAt(ch,T),d=posAt(ch,T+.25);
+    if(b.room===room&&a.room===room&&d.room===room)cnt++;else if([a,b,d].some(p=>p.room===room)||(b.room===null&&b.x>R[room].x0-20&&b.x<R[room].x1+20&&Math.abs(b.y-FY[R[room].f])<60))bad=1}
+   if(!bad&&cnt>=1)return{kind:'count',text:`${jtime(T)}に ${R[room].n}に いた 人は なんにん？`,ans:cnt,opts:numOpts(cnt,0),hintT:T}}return null});
+ for(const f of cand.sort(()=>rng()-.5)){const q=f();if(q)return q}return null}
+function whoQ(text,ans,pool){const others=G.res.filter(ch=>ch!==ans).sort((a,b)=>(pool.includes(b)?1:0)-(pool.includes(a)?1:0)||rng()-.5).slice(0,3);
+ return{kind:'who',text,ans,opts:[ans,...others].sort(()=>rng()-.5)}}
+// ---- えがく ----
+let W,H,dpr,S=1,OX=0,OY=0;
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+ const top=56,bot=$('bar').offsetHeight||70,ah=H-top-bot;S=Math.min(W/1000,ah/560);OX=(W-1000*S)/2;OY=top+(ah-560*S)/2-50*S}
+addEventListener('resize',size);const rotChk=()=>{document.getElementById('rot').style.display=innerHeight>innerWidth*1.2?'block':'none'};addEventListener('resize',rotChk);rotChk();
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function line(a,b,x,y){c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
+function drawPerson(sp,x,y,face,walk,ph,ctx){
+ const C=ctx||c,h=sp.h,k=sp.kid,hr=h*(sp.baby?.24:k?.19:.15),leg=h*(sp.baby?.22:.3),tor=h*(sp.baby?.3:.34);
+ const hip=y-leg,sh=hip-tor,hy=sh-hr*.92,bob=walk?Math.abs(Math.sin(ph))*h*.02:0,sw=walk?Math.sin(ph)*h*.1:0;
+ C.save();C.translate(0,-bob);C.lineCap='round';
+ const L=(a,b,x2,y2)=>{C.beginPath();C.moveTo(a,b);C.lineTo(x2,y2);C.stroke()};
+ C.strokeStyle=sp.pants;C.lineWidth=h*.1;L(x-h*.05,hip,x-h*.05+sw,y-h*.04);L(x+h*.05,hip,x+h*.05-sw,y-h*.04);
+ C.fillStyle='#3a3030';for(const s of[-1,1]){C.beginPath();C.ellipse(x+s*h*.05+(s<0?sw:-sw)+face*h*.02,y-h*.025,h*.065,h*.035,0,0,7);C.fill()}
+ if(sp.style==='long'){C.fillStyle=sp.hair;C.beginPath();C.roundRect(x-hr*1.08,hy-hr*.3,hr*2.16,hr*1.9,hr*.6);C.fill()}
+ C.fillStyle=sp.shirt;C.beginPath();C.roundRect(x-h*.15,sh,h*.3,tor+h*.05,h*.08);C.fill();C.strokeStyle='rgba(0,0,0,.25)';C.lineWidth=1.5;C.stroke();
+ C.strokeStyle=sp.shirt;C.lineWidth=h*.08;const ay=sh+h*.05;
+ if(sp.box){C.fillStyle='#c8955a';C.fillRect(x+face*h*.04-h*.14,sh+tor*.25,h*.28,h*.2);C.strokeStyle='#7a5530';C.lineWidth=2;C.strokeRect(x+face*h*.04-h*.14,sh+tor*.25,h*.28,h*.2)}
+ else{L(x-h*.15,ay,x-h*.2-sw*.6,sh+tor*.85);L(x+h*.15,ay,x+h*.2+sw*.6,sh+tor*.85);C.fillStyle='#f6d2b0';for(const s of[-1,1]){C.beginPath();C.arc(x+s*h*.2+s*sw*.6,sh+tor*.88,h*.045,0,7);C.fill()}}
+ C.fillStyle='#f6d2b0';C.beginPath();C.arc(x,hy,hr,0,7);C.fill();C.strokeStyle='rgba(0,0,0,.25)';C.lineWidth=1.5;C.stroke();
+ C.fillStyle=sp.hair;const cap=(r=1.03,dy=.12)=>{C.beginPath();C.arc(x,hy-hr*dy,hr*r,Math.PI,0);C.fill()};
+ switch(sp.style){case'short':cap();break;case'long':cap(1.06);break;case'pig':cap();for(const s of[-1,1]){C.beginPath();C.arc(x+s*hr*1.05,hy-hr*.1,hr*.42,0,7);C.fill()}break;
+  case'bun':cap(1.02);C.beginPath();C.arc(x,hy-hr*1.15,hr*.45,0,7);C.fill();break;
+  case'spiky':cap();for(let i=-2;i<=2;i++){C.beginPath();C.moveTo(x+i*hr*.38-hr*.25,hy-hr*.75);C.lineTo(x+i*hr*.38,hy-hr*1.45);C.lineTo(x+i*hr*.38+hr*.25,hy-hr*.75);C.fill()}break;
+  case'curly':for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6;C.beginPath();C.arc(x+Math.cos(a)*hr*.9,hy-hr*.1+Math.sin(a)*hr*.9,hr*.36,0,7);C.fill()}break;
+  case'bald':for(const s of[-1,1]){C.beginPath();C.arc(x+s*hr*.82,hy-hr*.05,hr*.32,0,7);C.fill()}break;
+  case'tuft':C.beginPath();C.arc(x,hy-hr*.95,hr*.25,0,7);C.fill();break}
+ if(sp.cap){C.fillStyle=sp.cap;C.beginPath();C.arc(x,hy-hr*.2,hr*1.05,Math.PI,0);C.fill();C.fillRect(face>0?x:x-hr*1.6,hy-hr*.28,hr*1.6,hr*.22)}
+ if(sp.helmet){C.fillStyle=sp.helmet;C.beginPath();C.arc(x,hy-hr*.25,hr*1.12,Math.PI,0);C.fill();C.fillRect(x-hr*1.3,hy-hr*.3,hr*2.6,hr*.2)}
+ const ex=x+face*hr*.18;C.fillStyle='#2a2020';for(const s of[-1,1]){C.beginPath();C.arc(ex+s*hr*.34,hy+hr*.12,hr*.1,0,7);C.fill()}
+ if(sp.glasses){C.strokeStyle='#333';C.lineWidth=Math.max(1.2,hr*.08);for(const s of[-1,1]){C.beginPath();C.arc(ex+s*hr*.34,hy+hr*.12,hr*.24,0,7);C.stroke()}}
+ if(sp.beard){C.fillStyle=sp.hair;C.beginPath();C.arc(x+face*hr*.1,hy+hr*.55,hr*.5,0,Math.PI);C.fill()}
+ else{C.strokeStyle='#a0502a';C.lineWidth=Math.max(1.2,hr*.08);C.beginPath();C.arc(ex,hy+hr*.42,hr*.2,.2,Math.PI-.2);C.stroke()}
+ if(sp.style==='bald'||sp.style==='bun'){C.strokeStyle='rgba(120,80,60,.5)';C.lineWidth=1.2;line2(C,ex-hr*.55,hy-hr*.35,ex-hr*.15,hy-hr*.4)}
+ C.restore()}
+function line2(C,a,b,x,y){C.beginPath();C.moveTo(a,b);C.lineTo(x,y);C.stroke()}
+function drawSleep(sp,x,y,t){const h=Math.max(sp.h,88),hr=h*.14;
+ c.fillStyle='#f4efe6';rr(x-h*.38,y-h*.07,h*.76,h*.07,4);c.fill();
+ c.fillStyle='#fff';rr(x-h*.38,y-h*.16,h*.2,h*.09,6);c.fill();
+ c.fillStyle='#f6d2b0';c.beginPath();c.arc(x-h*.27,y-h*.11-hr*.55,hr,0,7);c.fill();
+ c.fillStyle=sp.hair;if(sp.style!=='bald'){c.beginPath();c.arc(x-h*.27-hr*.2,y-h*.11-hr*.6,hr*1.02,Math.PI*.55,Math.PI*1.5);c.fill()}
+ c.strokeStyle='#2a2020';c.lineWidth=1.5;c.beginPath();c.arc(x-h*.24,y-h*.1-hr*.6,hr*.25,.1,Math.PI-.1);c.stroke();
+ c.fillStyle=sp.shirt;rr(x-h*.17,y-h*.17,h*.55,h*.12,h*.05);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.stroke();
+ c.fillStyle='rgba(255,255,255,.85)';c.font=`800 ${h*.14}px sans-serif`;const z=(t*3+x*.01)%1;c.globalAlpha=1-z;c.fillText('z',x-h*.1+z*8,y-h*.3-z*14);c.globalAlpha=1}
+function drawDog(x,y,face,walk,sleep,ph){c.save();c.translate(x,y);c.scale(face,1);
+ if(sleep){c.fillStyle='#d9a86c';c.beginPath();c.ellipse(0,-10,22,11,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(14,-9,8,7,0,0,7);c.fill();c.fillStyle='#7a4a2a';c.beginPath();c.ellipse(16,-15,5,7,.5,0,7);c.fill();c.restore();return}
+ const sw=walk?Math.sin(ph)*5:0;c.strokeStyle='#b5824e';c.lineWidth=5;c.lineCap='round';
+ for(const[a,b]of[[-12,sw],[-6,-sw],[10,sw],[16,-sw]])line(a,-14,a+b,-2);
+ c.fillStyle='#d9a86c';c.beginPath();c.ellipse(2,-20,20,11,0,0,7);c.fill();
+ c.strokeStyle='#d9a86c';c.lineWidth=4;line(-18,-24,-25,-34+Math.sin(ph*2)*3);
+ c.beginPath();c.arc(22,-32,10,0,7);c.fill();c.fillStyle='#7a4a2a';c.beginPath();c.ellipse(18,-38,4,8,.5,0,7);c.fill();
+ c.fillStyle='#222';c.beginPath();c.arc(26,-34,1.8,0,7);c.fill();c.beginPath();c.arc(32,-30,2.5,0,7);c.fill();c.restore()}
+function nightK(t){return Math.min(1,Math.max(0,(t-17.6)/1.6))+Math.max(0,1-(t-6)/.6)*.5}
+function sky(t){const n=nightK(t);const dusk=Math.max(0,1-Math.abs(t-18)/1.2);
+ const mix=(a,b,u)=>a.map((v,i)=>Math.round(v+(b[i]-v)*u));let top=mix([120,195,255],[25,30,70],n),bot=mix([210,240,255],[50,50,100],n);
+ if(dusk>0){bot=mix(bot,[255,170,110],dusk*.8)}return[`rgb(${top})`,`rgb(${bot})`]}
+function drawHouse(t,occ,lit){
+ const[s1,s2]=sky(t);const g=c.createLinearGradient(0,50,0,560);g.addColorStop(0,s1);g.addColorStop(1,s2);c.fillStyle=g;c.fillRect(0,50,1000,520);
+ const n=nightK(t);
+ if(n<.6){const a=(t-6)/12*Math.PI;c.fillStyle='#ffe066';c.beginPath();c.arc(60+Math.cos(Math.PI-a)*0+((t-6)/12)*900,150-Math.sin(a)*70,20,0,7);c.globalAlpha=1-n;c.fill();c.globalAlpha=1}
+ else{c.fillStyle='#fff6c8';c.globalAlpha=n;c.beginPath();c.arc(70,95,16,0,7);c.fill();c.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<14;i++){c.fillRect((i*137)%1000,60+(i*53)%90,2,2)}c.globalAlpha=1}
+ c.fillStyle='#7cc95a';c.fillRect(0,560,1000,60);c.fillStyle='#b98b5a';c.fillRect(0,560,150,8);
+ // にわ
+ c.fillStyle='#7a5232';c.fillRect(32,470,12,90);c.fillStyle='#4fae55';c.beginPath();c.arc(38,455,34,0,7);c.fill();
+ c.fillStyle='#c8553d';c.beginPath();c.moveTo(85,520);c.lineTo(110,495);c.lineTo(135,520);c.fill();c.fillStyle='#e8c07a';c.fillRect(88,520,44,40);c.fillStyle='#5a3a20';c.beginPath();c.arc(110,546,9,Math.PI,0);c.fill();c.fillRect(101,546,18,14);
+ // やね
+ c.fillStyle='#c8553d';c.beginPath();c.moveTo(125,182);c.lineTo(550,70);c.lineTo(975,182);c.closePath();c.fill();c.fillStyle='#a8402c';c.fillRect(125,176,850,10);
+ // へや
+ const wall={genkan:'#f6e7cf',living:'#fff3d6',kitchen:'#e8f4ec',bath:'#d6ecf7',hall:'#f1e4cf',roomA:'#fde2e4',bed:'#e9e4fb',roomB:'#efe6c8',toilet:'#e6f0f5'};
+ for(const k in wall){const r=R[k],y0=r.f===1?372:186,y1=FY[r.f];c.fillStyle=wall[k];c.fillRect(r.x0,y0,r.x1-r.x0,y1-y0);
+  c.fillStyle=r.f===1?'#c9a27a':'#b88f68';if(k==='roomB')c.fillStyle='#cdbf7a';c.fillRect(r.x0,y1-6,r.x1-r.x0,6)}
+ furniture(t);
+ return n}
+function furniture(t){
+ // げんかん：ドア と かいだん
+ c.fillStyle='#8a5a32';c.fillRect(150,452,10,108);c.fillStyle='#d1b48c';c.fillRect(160,540,70,14);
+ c.fillStyle='#a87848';for(let i=0;i<10;i++){const u=i/10;c.fillRect(290-u*125-14,560-u*200-20,26,20)}
+ c.strokeStyle='#7a5232';c.lineWidth=4;line(300,520,175,320);
+ c.fillStyle='#b88f68';c.fillRect(150,360,150,12);c.clearRect(0,0,0,0);c.fillStyle='#f6e7cf';c.fillRect(160,360,60,12);
+ c.strokeStyle='#8a6a48';c.lineWidth=3;line(225,320,300,320);for(let x=232;x<300;x+=14)line(x,320,x,356);
+ // リビング
+ c.fillStyle='#e07a5f';rr(330,505,130,40,10);c.fill();rr(325,480,140,32,10);c.fill();c.fillStyle='#f4a261';rr(335,512,120,22,6);c.fill();
+ c.fillStyle='#333';c.fillRect(520,470,52,34);c.fillStyle='#5a7a9a';c.fillRect(524,474,44,26);c.fillStyle='#7a5232';c.fillRect(518,504,56,40);
+ c.fillStyle='rgba(200,120,80,.35)';c.beginPath();c.ellipse(440,557,110,6,0,0,7);c.fill();
+ c.fillStyle='#87b5d9';c.fillRect(400,400,70,50);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(400,400,70,50);line(435,400,435,450);
+ // だいどころ
+ c.fillStyle='#d9d9d9';c.fillRect(595,490,120,70);c.fillStyle='#bbb';c.fillRect(595,486,120,6);c.fillStyle='#555';c.fillRect(615,480,26,6);c.fillRect(655,480,26,6);
+ c.fillStyle='#f5f5f5';rr(728,430,46,130,6);c.fill();c.strokeStyle='#bbb';c.lineWidth=2;c.stroke();line(728,480,774,480);
+ c.fillStyle='#8fc9a8';c.fillRect(600,400,90,40);
+ // こどもべや
+ c.fillStyle='#ffd166';c.fillRect(310,300,60,10);c.fillRect(315,310,6,50);c.fillRect(360,310,6,50);c.fillStyle='#6fa8dc';c.fillRect(420,320,50,40);c.fillStyle='#ff9b9b';c.beginPath();c.arc(445,318,10,0,7);c.fill();
+ c.fillStyle='#87b5d9';c.fillRect(370,215,60,45);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(370,215,60,45);
+ // しんしつ
+ c.fillStyle='#c9b8e8';c.fillRect(600,230,50,124);c.strokeStyle='#9d8bc0';c.lineWidth=2;c.strokeRect(600,230,50,124);line(625,230,625,354);
+ c.fillStyle='#87b5d9';c.fillRect(505,215,60,45);c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(505,215,60,45);
+ // わしつ
+ c.strokeStyle='#e7d9b0';c.lineWidth=3;for(let x=680;x<820;x+=45)c.strokeRect(x,210,40,70);
+ // にかいの ゆか（いたの あつみ）
+ c.fillStyle='#9a7350';c.fillRect(300,360,650,12);
+ // かべ
+ c.fillStyle='#8a6a4a';for(const x of[300,580,780])c.fillRect(x-3,380,6,52);for(const x of[300,480,660,820])c.fillRect(x-3,190,6,50);
+}
+function hiddenPanels(occ){
+ for(const k of['bath','toilet']){const r=R[k],y0=r.f===1?372:186,y1=FY[r.f]-6;
+  c.fillStyle='#cfe3ee';c.fillRect(r.x0+4,y0,r.x1-r.x0-8,y1-y0);c.strokeStyle='#9bb8c8';c.lineWidth=3;c.strokeRect(r.x0+12,y0+14,r.x1-r.x0-24,y1-y0-14);
+  c.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<5;i++)c.fillRect(r.x0+20+i*24,y0+22,10,y1-y0-30);
+  c.fillStyle='#3a5a6a';c.font='800 20px "M PLUS Rounded 1c",sans-serif';c.textAlign='center';c.fillText(R[k].n,(r.x0+r.x1)/2,y0+48);
+  const on=occ[k]>0;c.fillStyle=on?'#ff4d4d':'#9aa';c.beginPath();c.arc((r.x0+r.x1)/2,y0+75,9,0,7);c.fill();
+  if(on){c.fillStyle='rgba(255,80,80,.25)';c.beginPath();c.arc((r.x0+r.x1)/2,y0+75,16,0,7);c.fill()}
+  c.fillStyle='#3a5a6a';c.font='800 13px "M PLUS Rounded 1c",sans-serif';c.fillText(on?'つかってる':'あいてる',(r.x0+r.x1)/2,y0+102)}}
+let t=0,playing=false,speed=1,watched=false,phase='title';
+function render(){
+ c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#2a2340';c.fillRect(0,0,W,H);
+ if(!G)return;
+ c.setTransform(S*dpr,0,0,S*dpr,OX*dpr,OY*dpr);c.save();c.beginPath();c.rect(0,50,1000,570);c.clip();
+ const T=T0+t,ph=T*90;const P=G.all.map(ch=>({ch,p:posAt(ch,T)})),dp=posAt(G.dog,T);
+ const occ={},lit={};for(const{p}of P)if(p.room){occ[p.room]=(occ[p.room]||0)+1;if(p.pose!=='sleep')lit[p.room]=1}
+ const n=drawHouse(T,occ,lit);
+ for(const{ch,p}of P)if(p.pose==='sleep'&&p.room&&!R[p.room].hid)drawSleep(ch.sp,p.x,p.y,T);
+ if(dp.pose==='sleep')drawDog(dp.x,dp.y,1,0,1,ph);else if(dp.room!=='out')drawDog(dp.x,dp.y,dp.face,dp.walk,0,ph);
+ const stand=P.filter(({p})=>p.pose!=='sleep'&&!(p.room&&R[p.room].hid)).sort((a,b)=>b.ch.sp.h-a.ch.sp.h);
+ for(const{ch,p}of stand){const face=p.walk?p.face:ch.face;drawPerson(ch.sp,p.x,p.y,face,p.walk,ph+ch.sp.h)}
+ // よるの くらさ
+ if(n>0){for(const k in R){if(k==='out'||k==='yard')continue;const r=R[k],y0=r.f===1?372:186;if(lit[k])continue;c.fillStyle=`rgba(15,15,45,${.5*Math.min(1,n)})`;c.fillRect(r.x0,y0,r.x1-r.x0,FY[r.f]-y0)}
+  c.fillStyle=`rgba(15,15,45,${.3*Math.min(1,n)})`;c.fillRect(0,372,150,190)}
+ hiddenPanels(occ);
+ c.strokeStyle='#6a4a30';c.lineWidth=8;c.strokeRect(150,186,800,374);
+ c.restore();
+}
+// ---- UI ----
+const tl=$('tl'),playB=$('play'),spdB=$('spd'),ansB=$('ans');
+function setPlay(v){playing=v;playB.innerHTML=v?IC.pause:IC.play}
+playB.onclick=()=>{if(t>=17.99)t=0;setPlay(!playing)};
+spdB.onclick=()=>{speed=speed===1?2:speed===2?4:1;spdB.textContent='x'+speed};
+tl.oninput=()=>{t=+tl.value;setPlay(false)};
+ansB.onclick=()=>{setPlay(false);showQ()};
+let save={best:0,day:1,stars:0};try{save=Object.assign(save,JSON.parse(localStorage.getItem('ienan')||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem('ienan',JSON.stringify(save))}catch(e){}};
+let stars=0,qi=0,dayStars=0,answered=[];
+function titleScreen(){phase='title';const b=$('titleBtns');b.innerHTML='';
+ const s=document.createElement('button');s.className='big';s.textContent='1にちめから はじめる';s.onclick=()=>{stars=0;startDay(1)};b.appendChild(s);
+ if(save.day>1&&save.day<=DAYS){const k=document.createElement('button');k.className='sub';k.textContent=`つづきから（${save.day}にちめ）`;k.onclick=()=>{stars=save.stars;startDay(save.day)};b.appendChild(k)}
+ $('bestTxt').textContent=save.best?`さいこう きろく：ほし ${save.best} / ${DAYS*2}`:'';$('ovTitle').classList.add('show')}
+function startDay(d){rng=Math.random;makeDay(d);$('ovTitle').classList.remove('show');$('ovQ').classList.remove('show');
+ t=0;watched=false;qi=0;dayStars=0;answered=[];ansB.disabled=true;ansB.classList.remove('glow');
+ ansB.onclick=()=>{setPlay(false);showQ()};$('day').textContent=`${d}にちめ`;$('qtext').textContent='この家に すんでいるのは なんにん？';setPlay(true);phase='watch';save.day=d;save.stars=stars;store()}
+function portrait(sp){const k=document.createElement('canvas');k.width=152;k.height=184;const x=k.getContext('2d');x.fillStyle='#fdf1d8';x.fillRect(0,0,152,184);
+ const s=Math.min(1.25,150/Math.max(sp.h,60));x.setTransform(s,0,0,s,76-76*s,180-180*s);drawPerson(sp,76,175,1,0,0,x);return k}
+function showQ(){const q=G.qs[qi],card=$('qcard');card.innerHTML=`<div class="qnum">もんだい ${qi+1} / ${G.qs.length}</div><h2>${q.text}</h2><p style="font-size:13px">（おきゃくさんと いぬは すんでいないよ）</p>`;
+ const o=document.createElement('div');o.className='opts';const mark=document.createElement('div');mark.className='mark';
+ q.opts.forEach(v=>{const b=document.createElement('button');
+  if(q.kind==='count'){b.className='opt';b.textContent=v+'人'}else{b.className='popt';b.appendChild(portrait(v.sp));const s=document.createElement('span');s.textContent=v.m.name;b.appendChild(s)}
+  b.onclick=()=>{if(o.dataset.done)return;o.dataset.done=1;const ok=v===q.ans;if(ok){dayStars++;stars++}b.classList.add(ok?'ok':'ng');
+   [...o.children].forEach((bb,i)=>{if(q.opts[i]===q.ans)bb.classList.add('ok')});
+   mark.textContent=ok?'せいかい！':`ざんねん… こたえは ${q.kind==='count'?q.ans+'人':q.ans.m.name}`;mark.style.color=ok?'#2f9a4a':'#d33';
+   sfx(ok);setTimeout(()=>{qi++;if(qi<G.qs.length)showQ();else result()},1300)};o.appendChild(b)});
+ card.appendChild(o);card.appendChild(mark);
+ const back=document.createElement('button');back.className='sub';back.innerHTML=IC.eye+'もういちど 見る';back.onclick=()=>{$('ovQ').classList.remove('show');$('qtext').textContent=q.text};card.appendChild(back);
+ $('qtext').textContent=q.text;$('ovQ').classList.add('show')}
+function result(){const card=$('qcard'),d=G.day;const newest=G.res[G.res.length-1];
+ card.innerHTML=`<h2>${d}にちめ おしまい</h2><div class="stars">${G.qs.map((_,i)=>IC.star(i<dayStars)).join('')}</div><p>この家に すんでいたのは <b>${G.n}人</b>！</p>`;
+ const lu=document.createElement('div');lu.className='lineup';
+ for(const ch of G.res){const w=document.createElement('div');w.className='who';w.appendChild(portrait(ch.sp));const s=document.createElement('span');s.textContent=ch.m.name;w.appendChild(s);
+  if(d>1&&ch===newest){const nb=document.createElement('span');nb.className='new';nb.textContent='NEW';w.appendChild(nb)}lu.appendChild(w)}
+ card.appendChild(lu);
+ const vp=document.createElement('p');vp.style.fontSize='14px';vp.textContent=`おきゃくさん：${G.vis.map(v=>v.m.name).join('、')}（${G.vis.length}人）`;card.appendChild(vp);
+ const nb=document.createElement('button');nb.className='big';
+ if(d<DAYS){nb.textContent=`${d+1}にちめへ`;nb.onclick=()=>startDay(d+1);save.day=d+1;save.stars=stars}
+ else{nb.textContent='さいごの けっか';nb.onclick=final;save.day=1;save.stars=0}
+ store();card.appendChild(nb);
+ const back=document.createElement('button');back.className='sub';back.innerHTML=IC.eye+'もういちど 見る';back.onclick=()=>{$('ovQ').classList.remove('show');ansB.disabled=false;ansB.onclick=()=>{setPlay(false);result();$('ovQ').classList.add('show')}};card.appendChild(back);
+ $('ovQ').classList.add('show')}
+function final(){if(stars>save.best)save.best=stars;store();ansB.onclick=()=>{setPlay(false);showQ()};
+ const card=$('qcard');card.innerHTML=`<h1>ぜんぶ おしまい！</h1><p>${DAYS}日 みまもって あつめた ほしは</p><h2 style="font-size:40px;color:#d9a21b">${stars} / ${DAYS*2}</h2><p>${stars>=DAYS*2?'かんぺき！ めいたんてい！':stars>=DAYS*1.5?'すごい かんさつりょく！':stars>=DAYS?'なかなか！ もういちど ちょうせんしよう':'よーく 見ると わかるかも！'}</p><p style="font-size:14px">さいこう きろく：${save.best}</p>`;
+ const b=document.createElement('button');b.className='big';b.textContent='タイトルへ';b.onclick=()=>{$('ovQ').classList.remove('show');titleScreen()};card.appendChild(b)}
+let ac=null;function sfx(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime;(ok?[659,880]:[330,247]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.1,n+i*.12);g.gain.exponentialRampToValueAtTime(.001,n+i*.12+.25);o.connect(g).connect(ac.destination);o.start(n+i*.12);o.stop(n+i*.12+.3)})}catch(e){}}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing&&phase==='watch'){t+=dt*.25*speed;if(t>=18){t=18;setPlay(false);if(!watched){watched=true;ansB.disabled=false;ansB.classList.add('glow')}}}
+ if(t>=17.99&&!watched&&G){watched=true;ansB.disabled=false;ansB.classList.add('glow')}
+ tl.value=t;$('clock').textContent=hhmm(T0+t);render();requestAnimationFrame(loop)}
+setPlay(false);size();titleScreen();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

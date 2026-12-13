@@ -90,6 +90,7 @@ import {
   Sun,
   Users,
   Shovel,
+  ScanSearch,
 } from 'lucide-react'
 
 /**
@@ -193,6 +194,7 @@ export const games = [
   { id: 'white-room', genre: 'puzzle', title: '白い部屋からの脱出', icon: DoorClosed, color: 'bg-slate-100', iconColor: 'text-slate-700', type: 'html' },
   { id: 'mouse-rocket', genre: 'puzzle', title: 'Mouse Rocket', icon: Rat, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'futatsu-no-kage', genre: 'puzzle', title: 'ふたつの影', icon: Rotate3d, color: 'bg-indigo-300', iconColor: 'text-indigo-900', type: 'html' },
+  { id: 'ie-nannin', genre: 'puzzle', title: 'この家には なんにん？', icon: ScanSearch, color: 'bg-orange-200', iconColor: 'text-orange-800', type: 'html' },
   { id: 'rensa-dojo', genre: 'learn', title: '連鎖道場', icon: Blocks, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
   { id: 'color-match', genre: 'puzzle', title: 'いろ あて', icon: Palette, color: 'bg-sky-300', iconColor: 'text-sky-800', type: 'html' },
 
