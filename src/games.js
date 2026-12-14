@@ -147,6 +147,7 @@ export const games = [
   { id: 'zanzo', genre: 'dodge', title: '残像 -ZANZO-', icon: Ghost, color: 'bg-slate-300', iconColor: 'text-slate-800', type: 'html' },
   { id: 'singularity', genre: 'dodge', title: '特異点', icon: Atom, color: 'bg-blue-300', iconColor: 'text-blue-900', type: 'html' },
   { id: 'houkago-dodge', genre: 'dodge', title: '放課後ドッジ', icon: Volleyball, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'skyburst', genre: 'dodge', title: 'スカイバースト！', icon: Swords, color: 'bg-indigo-300', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'black-tide', genre: 'dodge', title: 'BLACK TIDE', icon: Ship, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'html' },
   { id: 'soranobori', genre: 'action', title: 'そらのぼり', icon: CloudSun, color: 'bg-sky-200', iconColor: 'text-sky-800', type: 'html' },
   { id: 'pinch-pin', genre: 'tap', title: 'ピンチ！ピンくん', icon: Pin, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
