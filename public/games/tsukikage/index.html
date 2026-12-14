@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#050607" />
+  <title>月影館 — 第一夜 書斎</title>
+  <meta name="description" content="雨の夜、閉ざされた洋館の書斎から脱出する一人称の謎解きゲーム。" />
+  <script type="module" crossorigin src="./assets/index-BeYt86ph.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-VjJdeGIJ.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- 起動 -->
+  <div id="boot" class="screen show">
+    <div class="boot-inner">
+      <div class="boot-moon"></div>
+      <p id="bootMsg">読み込み中…</p>
+    </div>
+  </div>
+
+  <!-- タイトル -->
+  <div id="title" class="screen">
+    <div class="title-inner">
+      <p class="eyebrow">TSUKIKAGE MANOR</p>
+      <h1>月影館</h1>
+      <p class="sub">第一夜　書斎</p>
+      <nav class="menu">
+        <button data-act="new">はじめから</button>
+        <button data-act="continue" id="btnContinue">つづきから</button>
+        <button data-act="settings">設定</button>
+      </nav>
+      <p class="foot">ヘッドホンでのプレイを推奨します</p>
+    </div>
+  </div>
+
+  <!-- 遊んでいる間の表示 -->
+  <div id="hud">
+    <div id="reticle"><i></i></div>
+    <div id="label"></div>
+    <div id="topbar">
+      <button class="icon" data-act="torch" title="ライト（F）"><svg viewBox="0 0 24 24"><path d="M8 2h8l-1 6H9z"/><path d="M9 8h6v4l-1 10h-4L9 12z"/></svg><span>ライト</span></button>
+      <button class="icon" data-act="inventory" title="持ち物（I）"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>持ち物</span><b id="invBadge"></b></button>
+      <button class="icon" data-act="hint" title="ヒント（H）"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>ヒント</span></button>
+      <button class="icon" data-act="pause" title="メニュー（Esc）"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>メニュー</span></button>
+    </div>
+    <button id="btnInspect" data-act="inspect">調べる</button>
+    <div id="subtitle"></div>
+    <div id="toasts"></div>
+    <div id="stick"><div class="knob"></div></div>
+    <div id="clickResume">クリックで操作を再開</div>
+    <div id="tutorial"></div>
+  </div>
+
+  <!-- パネル類 -->
+  <div id="panels">
+    <section id="pause" class="panel">
+      <div class="card narrow">
+        <h2>一時停止</h2>
+        <p class="goal" id="goalText"></p>
+        <nav class="menu">
+          <button data-act="resume">つづける</button>
+          <button data-act="hint">ヒント</button>
+          <button data-act="settings">設定</button>
+          <button data-act="checkpoint">チェックポイントからやり直す</button>
+          <button data-act="toTitle">タイトルへ戻る</button>
+        </nav>
+        <p class="small" id="playTime"></p>
+      </div>
+    </section>
+
+    <section id="settings" class="panel">
+      <div class="card narrow">
+        <h2>設定</h2>
+        <label class="row">BGM<input type="range" min="0" max="1" step="0.05" id="sBgm" /></label>
+        <label class="row">効果音<input type="range" min="0" max="1" step="0.05" id="sSe" /></label>
+        <label class="row">視点の感度<input type="range" min="0.3" max="2.5" step="0.05" id="sSens" /></label>
+        <label class="row">上下の視点操作を反転<input type="checkbox" id="sInv" /></label>
+        <div class="row">画質
+          <div class="seg" id="sQuality">
+            <button data-q="auto">自動</button><button data-q="high">高</button><button data-q="low">低</button>
+          </div>
+        </div>
+        <div class="keys" id="keysHelp">
+          <p><kbd>W A S D</kbd> 移動　<kbd>Shift</kbd> 早歩き　<kbd>マウス</kbd> 視点</p>
+          <p><kbd>クリック</kbd>/<kbd>E</kbd> 調べる　<kbd>F</kbd> ライト　<kbd>I</kbd> 持ち物　<kbd>H</kbd> ヒント　<kbd>Esc</kbd> メニュー</p>
+        </div>
+        <nav class="menu"><button data-act="back">戻る</button></nav>
+      </div>
+    </section>
+
+    <section id="inventory" class="panel">
+      <div class="card wide inv">
+        <header><h2>持ち物</h2><button class="x" data-act="close" aria-label="閉じる">×</button></header>
+        <div class="inv-body">
+          <ul id="invGrid"></ul>
+          <div id="invDetail">
+            <canvas id="invIcon" width="240" height="240"></canvas>
+            <h3 id="invName"></h3>
+            <p id="invDesc"></p>
+            <button id="invRead" class="primary" data-act="read">読み返す</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="note" class="panel">
+      <div class="paper">
+        <h3 id="noteTitle"></h3>
+        <div id="noteBody"></div>
+        <button class="x" data-act="close" aria-label="閉じる">×</button>
+      </div>
+      <p class="tap-close">タップ／クリックで閉じる</p>
+    </section>
+
+    <section id="viewer" class="panel">
+      <div class="frame"><canvas id="viewCanvas"></canvas></div>
+      <p id="viewCaption"></p>
+      <button class="x float" data-act="close" aria-label="閉じる">×</button>
+    </section>
+
+    <section id="clockPanel" class="panel">
+      <div class="card puzzle">
+        <header><h2>振り子時計</h2><button class="x" data-act="close" aria-label="閉じる">×</button></header>
+        <p class="lead">針をドラッグして時刻を合わせる</p>
+        <canvas id="clockCanvas" width="560" height="560"></canvas>
+        <div class="clock-ctl">
+          <div><span>時</span><button data-c="h-">−</button><button data-c="h+">＋</button></div>
+          <output id="clockOut">12:00</output>
+          <div><span>分</span><button data-c="m-">−</button><button data-c="m+">＋</button></div>
+        </div>
+        <p class="pmsg" id="clockMsg"></p>
+        <button class="primary" data-c="ok">この時刻に合わせる</button>
+      </div>
+    </section>
+
+    <section id="safePanel" class="panel">
+      <div class="card puzzle">
+        <header><h2>金庫</h2><button class="x" data-act="close" aria-label="閉じる">×</button></header>
+        <p class="lead">四つのダイヤルを回して番号を合わせる</p>
+        <div id="dials"></div>
+        <p class="pmsg" id="safeMsg"></p>
+        <button class="primary" data-s="ok">把手を引く</button>
+      </div>
+    </section>
+
+    <section id="hintPanel" class="panel">
+      <div class="card narrow">
+        <header><h2>ヒント</h2><button class="x" data-act="close" aria-label="閉じる">×</button></header>
+        <ol id="hintList"></ol>
+        <button class="primary" id="hintMore" data-act="moreHint">次のヒントを見る</button>
+        <p class="small">ヒントを見た回数はクリア時に記録されます</p>
+      </div>
+    </section>
+
+    <section id="confirm" class="panel">
+      <div class="card narrow">
+        <p id="confirmText"></p>
+        <nav class="menu row2"><button data-act="no">いいえ</button><button data-act="yes" class="primary">はい</button></nav>
+      </div>
+    </section>
+  </div>
+
+  <!-- 物語の文字・クリア -->
+  <div id="intro" class="screen"><p></p></div>
+  <div id="clear" class="screen">
+    <div class="clear-inner">
+      <p class="eyebrow">第一夜　書斎</p>
+      <h2>脱　出</h2>
+      <div class="moonrank"><canvas id="rankMoon" width="160" height="160"></canvas><p id="rankName"></p></div>
+      <dl>
+        <dt>クリア時間</dt><dd id="clearTime"></dd>
+        <dt>ヒント</dt><dd id="clearHints"></dd>
+        <dt>読んだ記録</dt><dd id="clearNotes"></dd>
+      </dl>
+      <p class="next">廊下の奥で、誰かが鍵束を鳴らした。<br />―― 第二夜「回廊」へ続く</p>
+      <nav class="menu"><button data-act="toTitle">タイトルへ</button></nav>
+    </div>
+  </div>
+  <div id="fade"></div>
+
+  <script>
+    // 起動しない場合のメッセージ
+    setTimeout(function () { if (!window.__ok) { var m = document.getElementById('bootMsg'); if (m) m.innerHTML = '起動できませんでした。<br>WebGL に対応したブラウザ（Chrome / Safari / Edge の最新版）でお試しください。'; } }, 12000);
+  </script>
+</body>
+</html>
