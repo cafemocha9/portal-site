@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { House } from 'lucide-react'
-import { findGame } from '../games.js'
+import { House, Monitor } from 'lucide-react'
+import { canPlayHere, findGame } from '../games.js'
 
 export default function GamePage() {
   const { id } = useParams()
@@ -10,6 +10,8 @@ export default function GamePage() {
   const navigate = useNavigate()
   // 「こわい」のゲームは、上のバーとまわり（スマホの上下のすき間）を黒にする
   const dark = game?.genre === 'kowai'
+  // パソコン専用のゲームをスマホ・タブレットで開いたときは、読み込む前に案内を出す
+  const [forceOpen, setForceOpen] = useState(false)
 
   useEffect(() => {
     if (!dark) return
@@ -54,6 +56,31 @@ export default function GamePage() {
         <span className={`truncate font-bold ${dark ? 'text-white' : 'text-slate-700'}`}>{game.title}</span>
       </header>
 
+      {!canPlayHere(game) && !forceOpen ? (
+        <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-5 px-6 text-center ${dark ? 'bg-black text-white' : 'text-slate-700'}`}>
+          <Monitor size={56} strokeWidth={2} />
+          <p className="text-xl font-bold leading-relaxed">
+            このゲームは パソコン用です。
+            <br />
+            キーボードと マウスで あそびます。
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              to="/"
+              onClick={back}
+              className="flex h-12 items-center rounded-full bg-amber-500 px-6 font-bold text-white active:scale-95"
+            >
+              ほかのゲームを えらぶ
+            </Link>
+            <button
+              onClick={() => setForceOpen(true)}
+              className={`flex h-12 items-center rounded-full px-6 font-bold active:scale-95 ${dark ? 'bg-neutral-800 text-white' : 'bg-white text-slate-600 shadow-sm'}`}
+            >
+              それでも ひらく
+            </button>
+          </div>
+        </div>
+      ) : (
       <iframe
         key={game.id}
         src={src}
@@ -61,6 +88,7 @@ export default function GamePage() {
         allow="autoplay; fullscreen; gamepad"
         className="min-h-0 w-full flex-1 border-0"
       />
+      )}
     </div>
   )
 }

@@ -1,17 +1,23 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Dices, Gamepad2, LayoutGrid } from 'lucide-react'
-import { games, genres } from '../games.js'
+import { Dices, Gamepad2, LayoutGrid, Monitor } from 'lucide-react'
+import { canPlayHere, games, genres } from '../games.js'
 
 function GameCard({ g }) {
   return (
     <li>
       <Link
         to={`/play/${g.id}`}
-        className={`${g.color} flex aspect-square flex-col items-center justify-center gap-3 rounded-[2rem] px-2 text-center shadow-[0_6px_0_rgba(0,0,0,0.15)] transition active:translate-y-1 active:shadow-[0_2px_0_rgba(0,0,0,0.15)]`}
+        className={`${g.color} relative flex aspect-square flex-col items-center justify-center gap-3 rounded-[2rem] px-2 text-center shadow-[0_6px_0_rgba(0,0,0,0.15)] transition active:translate-y-1 active:shadow-[0_2px_0_rgba(0,0,0,0.15)]`}
       >
         <g.icon className={`h-14 w-14 sm:h-16 sm:w-16 ${g.iconColor ?? 'text-slate-700'}`} strokeWidth={2} />
         <span className="text-lg font-bold leading-tight text-slate-800 sm:text-xl">{g.title}</span>
+        {g.pcOnly && (
+          <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-slate-700">
+            <Monitor size={14} strokeWidth={2.5} />
+            パソコン
+          </span>
+        )}
       </Link>
     </li>
   )
@@ -42,7 +48,7 @@ export default function Home() {
   // ランダム：「おためし」以外のゲームから1つ選んで開く
   const navigate = useNavigate()
   const playRandom = () => {
-    const pool = games.filter((g) => g.genre !== 'trial')
+    const pool = games.filter((g) => g.genre !== 'trial' && canPlayHere(g))
     const g = pool[Math.floor(Math.random() * pool.length)]
     navigate(`/play/${g.id}`)
   }

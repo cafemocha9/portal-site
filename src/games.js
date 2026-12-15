@@ -239,7 +239,7 @@ export const games = [
   { id: 'tsukikage', genre: 'kowai', title: '月影館 第一夜', icon: MoonStar, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'html' },
   { id: 'derarenai-ie', genre: 'kowai', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
-  { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html' },
+  { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', pcOnly: true },
   { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   // --- おためし ---
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
@@ -248,3 +248,8 @@ export const games = [
 ]
 
 export const findGame = (id) => games.find((g) => g.id === id)
+
+// pcOnly: キーボードとマウスでしか遊べないゲーム。
+// マウスやトラックパッドがない端末（スマホ・タブレット）では、開く前に案内を出す
+export const hasMouse = () => window.matchMedia('(any-pointer: fine)').matches
+export const canPlayHere = (g) => !g.pcOnly || hasMouse()
