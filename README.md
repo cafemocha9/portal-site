@@ -48,12 +48,12 @@ import { Balloon, Palette, Shapes } from 'lucide-react'
 { id: 'memory', genre: 'puzzle', title: 'しんけいすいじゃく', icon: Layers, color: 'bg-amber-300', iconColor: 'text-amber-800', type: 'html' },
 ```
 
-### パソコン専用のゲーム（pcOnly）
+### スマホでは遊べないゲーム（noPhone）
 
-キーボードとマウスでしか遊べないゲームは、`src/games.js` の1行に `pcOnly: true` を付けます。
-カードに「パソコン」の印が付き、マウスやトラックパッドのない端末（スマホ・タブレット）では
+パソコンとタブレットで遊ぶゲームは、`src/games.js` の1行に `noPhone: true` を付けます。
+カードに「PC・タブレット」の印が付き、スマホ（マウスやトラックパッドがなく、画面の短い辺が600px未満）では
 ゲームを読み込む前に案内を出します（「それでも ひらく」で開くこともできます）。
-その端末では「ランダムで あそぶ」の候補からも外れます。
+スマホでは「ランダムで あそぶ」の候補からも外れます。
 
 ### ゲームの中で絵文字を使わないために
 

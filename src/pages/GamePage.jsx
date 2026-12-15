@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { House, Monitor } from 'lucide-react'
+import { House, Tablet } from 'lucide-react'
 import { canPlayHere, findGame } from '../games.js'
 
 export default function GamePage() {
@@ -10,7 +10,7 @@ export default function GamePage() {
   const navigate = useNavigate()
   // 「こわい」のゲームは、上のバーとまわり（スマホの上下のすき間）を黒にする
   const dark = game?.genre === 'kowai'
-  // パソコン専用のゲームをスマホ・タブレットで開いたときは、読み込む前に案内を出す
+  // パソコン・タブレット向けのゲームをスマホで開いたときは、読み込む前に案内を出す
   const [forceOpen, setForceOpen] = useState(false)
 
   useEffect(() => {
@@ -58,11 +58,13 @@ export default function GamePage() {
 
       {!canPlayHere(game) && !forceOpen ? (
         <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-5 px-6 text-center ${dark ? 'bg-black text-white' : 'text-slate-700'}`}>
-          <Monitor size={56} strokeWidth={2} />
+          <Tablet size={56} strokeWidth={2} />
           <p className="text-xl font-bold leading-relaxed">
-            このゲームは パソコン用です。
+            このゲームは パソコンと
             <br />
-            キーボードと マウスで あそびます。
+            タブレット用です。
+            <br />
+            スマホの 画面では 小さすぎます。
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link

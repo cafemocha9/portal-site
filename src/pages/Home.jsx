@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Dices, Gamepad2, LayoutGrid, Monitor } from 'lucide-react'
+import { Dices, Gamepad2, LayoutGrid, Tablet } from 'lucide-react'
 import { canPlayHere, games, genres } from '../games.js'
 
 function GameCard({ g }) {
@@ -12,10 +12,10 @@ function GameCard({ g }) {
       >
         <g.icon className={`h-14 w-14 sm:h-16 sm:w-16 ${g.iconColor ?? 'text-slate-700'}`} strokeWidth={2} />
         <span className="text-lg font-bold leading-tight text-slate-800 sm:text-xl">{g.title}</span>
-        {g.pcOnly && (
+        {g.noPhone && (
           <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-slate-700">
-            <Monitor size={14} strokeWidth={2.5} />
-            パソコン
+            <Tablet size={14} strokeWidth={2.5} />
+            PC・タブレット
           </span>
         )}
       </Link>
