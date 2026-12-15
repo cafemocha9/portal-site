@@ -93,6 +93,7 @@ import {
   Users,
   Shovel,
   ScanSearch,
+  Waves,
 } from 'lucide-react'
 
 /**
@@ -176,6 +177,7 @@ export const games = [
   { id: 'lucky-mamori', genre: 'timing', title: 'ラッキーまもりがみ', icon: Clover, color: 'bg-emerald-100', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'home-dash', genre: 'timing', title: 'ホームで ダッシュ！', icon: TrainFront, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'zorozoro-run', genre: 'timing', title: 'ぞろぞろ ラン', icon: Users, color: 'bg-blue-200', iconColor: 'text-blue-800', type: 'html' },
+  { id: 'seoyogi-turn', genre: 'timing', title: 'せおよぎ ターン', icon: Waves, color: 'bg-cyan-200', iconColor: 'text-cyan-800', type: 'html' },
   // --- ぼうけん ---
   { id: 'mystery-dungeon', genre: 'adventure', title: '不思議の迷宮', icon: Dices, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'react', component: lazy(() => import('./games/mystery-dungeon/Game.jsx')) },
   { id: 'hikari-meikyu', genre: 'adventure', title: 'ひかりの迷宮', icon: Sparkles, color: 'bg-amber-100', iconColor: 'text-amber-700', type: 'html' },
