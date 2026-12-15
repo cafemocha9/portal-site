@@ -102,22 +102,30 @@ function drawSwimmer(){
  const ox=-L*.45;// からだの ちゅうしん から あたまは +x
  // あし
  c.strokeStyle='#f1c19a';c.lineCap='round';c.lineWidth=ppm*.16;
- for(const s of[0,Math.PI]){const a=Math.sin(kick+s)*ppm*.12;c.beginPath();c.moveTo(-L*.08,0);c.lineTo(-L*.5,a);c.stroke()}
+ for(const s of[0,Math.PI]){const a=Math.sin(kick+s)*ppm*.12;c.beginPath();c.moveTo(-L*.08,0);c.lineTo(-L*.5,a);c.stroke();c.fillStyle='#f1c19a';c.beginPath();c.ellipse(-L*.52,a-ppm*.06,ppm*.06,ppm*.1,.2,0,7);c.fill()}
  // からだ（みずぎ）
  c.fillStyle='#1d3557';c.beginPath();c.ellipse(L*.1,0,L*.24,ppm*.17,0,0,7);c.fill();
- c.fillStyle='#f1c19a';c.beginPath();c.ellipse(L*.3,-ppm*.02,L*.08,ppm*.14,0,0,7);c.fill();
+ c.fillStyle='#f1c19a';c.beginPath();c.ellipse(L*.33,-ppm*.01,L*.05,ppm*.08,0,0,7);c.fill();
  // うで（くるくる）
  const sh=[L*.33,-ppm*.05];c.lineWidth=ppm*.13;
  for(const k of[0,Math.PI]){const a=armD+k+(state==='turn'?turnT*8:0);const ex=sh[0]-Math.cos(a)*L*.36,ey=sh[1]-Math.sin(a)*L*.36;c.strokeStyle=Math.sin(a)>0?'#f1c19a':'rgba(241,193,154,.6)';c.beginPath();c.moveTo(sh[0],sh[1]);c.lineTo(ex,ey);c.stroke()}
- // あたま
- const hX=L*.47;c.fillStyle='#f1c19a';c.beginPath();c.arc(hX,-ppm*.06,ppm*.2,0,7);c.fill();
- c.fillStyle='#ff4d6d';c.beginPath();c.arc(hX+ppm*.03,-ppm*.08,ppm*.21,-Math.PI*.15,Math.PI*.85,true);c.fill();
- // かお（うえむき）
- c.fillStyle='#2a2a2a';c.fillRect(hX-ppm*.12,-ppm*.25,ppm*.14,ppm*.06);
- c.fillStyle='#7fd3ff';c.beginPath();c.arc(hX-ppm*.05,-ppm*.22,ppm*.06,0,7);c.fill();
- // みみ
- const ef=ear/100;c.fillStyle=ef>.6?'#ffb0a0':'#f1c19a';c.beginPath();c.ellipse(hX-ppm*.02,-ppm*.02,ppm*.07,ppm*.05,0,0,7);c.fill();
- if(ear>30&&state!=='turn'){c.fillStyle='#7fd3ff';c.beginPath();c.arc(hX-ppm*.02,-ppm*.02,ppm*.03*(1+ef),0,7);c.fill()}
+ // あたま（あおむけ：かおは うえ、てっぺんは すすむほう、うしろあたまは みずの なか）
+ const hX=L*.47,hY=0,r=ppm*.22;c.fillStyle='#f1c19a';c.beginPath();c.arc(hX,hY,r,0,7);c.fill();
+ // キャップ：てっぺん〜うしろあたま（みぎ と した）
+ c.fillStyle='#ff4d6d';c.beginPath();c.moveTo(hX,hY);c.arc(hX,hY,r*1.06,-Math.PI*.2,Math.PI*.92);c.closePath();c.fill();
+ c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(hX+r*.7,hY+r*.05,r*.16,0,7);c.fill();
+ // かお（そらを みている）
+ const fa=-Math.PI*.42,fx=hX+Math.cos(fa)*r*.6,fy=hY+Math.sin(fa)*r*.6;
+ c.strokeStyle='#2a2a2a';c.lineWidth=Math.max(1.5,r*.12);c.beginPath();c.moveTo(fx,fy);c.lineTo(hX+r*.85,hY-r*.45);c.stroke();
+ c.fillStyle='#7fd3ff';c.strokeStyle='#2a2a2a';c.lineWidth=Math.max(1.2,r*.08);c.beginPath();c.ellipse(fx,fy,r*.24,r*.2,.3,0,7);c.fill();c.stroke();
+ c.fillStyle='#fff';c.beginPath();c.arc(fx-r*.07,fy-r*.06,r*.06,0,7);c.fill();
+ c.fillStyle='#f1c19a';c.beginPath();c.arc(hX-r*.2,hY-r*1.02,r*.15,0,7);c.fill();// はな
+ c.strokeStyle='#a0502a';c.lineWidth=Math.max(1.2,r*.09);c.beginPath();c.arc(hX-r*.62,hY-r*.68,r*.15,-.3,2);c.stroke();// くち
+ // みみ（よこがお）
+ const ef=ear/100;c.fillStyle=ef>.6?'#ffb0a0':'#f1c19a';c.strokeStyle='#c98a65';c.lineWidth=1.5;c.beginPath();c.ellipse(hX+r*.1,hY+r*.05,r*.22,r*.17,.3,0,7);c.fill();c.stroke();
+ if(ear>30&&state!=='turn'){c.fillStyle='#7fd3ff';c.beginPath();c.arc(hX+r*.1,hY+r*.05,r*.09*(1+ef),0,7);c.fill()}
+ // むね・おなか（うえむき）
+ c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(L*.08,-ppm*.1,L*.16,ppm*.05,0,0,7);c.fill();
  c.restore();
  // しぶき
  if(state==='play'&&Math.sin(armPh)!==0){c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<3;i++){const px=hx-dir*(L*.3+i*ppm*.25);c.beginPath();c.arc(px,surf-Math.abs(Math.sin(kick*2+i))*ppm*.12,ppm*.05,0,7);c.fill()}}
