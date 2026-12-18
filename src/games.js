@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import {
+  ScrollText,
   Flashlight,
   Atom,
   MoonStar,
@@ -223,6 +224,7 @@ export const games = [
   { id: 'teacher', genre: 'learn', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'kyushoku-balance', genre: 'learn', title: '給食バランス大作戦', icon: Salad, color: 'bg-green-100', iconColor: 'text-green-800', type: 'html' },
   { id: 'python-kame', genre: 'learn', title: 'Pythonカメ教室', icon: Turtle, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
+  { id: 'rekishi-tanken', genre: 'learn', title: '日本の歴史たんけん', icon: ScrollText, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   // --- のんびり・つくる ---
   { id: 'oekaki', genre: 'relax', title: 'ゆめいろ おえかき', icon: Paintbrush, color: 'bg-pink-200', iconColor: 'text-pink-800', type: 'html' },
   { id: 'illust-shiritori', genre: 'relax', title: 'イラストしりとり', icon: Pencil, color: 'bg-yellow-300', iconColor: 'text-yellow-900', type: 'html' },
