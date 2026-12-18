@@ -94,6 +94,7 @@ import {
   Users,
   Shovel,
   ScanSearch,
+  Presentation,
   Waves,
 } from 'lucide-react'
 
@@ -219,6 +220,7 @@ export const games = [
   { id: 'todofuken', genre: 'learn', title: '都道府県クイズ', icon: MapPinned, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   { id: 'flag-quiz', genre: 'learn', title: '国旗クイズ', icon: Earth, color: 'bg-blue-200', iconColor: 'text-blue-900', type: 'html' },
   { id: 'zatsugaku-quiz', genre: 'learn', title: 'なるほど 雑学クイズ', icon: Lightbulb, color: 'bg-yellow-100', iconColor: 'text-yellow-800', type: 'html' },
+  { id: 'teacher', genre: 'learn', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'kyushoku-balance', genre: 'learn', title: '給食バランス大作戦', icon: Salad, color: 'bg-green-100', iconColor: 'text-green-800', type: 'html' },
   { id: 'python-kame', genre: 'learn', title: 'Pythonカメ教室', icon: Turtle, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
   // --- のんびり・つくる ---
