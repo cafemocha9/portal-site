@@ -221,6 +221,7 @@ export const games = [
   { id: 'supermarket', genre: 'manage', title: 'スーパーマーケット経営記', icon: Store, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'wild-bun-diner', genre: 'manage', title: 'WILD BUN DINER', icon: Hamburger, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'pocket-factory', genre: 'manage', title: 'ポケット工場長', icon: Package, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
+  { id: 'teacher', genre: 'manage', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html' },
   // --- パズル・なぞとき ---
   { id: 'iro-chigai', genre: 'puzzle', title: 'いろ ちがい さがし', icon: SwatchBook, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'mouse-rocket', genre: 'puzzle', title: 'Mouse Rocket', icon: Rat, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
@@ -242,7 +243,6 @@ export const games = [
   { id: 'todofuken', genre: 'learn', title: '都道府県クイズ', icon: MapPinned, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   { id: 'flag-quiz', genre: 'learn', title: '国旗クイズ', icon: Earth, color: 'bg-blue-200', iconColor: 'text-blue-900', type: 'html' },
   { id: 'zatsugaku-quiz', genre: 'learn', title: 'なるほど 雑学クイズ', icon: Lightbulb, color: 'bg-yellow-100', iconColor: 'text-yellow-800', type: 'html' },
-  { id: 'teacher', genre: 'learn', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'kyushoku-balance', genre: 'learn', title: '給食バランス大作戦', icon: Salad, color: 'bg-green-100', iconColor: 'text-green-800', type: 'html' },
   { id: 'python-kame', genre: 'learn', title: 'Pythonカメ教室', icon: Turtle, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
   { id: 'rekishi-tanken', genre: 'learn', title: '日本の歴史たんけん', icon: ScrollText, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
