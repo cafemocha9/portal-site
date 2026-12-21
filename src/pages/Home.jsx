@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Dices, Gamepad2, LayoutGrid, Tablet } from 'lucide-react'
-import { canPlayHere, games, genres } from '../games.js'
+import { canPlayHere, games, genres, kidsTab } from '../games.js'
 
 function GameCard({ g }) {
   return (
@@ -36,7 +36,8 @@ function Grid({ list }) {
 export default function Home() {
   // 選んだジャンルはURL（?g=race など）に残すので、ゲームから「もどる」と同じ表示に戻る
   const [params, setParams] = useSearchParams()
-  const current = genres.some((x) => x.id === params.get('g')) ? params.get('g') : 'all'
+  const tabIds = [kidsTab.id, ...genres.map((x) => x.id)]
+  const current = tabIds.includes(params.get('g')) ? params.get('g') : 'all'
   const select = (id) => setParams(id === 'all' ? {} : { g: id }, { replace: true })
 
   // 選んでいるボタンが画面の外にあるときは、見える位置まで横にスクロールする
@@ -53,8 +54,10 @@ export default function Home() {
     navigate(`/play/${g.id}`)
   }
 
-  const tabs = [{ id: 'all', label: 'すべて', icon: LayoutGrid }, ...genres]
-  const count = (id) => (id === 'all' ? games.length : games.filter((g) => g.genre === id).length)
+  const tabs = [{ id: 'all', label: 'すべて', icon: LayoutGrid }, kidsTab, ...genres]
+  // こどもの作品タブは kid: true のゲーム、ほかのタブはそのジャンルのゲーム
+  const listFor = (id) => games.filter((g) => (id === kidsTab.id ? g.kid : g.genre === id))
+  const count = (id) => (id === 'all' ? games.length : listFor(id).length)
 
   return (
     <main className="min-h-full pb-12">
@@ -113,7 +116,7 @@ export default function Home() {
           })
         ) : (
           <div className="mt-6">
-            <Grid list={games.filter((g) => g.genre === current)} />
+            <Grid list={listFor(current)} />
           </div>
         )}
       </div>
