@@ -1,0 +1,174 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>パン工房の大行進</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+body{margin:0;background:#252137;color:#fff4d3;font:bold 16px system-ui;overflow:hidden}
+section{margin:auto;height:100dvh;max-width:1250px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:6px}
+@media(max-width:480px){#stage{max-width:26%;font-size:11px}header button{min-width:42px}}header,footer{display:flex;gap:6px;align-items:center;justify-content:space-between}
+header span{color:#ffda6c;font-size:clamp(14px,2vw,22px)}
+button{border:0;background:#ffcd56;color:#34273a;font:inherit;border-radius:12px;padding:10px;min-height:44px;box-shadow:inset 0 -5px #522d3329;cursor:pointer}
+button:active{transform:translateY(2px)}button:disabled{background:#555066;color:#c7c4cf;cursor:default}
+canvas{display:block;width:100%;height:min(47vw,calc(100dvh - 248px));min-height:130px;border-radius:14px;background:#8aceec}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav button{padding:4px 1px 8px;font-size:clamp(12px,2vw,17px);position:relative;background:#fff0c5}
+nav img{display:block;height:clamp(37px,8dvh,67px);margin:auto}
+nav b{display:block;color:#a84b32}nav button:disabled b{color:#ffda99}nav button:disabled img{opacity:.65}
+footer button{flex:1;background:#82e1bb;font-size:clamp(12px,1.7vw,16px)}
+#blast{background:#ef7054;color:white}#blast:disabled{background:linear-gradient(to right,#9d493f var(--p),#514557 var(--p))}
+main{position:fixed;inset:0;display:grid;place-items:center;background:#19172c80}
+article{background:#fff2d3;color:#422b39;border:4px solid #39283a;box-shadow:0 8px #302035;width:min(94vw,490px);text-align:center;padding:clamp(12px,2vh,25px);max-height:96dvh;overflow:auto;border-radius:26px}
+h1{font-size:clamp(24px,4vh,35px);letter-spacing:-.04em;margin:4px 0;color:#a13d27}
+small{letter-spacing:.2em;color:#aa5733}p{font-size:14px;line-height:1.65;margin:8px 0}strong{color:#b03324}
+article button{margin:3px;padding:10px 15px}
+#stages{display:grid;grid-template-columns:repeat(2,1fr);font-size:14px}
+#stages button{padding:11px 3px}#stages button:disabled{background:#ddd3bf;color:#726862}
+#crew{display:flex;justify-content:center}#crew img{width:18%;max-width:76px}
+.alt{background:#d8e8d4}#help{text-align:center;font-size:13px;color:#eddfc5}
+[hidden]{display:none}
+@media(orientation:portrait){canvas{height:55vw}nav{grid-template-columns:repeat(6,1fr)}nav button{grid-column:span 2}nav button:nth-child(n+4){grid-column:span 3}nav img{height:6vh}header{font-size:12px}header button{padding:6px}section{gap:9px}}
+@media(max-height:520px){canvas{height:calc(100dvh - 171px)}section{gap:3px;padding:3px}header button,footer button{min-height:36px;padding:7px}nav img{height:32px}nav button{font-size:12px}#help,#crew{display:none}article{padding:9px}p{font-size:13px;margin:4px}}
+#swap{background:#ffd376;color:#432436;flex:.78}#crew img{width:10%}
+article,article *{touch-action:pan-y}article{overscroll-behavior:contain}nav button[hidden]{display:none}
+@media(orientation:portrait){nav button:nth-child(n+4){grid-column:span 2}nav button:nth-child(4),nav button:nth-child(5),nav button:nth-child(9),nav button:nth-child(10){grid-column:span 3}}
+@media(max-height:520px){footer button{min-height:39px}nav button{min-height:54px}}
+</style>
+<section><header><div id=stage></div><span id=money></span><div><button id=speed>▶ 1倍</button> <button id=pause>Ⅱ</button></div></header>
+<canvas width=1440 height=660></canvas>
+<nav></nav><footer><button id=swap>仲間 1/2 ↔</button><button id=up></button><button id=blast></button></footer><div id=help>仲間 ↔ で新しい５体に切り替え　・　左の工房を守ろう</div></section>
+<main><article></article></main>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),menu=$('main'),box=$('article'),R=Math.random,S=Math.sin,ink='#382b3c',cream='#fff2c9',red='#e75442',green='#57e7ad',gold='#ffca45'
+let g=cv.getContext('2d');g.scale(1.5,1.5)
+const team=[
+['イヌ',45,115,20,65,43,.69,1.45,'速攻',0],
+['クマ',95,465,20,33,50,1.15,4,'守り',0],
+['ウサギ',130,78,45,41,172,1.23,4.3,'遠くから攻撃',0],
+['キツネ',185,155,51,73,68,1,5.5,'まとめて攻撃',1],
+['パンダ',320,680,90,29,90,1.64,9,'大型・範囲攻撃',2],
+['ヒヨコ',30,55,10,108,38,.53,1.1,'最速でかけつける',0],
+['ヒツジ',160,140,12,38,135,1.6,6,'2秒ごとに近くの味方を35回復',1],
+['ペンギン',175,140,28,43,145,1.5,5,'氷で2.4秒間、敵の移動速度を半分に',2],
+['ゾウ',245,515,43,35,81,1.8,7,'鼻で敵を押し戻す',3],
+['ライオン',360,375,74,54,76,1.25,10,'近くの仲間の攻撃力を30％アップ',4]]
+const foes=[['カビ玉',0,85,15,42,42,.9],['チリ',0,105,23,79,43,.73],['プリン',0,320,37,28,54,1.13],['ぶどう',0,97,31,34,155,1.39],['焦げパン王',0,760,60,24,78,1.52]]
+const names=['小麦の丘','風車の村','夕焼け市場','雪の港','夜の森','焦げパン城'],sky=[['#66cbef','#fff1b8','#68b77a'],['#5ccfc8','#ffe5a0','#91bd63'],['#f98371','#ffdb87','#b97555'],['#7d9dc7','#e0faff','#b8deeb'],['#363666','#a481b8','#426869'],['#532646','#ff995e','#80515a']]
+let page=0;let mode='home',lv=0,stars=0,army=[],fx=[],bases=[],cd=[],money=0,shop=1,charge=0,clock=0,t=0,last=0,fast=1,next=0,wave=0,boss=false,msg='',ttl=0,beam=0,ac,serial=0,alarm=0
+try{stars=+localStorage.breadMarch||0}catch{}
+const open=i=>stars>=team[i][9],cap=()=>shop*200+250,price=()=>70*shop,income=()=>22+shop*10
+function tone(f,d=.12){if(!ac)return;let a=ac.createOscillator(),v=ac.createGain();a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(f*.55,ac.currentTime+d);v.gain.value=.065;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);a.type='triangle';a.connect(v).connect(ac.destination);a.start();a.stop(ac.currentTime+d)}
+function rect(x,y,w,h,c,r=0){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill()}
+function oval(x,y,w,h,c,a=0){g.beginPath();g.ellipse(x,y,w,h,a,0,Math.PI*2);g.fillStyle=c;g.fill()}
+function poly(c,...a){g.fillStyle=c;g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
+function txt(s,x,y,z,c=ink){g.fillStyle=c;g.font='900 '+z+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
+function unit(i,bad,walk=0,hit=0){
+let color=(bad?['#78b686','#ed544c','#eaa746','#ab82d2','#6b3e40']:['#eeac62','#a76540','#fff8e3','#ed763b','#fff8f3','#ffda4d','#fff1d6','#405578','#91b5cb','#ffbd42'])[i]
+for(let k of [-1,1])oval(k*10+walk,-5+k*walk,8,5,ink)
+if(hit>0)g.rotate(.15)
+if(!bad){
+if(i==9)for(let j=0;j<11;j++)oval(24*Math.cos(j*.571),-35+22*S(j*.571),11,11,'#b54d2d')
+if(i==6)for(let j=0;j<10;j++)oval(20*Math.cos(j*.628),-33+16*S(j*.628),8,9,cream)
+if(i==5)poly('#ec7835',-7,-45,-9,-60,2,-52,9,-58,6,-44)
+for(let k of [-1,1]){
+if(i==8){oval(k*20,-34,14,17,color);oval(k*22,-34,9,12,'#e7a698')}
+else if(i==5||i==7)oval(k*17,-16,6,12,color,k*.7)
+else if(i==6)oval(k*21,-34,6,9,'#bd8466',k*.85)
+else if(i==2)oval(k*10,-52,7,20,color,k*.18)
+else if(i==3)poly(color,k*21,-30,k*21,-61,k*4,-42)
+else oval(k*17,-43,10,i==0?15:10,i==4?ink:'#744332',k*.4)}
+rect(-17,-29,34,23,ink,10);rect(-14,-28,28,19,cream,7)
+oval(0,-34,23,19,ink);oval(0,-34,21,17,color);oval(4,-28,12,9,cream)
+for(let k of [-1,1]){if(i==7)oval(3+k*10,-33,8,10,cream);if(i==4)oval(3+k*10,-35,7,8,ink);oval(3+k*10,-35,2.6,3.6,i==4?cream:ink)}
+oval(5,-29,4,2.7,i==2?'#ff8886':ink);rect(-17,-20,34,6,red,3)
+if(i==5||i==7)poly('#f58621',-2,-31,16,-30,6,-24)
+if(i==6){rect(-5,-62,10,17,green,1);rect(-9,-58,18,8,green,1)}
+if(i==9)poly(gold,-16,-49,-17,-65,-6,-56,0,-69,8,-56,16,-65,14,-49)
+if(i!=2&&i<5){for(let k=-1;k<=1;k++)oval(k*9,-52,9,8,'#fffdf2');rect(-15,-53,30,8,'#fffdf2',3)}
+if(i==8){rect(2,-29,10,21,color,5);rect(3,-16,19+hit*18,9,color,4)}
+else if(i==6){rect(17,-32,5,24,ink);rect(11,-35,17,15,'#fff8ed',5);rect(17,-34,5,13,'#df4646');rect(13,-30,13,5,'#df4646')}
+else if(i==7){poly('#8bf5ff',16,-24,23,-43,32,-24,23,-9);poly('#fff',16,-24,23,-43,23,-23)}
+else if(i==1){rect(5,-35,28,33,ink,8);rect(8,-32,22,27,'#de8540',6);rect(11,-29,16,21,cream,4)}
+else{g.save();g.translate(18+hit*14,-15);g.rotate(.35+hit*.84);rect(-5,-27,11,37,ink,5);rect(-3,-25,7,33,'#ffb847',4);for(let j=0;j<3;j++)rect(-2,-20+j*8,4,3,'#fff3a4');g.restore()}
+}else{
+oval(0,-24,24,22,ink);oval(0,-25,22,19,color)
+if(i==0)for(let j=-1;j<=1;j++)oval(12*j,-42+Math.abs(j)*4,8,8,color)
+if(i==1)poly('#629d52',-13,-42,10,-41,1,-59,-1,-48)
+if(i==2)rect(-18,-50,36,13,'#803934',5)
+if(i==3)for(let j=0;j<3;j++)oval((j-1)*14,-40,10,10,color)
+if(i==4){poly(gold,-19,-40,-22,-62,-8,-52,0,-68,9,-52,21,-62,18,-40);rect(-19,-46,38,5,'#ff9154')}
+for(let k of [-1,1]){oval(3+k*10,-28,6,5,cream);oval(5+k*10,-27,2.6,3,ink);poly(ink,3+k*4,-29,3+k*18,-37,3+k*17,-32)}
+rect(-4,-18,17,5,ink,2);poly(cream,7,-18,12,-18,10,-12)}
+}
+let icons=team.map((a,i)=>{let c=document.createElement('canvas');c.width=c.height=160;let old=g;g=c.getContext('2d');g.translate(74,155);g.scale(2,2);unit(i,false);g=old;return c.toDataURL()})
+let cards=icons.map((icon,i)=>{let b=document.createElement('button');b.innerHTML='<img src="'+icon+'">'+team[i][0]+'<b></b>';b.onclick=()=>send(i);$('nav').append(b);return b})
+function flip(){page=1-page;ui();tone(440)}
+$('#swap').onclick=flip
+function panel(h,html){menu.hidden=false;box.innerHTML='<small>BREAD BRIGADE</small><h1>'+h+'</h1>'+html}
+function btn(s,f,alt=false){let b=document.createElement('button');b.textContent=s;b.onclick=f;if(alt)b.className='alt';box.append(b);return b}
+function home(){mode='home';panel('パン工房の大行進','<div id=crew>'+icons.map(a=>'<img src="'+a+'">').join('')+'</div><p>焼きたてパンを守ろう！<br>仲間を送り出して右の城をこわせば勝ち。</p><div id=stages></div>')
+names.forEach((s,i)=>{let b=btn((i<stars?'★ ':'')+(i+1)+'　'+s,()=>start(i));b.disabled=i>stars;$('#stages').append(b)});btn('仲間と遊び方',guide,true)}
+function guide(){panel('パン職人名簿','<p>コインは自動で増えるよ。工房を強化すると<br>１秒にもらえる金額と上限がアップ。<br>ピンチの時はオーブン砲で敵全体を攻撃！</p>'+team.map((a,i)=>'<p><strong>'+a[0]+'　'+a[1]+' G</strong>　'+a[8]+(open(i)?'':' ／ '+a[9]+'面クリアで加入')+'</p>').join('')+'<p>「仲間 ↔」で切替。PC は 1～5 と 6～0 で出撃、Q で切替、U で強化、スペースで発射</p>');btn('もどる',home)}
+function start(i){try{ac??=new AudioContext();ac.resume()}catch{}lv=i;page=0;army=[];fx=[];clock=wave=serial=beam=0;alarm=0;next=.65;money=180;shop=fast=1;charge=25;boss=false;cd=team.map(()=>0);bases=[950,650+lv*240].map((hp,i)=>({hp,max:hp,x:i?872:88,bad:!!i,base:true,y:313}));play();say(i?'第'+(i+1)+'戦　'+names[i]:'下のイヌかクマをタップ！',2.8)}
+function play(){menu.hidden=true;mode='play';ui()}
+function pause(){if(mode!='play')return;mode='paused';panel('ひと休み','<p>'+names[lv]+'　／　'+Math.floor(clock)+' 秒<br>仲間ボタンで２ページ目に切り替えられるよ。</p>');btn('つづける',play);btn('ステージ選択',home,true)}
+$('#pause').onclick=pause;onblur=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()};$('#speed').onclick=()=>{fast=3-fast;ui()}
+function say(s,d=1.5){msg=s;ttl=d}
+function spawn(i,bad){let a=(bad?foes:team)[i],factor=bad?1+lv*.135:1,hp=Math.round(a[2]*factor)
+army.push({i,bad,x:bad?847:113,y:301+(serial++%5)*13,dir:bad?-1:1,hp,max:hp,atk:Math.round(a[3]*factor),speed:a[4]*(.96+.08*R()),range:a[5],period:a[6],wait:0,flash:0,punch:0,walk:true,heal:1,slow:0,size:(bad?[.92,.84,1.26,.95,1.8]:[.88,1.1,.9,.96,1.32,.77,1,.95,1.25,1.17])[i]})}
+function send(i){if(mode!='play'||!open(i)||cd[i]>0||money<team[i][1])return;if(army.filter(a=>!a.bad).length>=18)return say('味方は18体まで！');money-=team[i][1];cd[i]=team[i][7];spawn(i,false);tone(520);ui()}
+function upgrade(){if(mode!='play'||shop>=6||money<price())return;money-=price();shop++;say('工房 Lv.'+shop+'　毎秒 ＋'+income()+' G');tone(810);ui()}
+function burst(x,y,col){for(let i=0;i<7;i++)fx.push({x,y,v:(R()-.5)*160,w:-R()*140,l:.46,col})}
+function damage(a,n){if(a.hp<=0)return;a.hp-=n;a.flash=.14;burst(a.x,a.y-35,a.bad?gold:cream)
+if(a.hp<=0&&!a.base&&a.bad){money=Math.min(cap(),money+Math.ceil(a.max*.13));charge=Math.min(100,charge+3)}}
+function cannon(){if(mode!='play'||charge<100)return;charge=0;beam=.55;tone(145,.48);for(let a of army)if(a.bad){damage(a,145+shop*15);a.x=Math.min(850,a.x+95)}damage(bases[1],45);say('オーブン砲！');ui()}
+$('#up').onclick=upgrade;$('#blast').onclick=cannon
+onkeydown=e=>{if(e.repeat)return;if(e.code=='Escape')mode=='paused'?play():pause();if(mode!='play')return;if(/^[0-9]$/.test(e.key))send((+e.key+9)%10);if(e.code=='KeyQ')flip();if(e.code=='KeyU')upgrade();if(e.code=='Space'){e.preventDefault();cannon()}}
+function finish(win){mode='end';let first=lv==stars;if(win){stars=Math.max(stars,lv+1);try{localStorage.breadMarch=stars}catch{}}
+tone(win?1020:156,.5);panel(win?(lv==5?'全ステージ制覇！':'勝利！'):'工房がこわれた…','<p>'+names[lv]+'　'+Math.floor(clock)+'秒<br>'+(win?(first&&lv<4?team.filter(a=>a[9]==lv+1).map(a=>a[0]).join('・')+' が仲間になった！':'パン工房を守りきった！'):'工房の強化とオーブン砲を使ってみよう。')+'</p>');if(win&&lv<5)btn('次のステージ',()=>start(lv+1));else btn('もう一度',()=>start(lv));btn('ステージ選択',home,true)}
+function tick(dt){if(mode!='play')return;clock+=dt;ttl-=dt;alarm-=dt;beam-=dt;money=Math.min(cap(),money+dt*income());charge=Math.min(100,charge+dt*5.7);cd=cd.map(v=>Math.max(0,v-dt));for(let b of bases)b.flash=(b.flash||0)-dt
+if(clock>=next){let list=[[0,0,0,1],[0,1,0,2],[0,1,2,0,3],[1,0,3,2,0],[1,2,3,0,1,3],[2,1,3,1,2,3]][lv]
+if(army.filter(a=>a.bad).length<23){spawn(list[wave%list.length],true);if(lv>=3&&wave%5==4)spawn(0,true)}wave++;next=clock+Math.max(1.45,3.9-lv*.36-clock*.009)}
+if(!boss&&lv>=2&&(bases[1].hp<bases[1].max*.72||clock>32)){boss=true;spawn(4,true);if(lv==5)spawn(3,true);say('焦げパン王が現れた！',2);tone(115,.5)}
+for(let a of army){if(a.hp<=0)continue;a.slow-=dt;a.heal-=dt
+if(!a.bad&&a.i==6&&a.heal<=0){a.heal=2;for(let q of army)if(q!==a&&!q.bad&&q.hp>0&&q.hp<q.max&&Math.abs(q.x-a.x)<155){q.hp=Math.min(q.max,q.hp+35);burst(q.x,q.y-45,green)}}
+a.wait-=dt;a.flash-=dt;a.punch-=dt;let b=bases[a.bad?0:1],d=Math.abs(a.x-b.x)
+for(let q of army){let l=Math.abs(q.x-a.x);if(q.bad!=a.bad&&q.hp>0&&l<d){b=q;d=l}}
+a.walk=d>a.range
+if(a.walk)a.x+=Math.sign(b.x-a.x)*Math.min(d-a.range,a.speed*dt*(a.slow>0?.5:1))
+else if(a.wait<=0){a.wait=a.period;a.punch=.19;let power=a.atk*(!a.bad&&a.i!=9&&army.some(q=>!q.bad&&q.i==9&&q.hp>0&&Math.abs(q.x-a.x)<145)?1.3:1)
+damage(b,Math.round(power))
+if(!a.bad&&!b.base&&b.hp>0){
+if(a.i==7){b.slow=2.4;burst(b.x,b.y-32,'#72edff')}
+if(a.i==8)b.x=Math.min(847,b.x+(b.i==4?17:53))}
+if(a.range>125)fx.push({x:a.x,y:a.y-40,v:(b.x-a.x)*5,w:-105,l:.2,col:a.bad?'#d595fb':gold,ball:true})
+if(a.i==4||!a.bad&&a.i==3)for(let q of army)if(q!=b&&q.bad!=a.bad&&Math.abs(q.x-b.x)<75)damage(q,Math.round(power*.74))
+if(alarm<=0){tone(160+R()*120,.08);alarm=.23}}}
+army=army.filter(a=>a.hp>0);fx=fx.filter(f=>{f.x+=dt*f.v;f.y+=dt*f.w;f.w+=dt*(f.ball?1000:330);f.l-=dt;return f.l>0})
+if(bases[1].hp<=0||bases[0].hp<=0)finish(bases[0].hp>0)}
+function ui(){$('#stage').textContent=(lv+1)+' '+names[lv];$('#money').textContent=Math.floor(money)+' / '+cap()+' G';$('#speed').textContent='▶ '+fast+'倍'
+$('#swap').textContent='仲間 '+(page+1)+'/2 ↔'
+cards.forEach((b,i)=>{b.hidden=Math.floor(i/5)!=page;b.disabled=!open(i)||cd[i]>0||money<team[i][1];b.querySelector('b').textContent=!open(i)?team[i][9]+'面クリア':cd[i]>0?cd[i].toFixed(1)+'秒':team[i][1]+' G'})
+$('#up').textContent='工房 Lv.'+shop+(shop==6?' MAX':'　強化 '+price()+' G');$('#up').disabled=shop==6||money<price();let b=$('#blast');b.disabled=charge<100;b.textContent=charge>=100?'オーブン砲 発射！':'オーブン砲 '+Math.floor(charge)+'%';b.style.setProperty('--p',charge+'%')}
+function bar(x,y,w,a){rect(x-w/2,y,w,8,ink,4);rect(x-w/2+1,y+1,(w-2)*Math.max(0,a.hp/a.max),6,a.bad?'#fc735c':green,3)}
+function castle(i){let x=i?886:74,b=bases[i];g.save();g.translate(x,0);oval(0,346,72,14,'#30253455');rect(-55,185,110,158,ink,8);rect(-50,190,100,147,i?'#74506b':'#ffe5aa',5)
+if(i){for(let j=-2;j<=2;j++)rect(j*23-9,163,19,36,ink,3);for(let j of [-30,30])rect(j-7,210,14,34,gold,7);rect(-3,94,6,92,ink);poly(red,0,96,-52,115,0,130)}
+else{rect(-41,128,20,56,ink);poly(ink,-72,198,0,118,72,198);poly(red,-60,192,0,128,60,192);oval(0,169,21,14,gold);for(let j=-2;j<=2;j++)rect(j*22-11,198,22,27,j%2?cream:red,7);txt('BAKERY',0,250,19)}
+rect(-31,262,62,80,ink,22);rect(-22,278,44,58,i?'#ab394a':'#ec8234',16)
+if(!i){oval(22,253,18,18,ink);rect(20,237,60,30,ink,5);rect(63,232,16,40,'#677487',3)}
+if(b){bar(0,51,126,b);txt(Math.max(0,b.hp)+' / '+b.max,0,42,17,cream)}
+g.restore()}
+function draw(){let [a,b,h]=sky[lv],s=g.createLinearGradient(0,0,0,330);s.addColorStop(0,a);s.addColorStop(1,b);rect(0,0,960,440,s);oval(717,104,49,49,cream)
+for(let i=0;i<9;i++){let x=(i*211+t*9)%1210-160,y=70+i*39%130;rect(x,y,130,23,'#fff9',14);oval(x+58,y,37,21,'#fff9')}
+for(let i=0;i<8;i++)oval(i*156,297,158,55+34*Math.sin(i*3.5),h)
+for(let i=0;i<30;i++){let x=i*35;rect(x,250,6,40,ink);poly('#244a50',x-18,275,x+3,207+16*S(i),x+22,275)}
+rect(0,281,960,159,h);rect(0,298,960,90,lv==3?'#e3eef4':'#f5cd89')
+for(let j=0;j<48;j++)rect(j*137%960,307+j*23%73,13,3,'#83443233',2)
+for(let i=0;i<2;i++){rect(i?812:0,13,148,60,'#2a2137bd',12);castle(i)}
+for(let a of [...army].sort((a,b)=>a.y-b.y)){g.save();g.translate(a.x,a.y);oval(0,0,26*a.size,6,'#2c1b363f');if(a.slow>0)oval(0,0,29,5,'#75e4fd');if(!a.bad&&a.i==9)oval(0,0,145,10,'#ffda624f')
+g.scale(a.size*a.dir,a.size);if(a.flash>0)g.translate(-3,0);unit(a.i,a.bad,a.walk?4*S(clock*14+a.y):0,Math.max(0,a.punch*5));g.restore();if(a.hp<a.max)bar(a.x,a.y-73*a.size,40,a)}
+for(let f of fx)oval(f.x,f.y,f.ball?7:4,f.ball?7:4,f.col)
+if(beam>0){rect(137,245,743,26*beam*2,'#ff9c37',12);rect(137,250,743,12*beam*2,cream,7)}
+if(ttl>0){rect(308,20,344,44,ink,16);txt(msg,480,50,22,cream)}
+if(mode=='play'){rect(295,394,370,36,'#251e35cf',15);txt('味方 '+army.filter(a=>!a.bad).length+' / 18　　毎秒 ＋'+income()+' G　　'+Math.floor(clock)+' 秒',480,419,19,cream)}}
+ui();let render=0
+function loop(ms){let dt=Math.min(.08,(ms-last)/1000);last=ms;t+=dt;for(let i=0;i<5;i++)tick(dt*fast/5);draw();if(mode=='play'&&ms-render>90){ui();render=ms}requestAnimationFrame(loop)}
+home();requestAnimationFrame(loop)
+</script></html>

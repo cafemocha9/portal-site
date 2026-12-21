@@ -1,0 +1,98 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>空とぶバーガー屋さん</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#122e41;font:bold 16px system-ui;color:#163348;overflow:hidden}
+canvas{position:absolute;inset:0;margin:auto;width:min(100vw,145dvh);height:min(100dvh,150vw)}
+main{position:fixed;inset:0;background:#15354957;display:grid;place-items:center}
+article{position:relative;text-align:center;background:#fff5d9;border:4px solid #183244;box-shadow:0 8px #183244;border-radius:24px;width:min(430px,94vw);padding:clamp(12px,3vh,26px) 12px;overflow:hidden}
+article:before{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#ed5145 0 21px,#fff6e0 21px 42px);margin:-2px 0 12px}
+h1{font-size:clamp(21px,5vh,33px);margin:6px 0;letter-spacing:-.06em}p{line-height:1.75;font-size:clamp(13px,2.2vh,16px);margin:10px 0}small{color:#bc4037;letter-spacing:3px}strong{color:#bc4037}
+button{cursor:pointer;font:inherit;padding:12px 18px;border:2px solid #193649;border-radius:16px;background:#ffc649;color:#153349;box-shadow:0 4px #173245;min-height:44px;margin:4px}
+button:active{transform:translateY(3px);box-shadow:none}
+#pause{position:fixed;top:2%;right:2%;background:#fff7da;padding:6px 12px}
+[hidden]{display:none}@media(max-height:420px){p{margin:5px 0}article:before{height:6px;margin-bottom:4px}h1{font-size:23px}}
+</style>
+<canvas></canvas><button id=pause hidden>Ⅱ</button><main><article></article></main>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d'),menu=$('main'),pause=$('#pause'),ink='#193649',paper='#fff6dc',red='#eb5140',sun='#ffca46',R=Math.random,sin=Math.sin,cl=(a,x,y)=>Math.max(x,Math.min(y,a)),names=['お肉','チーズ','レタス','トマト','たまご','上のパン','おさかな','下のパン'],levels=[
+['港のランチ','チーズバーガー',[0,1,5]],['虹の公園','野菜バーガー',[2,0,3,5]],['夕焼け通り','お月見バーガー',[0,1,4,2,5]],['星空広場','フィッシュバーガー',[2,6,1,3,4,5]],['天空レストラン','タワーバーガー',[0,1,2,0,3,4,1,5]]]
+let W,H,t=0,prev=0,state='title',lv=0,pos=2,x=0,idx=0,hp=3,score=0,combo=0,record=0,fall=[],timer=0,particles=[],delay=0,mode=0,ac,msg='',msgT=0,startPoints=0,slow=0,shake=0,round=0,old,held=null
+try{record=Number(localStorage.burgerAir)||0}catch{}
+function resize(){let w=cv.clientWidth,h=cv.clientHeight,z=Math.min(2,devicePixelRatio);cv.width=w*z;cv.height=h*z;H=700;W=H*w/h;g.setTransform(z*h/700,0,0,z*h/700,0,0);x=lane(pos)}
+const lane=n=>(n+.5)*W/5,scale=()=>Math.min(1.28,W/560),recipe=()=>levels[lv][2]
+onresize=resize;resize()
+function tone(f,d=.15){if(!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.22,ac.currentTime+d);v.gain.value=.11;v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function panel(h,p,options){menu.hidden=false;pause.hidden=true;held=null;let a=$('article');a.innerHTML='<small>SKY BURGER CLUB</small><h1>'+h+'</h1><p>'+p+'</p>';for(let [s,fn] of options){let b=document.createElement('button');b.textContent=s;b.onclick=fn;a.append(b)}}
+function title(){lv=0;state='title';panel('空とぶバーガー屋さん','空から食材が降ってくる！<br><strong>注文の左から順番に</strong>お皿でキャッチ。<br>画面のどこでもタップ・スライドで移動<br>パソコンは ← → キーでも遊べるよ。<br>自己ベスト　'+record+' 点',[['のんびり',()=>start(0)],['チャレンジ',()=>start(1)]])}
+function start(m){try{ac??=new AudioContext();ac.resume()}catch{}lv=score=0;mode=m;begin()}
+function play(){menu.hidden=true;pause.hidden=false;state='play'}
+function begin(){startPoints=score;idx=combo=round=0;hp=3;pos=2;x=lane(pos);particles=[];shake=0;slow=1;play();wave();say('注文！ '+levels[lv][1],1)}
+function pauseGame(){if(state!='play')return;old=state;state='pause';panel('休けい中','食材をまちがえるとハートが１つ減るよ。<br>何も取らずに見送れば、同じ食材をねらい直せる！<br>３連続成功で次の落下がスローになるよ。',[['つづける',play],['タイトルへ',title]])}
+pause.onclick=pauseGame;onblur=pauseGame;document.onvisibilitychange=()=>{if(document.hidden)pauseGame()}
+function wave(){
+ let slots=[0,1,2,3,4],pick=a=>a.splice(Math.floor(R()*a.length),1)[0],right=recipe()[idx],pool=[0,1,2,3,4,5,6].filter(k=>k!=right)
+ fall=[{k:right,i:pick(slots)}];let n=Math.min(5,2+Math.floor((lv+1)/2)+mode)
+ while(fall.length<n)fall.push({k:pick(pool),i:pick(slots)})
+ timer=0;delay=(mode?2.25:3.15)-lv*(mode?.23:.24)+(combo>0&&combo%3===0?.82:0);round++
+}
+function say(s,d=.7){msg=s;msgT=d}
+function move(e){let b=cv.getBoundingClientRect();pos=cl(Math.floor((e.clientX-b.left)*5/b.width),0,4)}
+cv.onpointerdown=e=>{if(state==='play'){held=e.pointerId;cv.setPointerCapture(held);move(e)}}
+cv.onpointermove=e=>{if(e.pointerId===held)move(e)}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=()=>held=null
+onkeydown=e=>{if(e.code=='Escape'){if(state=='pause')play();else stop()}if(state=='play'){let d=+(e.code=='ArrowRight'||e.code=='KeyD')-+(e.code=='ArrowLeft'||e.code=='KeyA');pos=cl(pos+d,0,4)}}
+function bank(){record=Math.max(score,record);try{localStorage.burgerAir=record}catch{}}
+function catchFood(){
+ let a=fall.find(f=>f.i==pos);x=lane(pos)
+ if(!a){combo=0;say('もう一度！');wave();return}
+ if(a.k!=recipe()[idx]){hp--;combo=0;shake=.32;tone(100,.32);say('ちがう食材！');if(!hp){bank();state='lost';panel('お皿が空っぽ！','このお店からやり直せるよ。<br>今回の得点　'+score+' 点',[['再挑戦',()=>{score=startPoints;begin()}],['タイトルへ',title]])}else wave();return}
+ combo++;idx++;let gain=(mode?150:100)+25*(combo-1);score+=gain;burst(x,topY(),20);tone(440+combo*65)
+ say(combo%3==0?combo+'連続！ 次はスロー':combo+' 連続　＋'+gain)
+ if(idx==recipe().length){score+=hp*100;bank();state='done';timer=0;fall=[];pause.hidden=true;burst(W/2,350,80);tone(950,.5)}else wave()
+}
+function burst(a,b,n){for(let j=0;j<n;j++)particles.push({x:a,y:b,v:(R()-.5)*370,u:-R()*380,c:[red,sun,paper,'#59db9a'][j%4],l:1+R()*.5})}
+function topY(){return 597-idx*17*scale()}
+function tick(dt){if(state=='pause')return;t+=dt;shake-=dt;msgT-=dt
+for(let a of particles){a.x+=a.v*dt;a.y+=a.u*dt;a.u+=480*dt;a.l-=dt}particles=particles.filter(a=>a.l>0)
+if(state=='play'){x+=(lane(pos)-x)*Math.min(1,dt*26);timer+=dt;if(timer>=delay)catchFood()}
+else if(state=='done'&&(timer+=dt)>1.65){state='summary';let final=lv==4;panel(final?'天空の一流シェフ！':'できあがり！',levels[lv][1]+' 完成<br>残りのハートで ＋'+hp*100+'点<br>合計 <strong>'+score+' 点</strong>　ベスト '+record+' 点',[[final?'もう一度遊ぶ':'次のお店へ',()=>{if(final)title();else{lv++;begin()}}],...(final?[]:[['タイトルへ',title]])])}}
+function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
+function text(s,x,y,n,c=ink){g.font='900 '+n+'px system-ui';g.fillStyle=c;g.textAlign='center';g.fillText(s,x,y)}
+function poly(c,...p){g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()}
+function food(k,x,y,z){g.save();g.translate(x,y);g.scale(z,z)
+let col=['#88422e','#ffd332','#79ce40','#fb513b','#fff9e2','#f8a739','#e58a38','#f8a739'][k]
+if(k==5){box(-44,-23,88,35,ink,[38,38,7,7]);box(-41,-20,82,29,col,[36,36,5,5]);for(let i=-2;i<=2;i++)oval(i*12,-10+i*i,3,1.5,paper)}
+else if(k==2){for(let i=-3;i<=3;i++)oval(i*12,i%2*4,12,10,ink);for(let i=-3;i<=3;i++)oval(i*12,i%2*4,10,7,col);box(-38,-6,76,9,col,3);box(-30,-4,60,3,'#c5ef59',2)}
+else{box(-44,-12,88,24,ink,12);box(-41,-9,82,18,col,10)
+if(k==0){for(let i=-2;i<=2;i++)box(i*15-4,-6,7,10,'#592e27',4)}
+if(k==1){poly(ink,-24,11,-7,24,8,11);poly(col,-25,5,-7,20,11,5);box(-33,-6,52,4,'#fff29c',3)}
+if(k==3)for(let i=-2;i<=2;i++)oval(i*14,-2,4,2,'#ffb254')
+if(k==4){oval(0,-5,15,12,'#ffae22');oval(-4,-9,5,2,paper)}
+if(k==6){for(let j=0;j<15;j++)oval((j*31)%68-34,j%3*5-6,2,2,'#ffd675')}
+if(k==7)box(-33,-6,66,5,'#ffe399',3)}
+g.restore()}
+function sky(){let pal=[['#56bcec','#ffeab2'],['#6ed8c0','#fff4b4'],['#f17b6a','#ffd473'],['#303476','#bf83ab'],['#6141a8','#fdaec6']][lv],bg=g.createLinearGradient(0,0,0,630);bg.addColorStop(0,pal[0]);bg.addColorStop(1,pal[1]);box(0,0,W,700,bg)
+oval(W*.79,230,63,63,'#fff2be')
+if(lv>=3){oval(W*.79+22,214,59,59,pal[0]);for(let i=0;i<74;i++)oval(i*167%W,i*37%515,1.6,1.6,paper)}
+for(let i=0;i<8;i++){let x=(i*273+t*14)%(W+300)-155,y=195+(i*83)%270;box(x,y,144,26,'#ffffff8a',14);oval(x+57,y,40,24,'#ffffff8a')}
+for(let i=0;i<W/63;i++){let y=505+48*sin(i*17+lv);box(i*64,y,62,185,'#254c7955',5);for(let j=0;j<6;j++)box(i*64+9+j%3*17,y+13+Math.floor(j/3)*21,9,12,'#fff4c56b',2)}
+for(let i=0;i<5;i++){if(pos==i&&state=='play')box(i*W/5,149,W/5,473,'#fffbd64d');box(i*W/5,149,2,476,'#ffffff52')}
+box(0,622,W,78,'#bb5943');for(let i=0;i<W;i+=48){box(i,626,24,74,'#d76c50');box(i,633,48,21,'#f3906766')}
+box(0,617,W,10,ink);box(0,620,W,5,paper)}
+function draw(){sky();let z=scale()
+if(state=='title'){for(let i=0;i<5;i++)food(i,lane(i),290+120*sin(i+t),z);return}
+box(0,0,W,148,ink);text('SHOP '+(lv+1)+' / 5',W*.13,31,16,paper);text('♥'.repeat(hp),W*.36,32,21,'#ff817a');text(score+' 点',W*.61,32,19,sun)
+let rec=recipe(),s=Math.min(1,(W-28)/(rec.length*92)),gap=s*92
+for(let i=0;i<rec.length;i++){let a=W/2+(i-(rec.length-1)/2)*gap;box(a-gap*.47,49,gap*.94,85,i==idx?'#ffdb70':i<idx?'#86dec2':'#e3edea',10);food(rec[i],a,80,s*.82);text(i<idx?'✓':names[rec[i]],a,119,Math.min(15,gap*.21))}
+if(state=='play'){let u=timer/delay;for(let a of fall){let bx=lane(a.i),by=181+(topY()-181)*u;if(a.k==rec[idx]&&!mode){oval(bx,by,49*z,36*z,'#fff4aaab');text('▼',bx,by-32*z,16,ink)}food(a.k,bx,by,z)}
+box(0,145,W*(1-u),5,sun)}
+let done=state=='done'||state=='summary',a=done?W/2:x+(shake>0?sin(t*70)*6:0),b=done?520:610,m=done?1.65:z
+oval(a,b+6,54*m,9*m,ink);oval(a,b+2,51*m,7*m,'#bde8ee');food(7,a,b-8*m,m)
+for(let i=0;i<idx;i++)food(rec[i],a+sin(t*4+i)*i*.36,b-(25+i*17)*m,m)
+for(let f of particles)box(f.x,f.y,6,9,f.c,2)
+if(done){text('できあがり！',W/2,224,36,paper)}
+else{box(W/2-155,647,310,42,ink,18);text(msgT>0?msg:'次は '+names[rec[idx]]+' をキャッチ！',W/2,675,18,paper)}}
+function loop(ms){let dt=Math.min(.05,(ms-prev)/1000);prev=ms;tick(dt);draw();requestAnimationFrame(loop)}
+title();requestAnimationFrame(loop)
+</script></html>

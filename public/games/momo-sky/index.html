@@ -1,0 +1,112 @@
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>モモの空島ジャンプ</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}body{margin:0;overflow:hidden;color:white;font:bold 16px system-ui;background:#78d9ff}canvas,#menu,#play{position:fixed;inset:0;width:100%;height:100%}#menu{display:grid;place-items:center;text-align:center;background:linear-gradient(#05437820,#00497750)}main{width:min(92vw,440px);padding:clamp(12px,3vh,28px);background:#fffcee;color:#193555;border:5px solid white;border-radius:32px;box-shadow:0 8px #284569,0 18px 40px #00284b50}h1{font-size:clamp(24px,7vw,39px);letter-spacing:-2px;line-height:1.2;margin:8px 0;color:#fa5839;text-shadow:0 3px #ffd697;transform:rotate(-2deg)}small{color:#208b88;letter-spacing:3px}p{font-size:14px;line-height:1.7}button{border:0;cursor:pointer;font:bold 17px system-ui;border-radius:18px;color:white;background:#245178;box-shadow:0 5px #133650;padding:12px;min-height:48px}button:active,.down{transform:translateY(4px);box-shadow:none!important}main button{display:block;width:100%;margin:10px 0;text-align:left}main button span{float:right;color:#ffdf52}main button:first-of-type{background:#009e85;box-shadow:0 5px #00695e}main button:nth-of-type(2){background:#e7554e;box-shadow:0 5px #a13343}
+#stats,#pause{position:absolute;top:12px;background:#153454dc;border:2px solid #ffffff98;border-radius:20px;padding:9px 14px;box-shadow:0 3px #122c4766}#stats{left:12px;color:#ffe465}#pause{right:12px;width:51px}#note{position:absolute;top:18%;width:100%;text-align:center;text-shadow:0 2px 4px #00203f;font-size:21px}
+#pad,#jump,#dash{position:absolute;border-radius:50%;border:4px solid #ffffffbd;box-shadow:0 5px #15335488}#pad{left:5vw;bottom:6vh;width:clamp(110px,24vmin,176px);aspect-ratio:1;background:#163d685e;display:grid;place-items:center;font-size:24px;color:#fffd}#stick{position:absolute;width:44%;height:44%;background:#fff;border-radius:50%;box-shadow:0 4px #528ab8}#jump{bottom:7vh;right:4vw;width:clamp(94px,19vmin,132px);aspect-ratio:1;background:#ff5633}#dash{bottom:calc(7vh + clamp(84px,17vmin,120px));right:calc(4vw + clamp(60px,13vmin,96px));width:clamp(76px,15vmin,106px);aspect-ratio:1;background:#087fd2;font-size:14px;padding:0}
+@media(max-height:480px){main{padding:8px 18px}main button{margin:7px 0;min-height:38px;padding:6px}h1{font-size:25px}p{margin:6px;font-size:13px}}
+</style>
+<canvas></canvas><div id=play><div id=stats></div><button id=pause>Ⅱ</button><div id=note></div><div id=pad>＋<div id=stick></div></div><button id=dash>ダッシュ</button><button id=jump>ジャンプ</button></div><div id=menu><main></main></div>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),pi=Math.PI,cl=(v,a,b)=>Math.min(b,Math.max(a,v))
+let W,H,S,cam,cy,cz,m=0,mode='home',p,tiles,gems,enemies,coins,keys={},ids={},dx=0,dz=0,buf=0,t=0,msg=0,last=0,check,life,stars,count,record=[-1,-1,-1],audio,clock=0
+const stages=['わたあめ草原','夕焼けの風車谷','月夜のソーダ城'],themes=[['#50caff','#e4fbff','#83e744','#36b861','#b37549','#ffd18c'],['#ff8577','#ffe89d','#ffca46','#ef8140','#aa5150','#ffbd71'],['#342784','#ab93f8','#78efff','#2795d8','#574fa0','#aa8bef']]
+try{record=JSON.parse(localStorage.momoAir3)||record}catch{}
+function size(){W=innerWidth;H=innerHeight;let r=Math.min(2,devicePixelRatio);c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);S=Math.min(W/11,H/10)}
+onresize=size;size()
+function tone(h){try{audio??=new AudioContext();let o=audio.createOscillator(),v=audio.createGain();o.frequency.value=h;o.connect(v);v.connect(audio.destination);v.gain.value=.055;v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.17);o.start();o.stop(audio.currentTime+.17)}catch{}}
+function set(s,html=''){mode=s;$('#play').style.display=s=='go'?'block':'none';$('#menu').style.display=s=='go'?'none':'grid';$('main').innerHTML=html;reset()}
+function menu(){build(0);set('home','<small>MOMO　✦　SKY ISLANDS</small><h1>モモの空島ジャンプ</h1><p>星を３つ集めて、虹のゲートへ！<br>空中でもう一度ジャンプできるよ。</p>'+stages.map((n,i)=>'<button onclick="start('+i+')"><span>'+(record[i]<0?'▶':'★'.repeat(record[i])+'☆'.repeat(3-record[i]))+'</span>0'+(i+1)+'　'+n+'</button>').join('')+'<p>左スティックで移動　右ボタンでジャンプ<br>PC は矢印・スペース・Shift</p>')}
+function say(s){$('#note').textContent=s;msg=1.6}
+function start(i){build(i);set('go');tone(600);say(stages[i])}
+function pause(){if(mode=='go')set('pause','<small>PAUSE</small><h1>'+stages[m]+'</h1><p>敵は上からふんで倒そう！<br>黄色いバネで大ジャンプ。旗は中間地点。</p><button onclick="set(\'go\')">▶　つづける</button><button onclick="start(m)">↻　やり直す</button><button onclick="menu()">コース選択</button>')}
+$('#pause').onclick=pause;onblur=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
+function finish(win){if(win){record[m]=Math.max(record[m],stars);try{localStorage.momoAir3=JSON.stringify(record)}catch{}tone(1050)}
+set('end','<small>'+stages[m]+'</small><h1>'+(win?'ゴール！':'もう一度挑戦！')+'</h1><p style="color:#ee971c;font-size:30px">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</p><p>コイン '+count+' 枚　／　'+t.toFixed(1)+' 秒</p>'+(win&&m<2?'<button onclick="start(m+1)">次の島へ ▶</button>':'')+'<button onclick="start(m)">同じ島に挑戦</button><button onclick="menu()">コース選択</button>')}
+function build(i){
+m=i;t=stars=count=0;life=3;tiles=[];gems=[];coins=[];enemies=[]
+let layouts=[
+[[0,0,0,7,7],[1,6,.3,5,4],[-2,11,1,4,4],[0,16,1,6,5,'flag'],[3,21,1,4,4,'spring'],[1,27,3.4,6,5],[-2,33,3,5,5],[0,39,3,7,6,'goal']],
+[[0,0,0,7,7],[-3,6,.6,4,4],[0,11,1,3.8,4,'move'],[3,16,1.4,4,4],[0,21,1.5,6,5,'flag'],[-3,27,2,4,4,'move'],[-1,32,2,4,4,'spring'],[3,38,4.4,5,5],[0,44,4,7,6,'goal']],
+[[0,0,0,7,7],[2,6,1,4,4],[-1,11,1.5,3.6,4,'move'],[-4,16,2,3.6,4,'spring'],[0,22,4.5,6,5,'flag'],[3,28,4,4,4,'move'],[0,33,4.6,3.6,4,'move'],[-3,38,5,4,4],[-1,43,5,4,4,'spring'],[3,49,7.6,5,5],[0,55,8,7,6,'goal']]]
+layouts[i].forEach(([x,z,y,w,d,type],j)=>{let a={x,z,y,w,d,type,base:x,j};tiles.push(a)
+if([2,5,layouts[i].length-2].includes(j))gems.push({a,off:j==2?-.7:.9})
+if(j&&type!='goal'){for(let n=-1;n<=1;n++)coins.push({a,n});if(!type&&j>1||i&&j==1)enemies.push({a,dead:false})}})
+check=tiles[0];respawn();cam=p.x;cy=p.y;cz=p.z}
+function respawn(){cam=check.x;cz=check.z;cy=check.y;p={x:check.x,y:check.y,z:check.z,v:0,ground:check,jumps:0,safe:1,face:1,grace:.1};buf=0}
+function lose(){tone(125);if(--life<=0)return finish(false);respawn();say('もう一回！')}
+function reset(){ids={};keys={};dx=dz=buf=0;$('#stick').style.transform='';for(let b of ['jump','dash'])$('#'+b).className=''}
+function stick(e){let b=$('#pad').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,r=b.width*.34,n=Math.max(r,Math.hypot(x,y));dx=x/n;dz=-y/n;$('#stick').style.transform='translate('+dx*r+'px,'+(-dz*r)+'px)'}
+for(let id of ['pad','jump','dash']){let el=$('#'+id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);ids[id]=e.pointerId;if(id=='pad')stick(e);else{el.className='down';if(id=='jump')buf=.14}}
+el.onpointermove=e=>{if(id=='pad'&&ids.pad===e.pointerId)stick(e)}
+el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{if(ids[id]!==e.pointerId)return;delete ids[id];el.className='';if(id=='pad'){dx=dz=0;$('#stick').style.transform=''}}}
+onkeydown=e=>{if(e.code=='Escape')pause();if(mode!='go')return;keys[e.code]=true;if(e.code=='Space'){e.preventDefault();if(!e.repeat)buf=.14}};onkeyup=e=>keys[e.code]=false
+function inside(a){return Math.abs(p.x-a.x)<a.w/2+.12&&Math.abs(p.z-a.z)<a.d/2+.12}
+function ex(e){return e.a.x+Math.sin(t*1.9+e.a.j)*(e.a.w*.35)}
+function update(d){
+t+=d;msg-=d;p.safe-=d;if(msg<0)$('#note').textContent=''
+for(let a of tiles)if(a.type=='move'){let x=a.x;a.x=a.base+Math.sin(t*1.45+a.j)*1.55;if(p.ground===a)p.x+=a.x-x}
+let x=dx+!!(keys.ArrowRight||keys.KeyD)-!!(keys.ArrowLeft||keys.KeyA),z=dz+!!(keys.ArrowUp||keys.KeyW)-!!(keys.ArrowDown||keys.KeyS),speed=(keys.ShiftLeft||keys.ShiftRight||ids.dash!=null?9:6.2)*d/Math.max(1,Math.hypot(x,z))
+p.x+=x*speed;p.z+=z*speed;p.walk=Math.hypot(x,z);if(Math.abs(x)>.1)p.face=Math.sign(x)
+if(p.ground&&!inside(p.ground))p.ground=null
+if(p.ground)p.grace=.1;else p.grace-=d
+if(buf>0){if(p.grace<=0&&p.jumps==0)p.jumps=1;if(p.jumps<2){p.v=p.jumps?8:9;p.jumps++;p.ground=null;p.grace=0;tone(p.jumps==1?460:720);buf=0}buf-=d}
+let old=p.y;p.v-=23*d;p.y+=p.v*d
+if(p.v<=0)for(let a of tiles)if(inside(a)&&old>=a.y-.001&&p.y<=a.y){p.y=a.y;p.v=0;p.ground=a;p.jumps=0
+if(a.type=='spring'&&Math.hypot(a.x-p.x,a.z-p.z)<1.22){p.v=14;p.ground=null;p.jumps=1;p.grace=0;tone(810);say('大ジャンプ！')}
+if(a.type=='flag'&&check!=a){check=a;say('中間地点！');tone(850)}
+if(a.type=='goal'&&Math.hypot(p.x-a.x,p.z-a.z)<1.55)return finish(true)
+break}
+if(p.y<check.y-5||p.y<cy-6)return lose()
+for(let q of [...gems,...coins])if(!q.got&&Math.hypot(q.a.x+(q.off||0)-p.x,q.a.z+(q.n||0)-p.z,q.a.y+.75-p.y-.55)<1.1){q.got=true;if(q.off){stars++;tone(1100);say('スター！ '+stars+' / 3')}else{count++;tone(760);if(count%10==0){life++;say('コイン10枚で ♥ ＋1')}}}
+for(let e of enemies)if(!e.dead&&Math.hypot(p.x-ex(e),p.z-e.a.z)<.8&&p.y<e.a.y+1&&p.y>=e.a.y-.3){if(p.v<0&&old>e.a.y+.18){e.dead=true;p.v=7;p.jumps=1;tone(340)}else if(p.safe<=0)return lose()}
+cam+=(p.x-cam)*d*6;cz+=(p.z-cz)*d*8;cy+=(Math.max(check.y-1,p.y)-cy)*d*3.4
+$('#stats').textContent='♥ '+life+'　★ '+stars+'/3　● '+count+'　'+Math.floor(t)+'秒'}
+function project(x,y,z){let a=z-cz,b=y-cy,k=S*16/Math.max(2,16+.76*a-.65*b);return [W/2+(x-cam)*k,H*.64-(.65*a+.76*b)*k,k]}
+function poly(points,col){g.beginPath();for(let a of points)g.lineTo(a[0],a[1]);g.closePath();g.fillStyle=col;g.fill()}
+function oval(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,Math.abs(w),Math.abs(h),0,0,2*pi);g.fill()}
+function line(x,y,u,v,w,col){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=w;g.strokeStyle=col;g.lineCap='round';g.stroke()}
+function local(x,y,z,fn){let [u,v,k]=project(x,y,z);g.save();g.translate(u,v);g.scale(k,k);fn();g.restore()}
+function prism(x,y,z,w,d,h,top,front,side){let pts=(b)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>project(x+w*i/2,b,z+d*j/2)),a=pts(y),b=pts(y-h)
+if(x-w/2>cam)poly([a[0],a[3],b[3],b[0]],side)
+if(x+w/2<cam)poly([a[1],a[2],b[2],b[1]],side)
+poly([a[0],a[1],b[1],b[0]],front);poly(a,top)}
+function star(x,y,r,col){poly(Array.from({length:10},(_,i)=>{let a=i*pi/5,b=i%2?r*.5:r;return[x+b*Math.sin(a),y-b*Math.cos(a)]}),col)}
+function island(a){
+let C=themes[m],{x,y,z,w,d,type}=a
+prism(x,y-1.5,z,w*.69,d*.7,1.1,C[4],C[4],C[5])
+prism(x,y-.34,z,w-.16,d-.16,1.38,C[5],C[4],C[5])
+prism(x,y,z,w,d,.39,type=='move'?'#fa95d1':C[2],type=='move'?'#b54291':C[3],C[3])
+for(let i=0;i<6;i++)for(let j=0;j<6;j++)if((i+j)%2)poly([[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([u,v])=>project(x+w*(u/6-.5),y,z+d*(v/6-.5))),'#ffffff18')
+for(let i=0;i<5;i++)local(x+w*(i-2)/6,y-.7-(i%2)*.35,z-d/2,()=>oval(0,0,.14,.09,'#ffffff30'))
+if(type=='spring')local(x,y,z,()=>{oval(0,0,1.24,.75,'#b23524');oval(0,-.16,1.24,.75,'#ffde35');poly([[-.7,0],[0,-.55],[.7,0],[.4,.12],[0,-.2],[-.4,.12]],'#f65032')})
+if(type=='flag')local(x-1.9,y,z,()=>{line(0,0,0,-2.4,.09,'white');poly([[0,-2.4],[1.1,-2],[0,-1.6]],check==a?'#00a8c9':'#ff394c');oval(0,-2.45,.13,.13,'gold')})
+if(type=='goal')local(x,y,z,()=>{for(let i=0;i<4;i++){g.strokeStyle=['#fa5564','#ffaf34','#fff48b','#29d3cc'][i];g.lineWidth=.22;g.beginPath();g.arc(0,-.65,1.85-i*.19,pi,2*pi);g.stroke();for(let j of [-1,1])line(j*(1.85-i*.19),-.65,j*(1.85-i*.19),0,.22,g.strokeStyle)}star(0,-1.1+.12*Math.sin(clock*4),.62,'#ffe344')})
+if(!type||type=='flag')local(x+w/2-.42,y,z+d/2-.5,()=>{line(0,0,0,-1.1,.19,'#84432b');for(let i of [-1,1,0])oval(i*.28,-1.3-Math.cos(i)*.5,.48,.69,m==1?'#ed6445':m==2?'#bb68ef':'#13b389');oval(-.15,-2,.16,.09,'#ffffff77')})
+for(let q of [...coins,...gems])if(!q.got&&q.a===a)local(x+(q.off||0),y+.86+.09*Math.sin(clock*4+z),z+(q.n||0),()=>{if(q.off){star(0,0,.55,'#ff8718');star(0,-.05,.48,'#fff641');for(let i of [-1,1])oval(i*.1,-.08,.033,.068,'#764315')}else{let r=.07+.17*Math.abs(Math.cos(clock*3+z));oval(0,0,r,.31,'#e78c00');oval(.02,-.03,r*.85,.26,'#ffed49');oval(-.02,-.12,r*.5,.06,'white')}})
+for(let e of enemies)if(!e.dead&&e.a==a)local(ex(e),y,z,()=>{oval(0,0,.5,.19,'#32296355');oval(0,-.43,.53,.45,'#693575');for(let i of [-1,1]){oval(i*.2,-.45,.13,.14,'white');oval(i*.17,-.43,.065,.085,'#12183c');line(i*.08,-.58,i*.35,-.72,.08,'#28162d')}oval(0,-.83,.21,.09,'#b663ea')})}
+function hero(){
+let a=tiles.find(a=>inside(a)&&a.y<=p.y+.02)
+if(a)local(p.x,a.y,p.z,()=>oval(0,0,.47,.24,'#26244b55'))
+local(p.x,p.y,p.z,()=>{if(p.safe>0&&mode=='go'&&Math.sin(clock*30)<0)g.globalAlpha=.6
+let dark='#50233a',red='#f45628',cream='#fff1cd'
+g.scale(p.face,1)
+for(let i=0;i<6;i++)oval(-.27-i*.09,-.37-i*.09+.09*Math.sin(clock*5),.18,.16,i%2?cream:red)
+for(let i of [-1,1]){oval(i*.19,-.1+(p.walk&&p.ground?i*.09*Math.sin(clock*19):0),.18,.14,dark);line(i*.19,-.62,i*.47,p.ground?-.4:-.88,.18,dark)}
+oval(0,-.49,.37,.43,red);oval(.04,-.44,.25,.28,cream)
+for(let i of [-1,1]){oval(i*.36,-1.37,.22,.24,dark);oval(i*.36,-1.38,.13,.15,cream)}
+oval(0,-1.05,.57,.47,red);for(let i of [-1,1]){oval(i*.28,-.99,.23,.24,cream);oval(i*.24+.04,-1.04,.076,.105,dark);oval(i*.24+.06,-1.08,.025,.03,'white')}
+oval(.04,-.9,.19,.14,cream);oval(.05,-.94,.085,.055,dark);line(-.28,-.67,.26,-.67,.12,'#159eff')})}
+function draw(){
+let C=themes[m],bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,C[0]);bg.addColorStop(1,C[1]);g.fillStyle=bg;g.fillRect(0,0,W,H)
+oval(W*.8,H*.15,S,S,'#fff4be')
+for(let i=0;i<28;i++){let x=((i*273+clock*7-cam*11)%(W+300)+W+300)%(W+300)-150,y=(i*137+cz*4+H)%H
+if(m==2)star(x,y,4,'white');else{oval(x,y,1.6*S,.41*S,'#ffffff88');oval(x,y-.33*S,.75*S,.55*S,'#ffffff88')}}
+for(let j of [-1,1]){let x=W*.5+j*W*.39,y=H*.37+Math.sin(clock)*10
+oval(x,y,S*.69,S*.86,'#ff6884');oval(x,y,S*.32,S*.86,'#ffe091');line(x,y+S*.87,x,y+S*1.2,S*.3,'#92512e')
+if(m==1){line(x,y,x,y+S*4,S*.29,'#fffbd4');for(let i=0;i<4;i++){let a=i*pi/2+clock;line(x,y,x+Math.cos(a)*S*1.7,y+Math.sin(a)*S*1.7,S*.2,'#fff7db')}}}
+for(let j=tiles.length-1;j>=0;j--){let a=tiles[j];if(a.z-cz>-10&&a.z-cz<45)island(a)}
+hero()}
+function frame(now){let d=Math.min(.05,(now-last)/1000);last=now;clock+=d
+while(d>0&&mode=='go'){let step=Math.min(.012,d);update(step);d-=step}draw();requestAnimationFrame(frame)}
+menu();requestAnimationFrame(frame)
+</script></html>

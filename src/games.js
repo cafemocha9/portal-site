@@ -96,6 +96,17 @@ import {
   Shovel,
   ScanSearch,
   Presentation,
+  Anchor,
+  Cat,
+  Cloud,
+  Croissant,
+  FishSymbol,
+  Package,
+  Sandwich,
+  Shell,
+  Smile,
+  Tornado,
+  TrainTrack,
   Waves,
 } from 'lucide-react'
 
@@ -141,6 +152,7 @@ export const games = [
   { id: 'minicart', genre: 'race', title: 'ミニカート', icon: Gauge, color: 'bg-sky-300', iconColor: 'text-sky-800', type: 'html' },
   { id: 'kart-circuit', genre: 'race', title: 'カートサーキット', icon: Trophy, color: 'bg-emerald-300', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'densha-untenshi', genre: 'race', title: 'でんしゃ うんてんし', icon: TrainFront, color: 'bg-blue-100', iconColor: 'text-blue-800', type: 'html' },
+  { id: 'rail-drive', genre: 'race', title: 'Rail Drive（3D電車運転）', icon: TrainTrack, color: 'bg-blue-200', iconColor: 'text-blue-900', type: 'html' },
   // --- とぶ・はしる ---
   { id: 'popo-adventure', genre: 'action', title: 'ポポの だいぼうけん', icon: Sprout, color: 'bg-emerald-200', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'sumimaru', genre: 'action', title: 'すみまる絵巻', icon: Scroll, color: 'bg-stone-200', iconColor: 'text-stone-900', type: 'html' },
@@ -149,12 +161,15 @@ export const games = [
   { id: 'korokoro', genre: 'action', title: 'コロコロ大玉', icon: CircleDashed, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'html' },
   { id: 'nigekiri-city', genre: 'action', title: 'にげきれシティ', icon: Siren, color: 'bg-violet-200', iconColor: 'text-violet-900', type: 'html' },
   { id: 'run-off', genre: 'action', title: 'RUN OFF', icon: Timer, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'momo-sky', genre: 'action', title: 'モモの空島ジャンプ', icon: Cloud, color: 'bg-pink-100', iconColor: 'text-pink-700', type: 'html' },
   // --- たいせん・スポーツ ---
   { id: 'skyburst', genre: 'versus', title: 'スカイバースト！', icon: Swords, color: 'bg-indigo-300', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'kami-sumo', genre: 'versus', title: 'トントン紙ずもう', icon: Hand, color: 'bg-amber-100', iconColor: 'text-amber-800', type: 'html' },
   { id: 'animal-tennis', genre: 'versus', title: 'どうぶつテニス', icon: Volleyball, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'houkago-dodge', genre: 'versus', title: '放課後ドッジ', icon: Volleyball, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
   { id: 'black-tide', genre: 'versus', title: 'BLACK TIDE', icon: Ship, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'html' },
+  { id: 'emoji-battle', genre: 'versus', title: '絵文字バトル！', icon: Smile, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
+  { id: 'spin-arena', genre: 'versus', title: 'スピンアリーナ', icon: Tornado, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   // --- よける・うつ ---
   { id: 'pinch-pin', genre: 'dodge', title: 'ピンチ！ピンくん', icon: Pin, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'neon-survivor', genre: 'dodge', title: 'NEON SURVIVOR', icon: Zap, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
@@ -163,6 +178,7 @@ export const games = [
   { id: 'singularity', genre: 'dodge', title: '特異点', icon: Atom, color: 'bg-blue-300', iconColor: 'text-blue-900', type: 'html' },
   { id: 'kido', genre: 'dodge', title: '軌道 -KIDO-', icon: Rocket, color: 'bg-cyan-300', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'reverse-breakout', genre: 'dodge', title: '逆ブロック崩し', icon: BrickWall, color: 'bg-fuchsia-300', iconColor: 'text-fuchsia-900', type: 'html' },
+  { id: 'ink-rush', genre: 'dodge', title: 'イカロケット！深海サバイバル', icon: Shell, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html' },
   // --- タップ ---
   { id: 'balloon', genre: 'tap', title: 'ふうせん わり', icon: Balloon, color: 'bg-rose-200', iconColor: 'text-rose-700', type: 'react', component: lazy(() => import('./games/balloon/Balloon.jsx')) },
   { id: 'gekimuzu-balloon', genre: 'tap', title: 'げきむず ふうせんわり', icon: Flame, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'html' },
@@ -181,17 +197,21 @@ export const games = [
   { id: 'home-dash', genre: 'timing', title: 'ホームで ダッシュ！', icon: TrainFront, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'zorozoro-run', genre: 'timing', title: 'ぞろぞろ ラン', icon: Users, color: 'bg-blue-200', iconColor: 'text-blue-800', type: 'html' },
   { id: 'seoyogi-turn', genre: 'timing', title: 'せおよぎ ターン', icon: Waves, color: 'bg-cyan-200', iconColor: 'text-cyan-800', type: 'html' },
+  { id: 'barrel-captain', genre: 'timing', title: 'とびだせ！タル船長', icon: Anchor, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
+  { id: 'sky-burger', genre: 'timing', title: '空とぶバーガー屋さん', icon: Sandwich, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   // --- ぼうけん ---
   { id: 'mystery-dungeon', genre: 'adventure', title: '不思議の迷宮', icon: Dices, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'react', component: lazy(() => import('./games/mystery-dungeon/Game.jsx')) },
   { id: 'hikari-meikyu', genre: 'adventure', title: 'ひかりの迷宮', icon: Sparkles, color: 'bg-amber-100', iconColor: 'text-amber-700', type: 'html' },
   { id: 'hikari-shinso', genre: 'adventure', title: 'ひかりの迷宮 深層', icon: Gem, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   { id: '99days', genre: 'adventure', title: '森の灯り', icon: Flame, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'night-ward', genre: 'adventure', title: '夜の動物病院', icon: PawPrint, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
+  { id: 'kaito-mike', genre: 'adventure', title: '怪盗ミケと月の宝石', icon: Cat, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   // --- さくせん ---
   { id: 'animal-defense', genre: 'strategy', title: 'どうぶつディフェンス', icon: PawPrint, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'orbit-defense', genre: 'strategy', title: '軌道防衛線', icon: Orbit, color: 'bg-violet-300', iconColor: 'text-violet-900', type: 'html' },
   { id: 'rojo-3d', genre: 'strategy', title: '籠城戦 3D', icon: Castle, color: 'bg-amber-300', iconColor: 'text-amber-900', type: 'html' },
   { id: 'breach', genre: 'strategy', title: 'BREACH', icon: Swords, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'react', component: lazy(() => import('./games/breach/Game.jsx')) },
+  { id: 'bread-march', genre: 'strategy', title: 'パン工房の大行進', icon: Croissant, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   // --- おみせ・おせわ ---
   { id: 'akachan-osewa', genre: 'manage', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
   { id: 'chokichoki', genre: 'manage', title: 'チョキチョキびようしつ', icon: Scissors, color: 'bg-rose-100', iconColor: 'text-rose-800', type: 'html' },
@@ -200,6 +220,7 @@ export const games = [
   { id: 'belt-factory', genre: 'manage', title: 'ベルトコンベヤー こうじょう', icon: Factory, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'supermarket', genre: 'manage', title: 'スーパーマーケット経営記', icon: Store, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'wild-bun-diner', genre: 'manage', title: 'WILD BUN DINER', icon: Hamburger, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
+  { id: 'pocket-factory', genre: 'manage', title: 'ポケット工場長', icon: Package, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   // --- パズル・なぞとき ---
   { id: 'iro-chigai', genre: 'puzzle', title: 'いろ ちがい さがし', icon: SwatchBook, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'mouse-rocket', genre: 'puzzle', title: 'Mouse Rocket', icon: Rat, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
@@ -245,6 +266,7 @@ export const games = [
   { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', noPhone: true },
   { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
+  { id: 'midnight-aquarium', genre: 'kowai', title: '深夜水槽', icon: FishSymbol, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html' },
   // --- おためし ---
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'roastery', genre: 'trial', title: '焙煎所経営シミュレーター', icon: Coffee, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },

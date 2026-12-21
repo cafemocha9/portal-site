@@ -1,0 +1,108 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>深夜水槽｜午前零時の水族館</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body{margin:0;background:#020910;color:#deeee9;overflow:hidden;font:15px/1.65 system-ui}canvas,main,nav{position:fixed;inset:0}main{display:grid;place-items:center;background:#0109119c}section{width:min(92vw,460px);border:1px solid #598082;background:linear-gradient(150deg,#102932f5,#060e17fc);padding:clamp(14px,3vh,30px);box-shadow:0 12px 80px #000b;text-align:center;max-height:96dvh;overflow:auto;touch-action:pan-y}section *{touch-action:pan-y}h1{font:bold clamp(24px,5vh,38px) serif;letter-spacing:.16em;margin:8px 0;color:#effaf0}small{letter-spacing:.25em;color:#8ccfc8}p{margin:12px 0;white-space:pre-line}button{font:bold 15px system-ui;min-height:44px;padding:10px 16px;background:#bce6d8;border:1px solid #85bfb8;color:#0c252d;border-radius:5px;cursor:pointer;margin:4px}button:active,.on{background:#ffc880;color:#251721}button.alt,nav button{background:#0a1d28e3;color:#defaf0;border-color:#669491}nav{pointer-events:none}nav button{pointer-events:auto;position:absolute}#map{right:12px;top:10px}#run{bottom:5%;right:calc(5% + 102px);height:66px;width:84px}#act{bottom:5%;right:4%;height:82px;width:95px;background:#b8e4d9ed;color:#102732}#hud{position:absolute;top:14px;left:14px;padding:8px 12px;background:#071421d9;border-left:3px solid #98dfcd;max-width:calc(100vw - 130px);font-size:13px}#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:26%;background:#051421e6;padding:7px 14px;max-width:90%;width:max-content;text-align:center;color:#ffe3ae}i{display:block;height:4px;background:#45606b;margin-top:5px}i b{display:block;height:100%;background:#88e9d2}#keys{display:grid;grid-template-columns:repeat(3,1fr)}#keys button{margin:2px;padding:5px}strong{color:#ffcf94}table{border-collapse:collapse;width:100%;font-size:13px}td{border:1px solid #567b80;padding:7px 1px}td.here{color:#102636;background:#95cfc6}[hidden]{display:none}@media(max-height:450px){body{font-size:13px}section{padding:9px}p,h1{margin:4px}#keys{grid-template-columns:repeat(5,1fr)}#tip{bottom:30%}small{font-size:10px}}
+</style>
+<canvas></canvas><nav hidden><div id=hud></div><button id=map>館内図 Ⅱ</button><button id=run>走る</button><button id=act>調べる</button><div id=tip hidden></div></nav><main><section></section></main>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d'),R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),sin=Math.sin,cos=Math.cos,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),at=(x,y)=>({x:x+.5,y:y+.5}),rooms=['クラゲの海','大水槽','機械室','サンゴ礁','入館ロビー','深海研究室'],animals=['クラゲ','サメ','タコ'],cols=['#b98dfd','#53dfff','#66afac','#ff8c84','#5ebdae','#6372f5']
+let last=0,W,H,U,ox,oy,grid,items,hero,ghost,seen,code,order,mode='title',t=0,elapsed,keys={},joy=null,runner=null,stamina,fast,hide,awake,power,alertTime,goal,route,ai,delay,noise,hit,tipTime=0,audio,beat=0,foot=0,near,attempt=0,casual=false,escaped=false
+function resize(){W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio,1.6);cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);U=Math.max(27,Math.min(64,W/13,H/9));joy=runner=null}
+onresize=resize;resize()
+const area=a=>Math.floor(a.x/10)+3*Math.floor(a.y/9)
+function build(){
+grid=Array.from({length:19},(_,y)=>Array.from({length:31},(_,x)=>x==0||y==0||x==30||y==18||x%10==0&&![4,13].includes(y)||y==9&&![5,15,25].includes(x)?1:0))
+items=[]
+function add(x,y,k,id=0){items.push({...at(x,y),k,id});grid[y][x]=2}
+for(let i=0;i<6;i++){let x=i%3*10,y=i<3?0:9;add(x+1,y+1,'locker');add(x+9,y+8,'locker')
+for(let [a,b] of [[3,3],[4,3],[6,6],[7,6]])grid[y+b][x+a]=3}
+add(7,2,'tank',0);add(15,2,'tank',1);add(23,16,'tank',2);add(28,2,'power');add(2,16,'diary');add(15,17,'exit');add(18,11,'sign')
+hero=at(15,14);ghost=at(28,7);code=[1,2,3,4,5,6,7,8,9].sort(()=>R()-.5).slice(0,3);order=[2,0,1];seen=[false,false,false];power=awake=fast=escaped=false;hide=null;stamina=100;elapsed=alertTime=ai=hit=noise=delay=beat=0;goal=null;route=[];near=null;hero.angle=-Math.PI/2}
+function walkable(x,y){return grid[Math.floor(y)]?.[Math.floor(x)]===0}
+function clear(a,b){let n=Math.ceil(dist(a,b)*10);for(let i=1;i<n;i++)if(!walkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true}
+function path(a,b){let k=v=>Math.floor(v.x)+31*Math.floor(v.y),start=k(a),end=k(b),q=[start],prev={[start]:-1}
+for(let m of q){if(m==end)break;for(let j of [m-31,m+31,m-1,m+1])if(!(j in prev)&&walkable(j%31,Math.floor(j/31))){prev[j]=m;q.push(j)}}
+let arr=[];if(end in prev)for(let i=end;i!=start;i=prev[i])arr.unshift(at(i%31,Math.floor(i/31)));return arr}
+function tone(freq,len,vol=.06,end=freq,type='sine'){if(!audio)return;let o=audio.createOscillator(),v=audio.createGain(),now=audio.currentTime;o.type=type;o.connect(v).connect(audio.destination);o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(end,now+len);v.gain.value=.0001;v.gain.linearRampToValueAtTime(vol,now+.02);v.gain.exponentialRampToValueAtTime(.0001,now+len);o.start();o.stop(now+len)}
+function panel(title,body,buttons){mode='panel';$('nav').hidden=true;$('main').hidden=false;joy=runner=null;keys={};let e=$('section');e.innerHTML='<small>AQUARIUM　 /　 00:00</small><h1>'+title+'</h1><p>'+body+'</p>';buttons.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(i)b.className='alt';e.append(b)})}
+function title(){build();panel('深夜水槽','閉館した水族館に、ひとり取り残された。<br>水の音にまじって、何かが歩いている。<br><br>３つの水槽の番号を集め、電源を戻して<br>ロビーの出口から脱出しよう。<br><br><small>イヤホンは小さめの音で</small>',[['潜入する',()=>start(false)],['やさしいモード',()=>start(true)]])}
+function start(easy){casual=easy;try{audio??=new AudioContext();audio.resume()}catch{}attempt++;build();play();notice('左をスライドで移動。館内図で場所を確認しよう',5)}
+function play(){mode='game';$('nav').hidden=false;$('main').hidden=true;keys={};runner=joy=null;near=find();hud()}
+function notice(s,len=2.4){$('#tip').textContent=s;tipTime=len}
+function find(){return items.filter(a=>dist(hero,a)<1.68).sort((a,b)=>dist(hero,a)-dist(hero,b))[0]}
+function note(){return order.map(i=>animals[i]+' '+(seen[i]?code[i]:'？')).join(' → ')}
+function map(){if(mode!='game')return
+let cells=rooms.map((s,i)=>'<td class="'+(area(hero)==i?'here':'')+'">'+s+'<br>'+['クラゲ','サメ',power?'通電済み':'電源','飼育日誌','出口','タコ'][i]+'</td>')
+panel('館内図','色のついた部屋が現在地。通路は各辺の中央。<table><tr>'+cells.slice(0,3).join('')+'</tr><tr>'+cells.slice(3).join('')+'</tr></table><p><strong>'+note()+'</strong><br>緑の扉はロッカー。赤い目が近づいたら隠れよう。<br>足音を聞かれると追ってくる。角を曲がると視線を切れるよ。<br>PC は WASD・Shift・E・M</p>',[['もどる',play],['最初から',title]])}
+$('#map').onclick=map;onblur=map;document.onvisibilitychange=()=>{if(document.hidden)map()}
+function wake(){if(awake)return;awake=true;delay=4;goal={...hero};alertTime=5;tone(141,1.6,.1,33,'triangle');notice('遠くでガラスが割れた。何かが来る…',4)}
+function keypad(){let input='';panel('出口の暗証番号',note()+'<br><strong id=digits>＿ ＿ ＿</strong>',[['やめる',play]]);let e=document.createElement('div');e.id='keys';$('section').insertBefore(e,$('section button'));for(let n of [1,2,3,4,5,6,7,8,9,'消す']){let b=document.createElement('button');b.textContent=n;b.onclick=()=>{tone(320, .12);input=n=='消す'?'':input+n;$('#digits').textContent=input.padEnd(3,'＿').split('').join(' ');if(input.length==3){if(input==order.map(i=>code[i]).join('')){escaped=true;tone(523,1,.08,1046);panel('夜明け','扉の向こうに、朝の海が広がっていた。<br>振り向くと、水槽の中で白い手が揺れた。<br><br>脱出時間　'+Math.floor(elapsed/60)+'分'+Math.floor(elapsed%60)+'秒<br>挑戦 '+attempt+'回　・　'+(casual?'やさしい':'通常'),[['もう一度',title]])}else{play();alertTime=7;goal={...hero};tone(190,.7,.1,70);notice('警報が鳴った！ いったん離れよう')}}};e.append(b)}}
+function action(){if(mode!='game')return;if(hide){hide=null;notice('ロッカーから出た');return}
+let a=find();if(!a)return notice('光るものや扉のそばで調べよう')
+if(a.k=='locker'){hide=a;alertTime=0;goal=null;route=[];tone(95,.32,.08,48);notice('息をひそめている…');return}
+if(a.k=='tank'){seen[a.id]=true;let first=!awake;tone(660,.5);panel(animals[a.id]+'の水槽','ガラスに数字が刻まれている。<strong style="font-size:36px;display:block">'+code[a.id]+'</strong>館内図に記録した。'+(first?'<br>……背後で、ガラスの割れる音がした。':''),[['離れる',()=>{play();wake()}]])}
+if(a.k=='power'){power=true;tone(80,1,.09,340);notice('通電した。ロビーの扉に電気が戻った');wake()}
+if(a.k=='sign'||a.k=='diary')panel('飼育員の記録','「あれ」は、走る音に敏感だ。<br>走っておびき寄せ、緑のロッカーに隠れれば、別の場所へ探しに行く。<br><br>出口の順番は タコ → クラゲ → サメ。',[['閉じる',play]])
+if(a.k=='exit'){if(!power)return notice('機械室で電源を戻そう');if(!seen.every(Boolean))return notice('まだ調べていない水槽がある');keypad()}}
+$('#act').onclick=action
+cv.onpointerdown=e=>{if(mode!='game'||joy)return;cv.setPointerCapture(e.pointerId);joy={x:e.clientX,y:e.clientY,u:0,v:0,id:e.pointerId}}
+cv.onpointermove=e=>{if(joy?.id===e.pointerId){joy.u=e.clientX-joy.x;joy.v=e.clientY-joy.y}}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(joy?.id===e.pointerId)joy=null}
+$('#run').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);runner=e.pointerId};$('#run').onpointerup=$('#run').onpointercancel=$('#run').onlostpointercapture=()=>runner=null
+onkeydown=e=>{if(e.repeat)return;keys[e.code]=true;if(e.code=='KeyE'||e.code=='Space'){if(mode=='game')e.preventDefault();action()}if(e.code=='KeyM'||e.code=='Escape')map()};onkeyup=e=>keys[e.code]=false
+function fits(x,y){for(let u of [-.2,.2])for(let v of [-.2,.2])if(!walkable(x+u,y+v))return false;return true}
+function tick(dt){t+=dt;if(mode!='game')return;elapsed+=dt;tipTime-=dt;foot-=dt;beat-=dt;noise-=dt
+let u=joy?joy.u/37:+!!(keys.KeyD||keys.ArrowRight)-!!(keys.KeyA||keys.ArrowLeft),v=joy?joy.v/37:+!!(keys.KeyS||keys.ArrowDown)-!!(keys.KeyW||keys.ArrowUp),m=Math.hypot(u,v)
+fast=!hide&&m>.12&&(runner!==null||keys.ShiftLeft||keys.ShiftRight)&&stamina>1
+stamina=cl(stamina+dt*(fast?-24:12),0,100)
+if(!hide&&m>.1){hero.angle=Math.atan2(v,u);let sp=dt*(fast?5.25:2.65)/Math.max(1,m);if(fits(hero.x+sp*u,hero.y))hero.x+=sp*u;if(fits(hero.x,hero.y+sp*v))hero.y+=sp*v
+if(foot<0){foot=fast?.22:.41;tone(118,.09,fast?.055:.025,51);if(fast)noise=.3}}
+near=find()
+if(!awake||(delay-=dt)>0)return
+let d=dist(hero,ghost);alertTime-=dt;ai-=dt
+if(!hide&&((d<(casual?4:6.2)&&clear(ghost,hero))||noise>0&&d<11)){goal={...hero};alertTime=3.6}
+if(d<8&&beat<0){beat=.29+d*.065;tone(72,.23,.09-d*.008,39)}
+if(!route.length||ai<=0&&dist(ghost,at(Math.floor(ghost.x),Math.floor(ghost.y)))<.001){ai=.18
+if(!goal||dist(ghost,goal)<.3||!walkable(goal.x,goal.y)){let roomsOpen=patrolPoint();goal=roomsOpen}
+route=path(ghost,goal)}
+let b=route[0]||goal,dx=b.x-ghost.x,dy=b.y-ghost.y,len=Math.hypot(dx,dy),speed=dt*(alertTime>0?(casual?2:3.18):(casual?1.1:1.55))
+if(len>0){let nx=ghost.x+dx*Math.min(1,speed/len),ny=ghost.y+dy*Math.min(1,speed/len);if(walkable(nx,ny)){ghost.x=nx;ghost.y=ny}else{goal=null;route=[]}if(len<=speed)route.shift()}
+if(!hide&&d<.57){tone(170,.7,.105,37,'sawtooth');panel('見つかった','水の音が、すぐ後ろで止まった。<br>調べた水槽 '+seen.filter(Boolean).length+' / 3<br>足音が速くなったら、角を曲がって隠れよう。',[['再挑戦',()=>start(casual)],['やさしいモード',()=>start(true)]])}}
+function patrolPoint(){let b;do{b=at(1+Math.floor(R()*29),1+Math.floor(R()*17))}while(!walkable(b.x,b.y)||dist(b,ghost)<4||hide&&dist(b,hero)<4);return b}
+function hud(){let danger=awake&&delay<=0&&dist(hero,ghost)<6
+$('#hud').innerHTML=rooms[area(hero)]+'　◆ '+seen.filter(Boolean).length+'/3　'+(power?'通電':'停電')+'<br>'+(hide?'隠れています':danger?'<strong>足音が近い…</strong>':fast?'走っています':'体力')+'<i><b style="width:'+stamina+'%"></b></i>'
+$('#act').textContent=hide?'出る':near?.k=='locker'?'隠れる':near?.k=='exit'?'出口':'調べる'
+$('#run').className=fast?'on':'';$('#tip').hidden=tipTime<=0}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function circ(x,y,w,h,c,a=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,a,0,7);g.fill()}
+function glow(x,y,r,c){let f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,c);f.addColorStop(1,c.slice(0,7)+'00');rect(x-r,y-r,2*r,2*r,f)}
+function line(x,y,u,v,w,c){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+function label(s,x,y,size,c){g.fillStyle=c;g.font='bold '+size+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
+function draw(){rect(0,0,W,H,'#030710');ox=W/2-hero.x*U;oy=H*.48-hero.y*U;g.save();g.translate(ox,oy);g.scale(U,U)
+for(let y=0;y<19;y++)for(let x=0;x<31;x++){
+if(x*U+ox< -U*2||y*U+oy< -U*2||x*U+ox>W||y*U+oy>H)continue
+let k=grid[y][x],color=cols[area({x,y})%6]||cols[0]
+rect(x,y,1,1,'#0d1924');rect(x+.012,y+.012,.97,.97,(x+y)%2?'#243949':'#213444')
+if(k==1){rect(x,y,1,1,'#050c14');rect(x,y,1,.69,'#10202a');rect(x,y+.66,1,.045,color+'70');if((x+y)%4==0)rect(x+.25,y+.72,.5,.05,color)}
+else if(k==3){rect(x,y,1,1,'#0c1e29');rect(x+.04,y-.07,.92,.86,color+'70');rect(x+.09,y,.82,.68,'#142f45');for(let i=0;i<5;i++)circ(x+.18+i*.14,y+.36+.14*sin(i+t),.08,.035,color+'9a');rect(x,y+.72,1,.06,color)}
+else if((x*y)%7==2)circ(x+.55,y+.7,.44,.13,'#77cce817',.24)
+}
+for(let a of items){let {x,y,k,id}=a,col=k=='locker'?'#68e2ba':k=='tank'?['#d29aff','#60e6ff','#ff838c'][id]:k=='exit'?'#ffd789':'#f8bf75'
+glow(x,y,1.85,col+'50');rect(x-.48,y-.53,.96,1.06,'#08111e');rect(x-.41,y-.46,.82,.86,col+'44');rect(x-.38,y-.43,.76,.05,col)
+if(k=='locker'){for(let j=0;j<3;j++)rect(x-.25,y-.24+j*.09,.5,.04,col);rect(x+.2,y+.09,.07,.18,col)}
+else if(k=='tank'){circ(x,y-.03,.29,.19,col);if(id!=1)for(let j=-2;j<=2;j++)line(x+j*.1,y,x+j*.1+sin(t*3+j)*.06,y+.28,.035,col);else line(x+.15,y,x+.3,y-.2,.08,col);circ(x-.12,y-.05,.035,.035,'#112433')}
+else label(k=='exit'?'EXIT':k=='power'?'⚡':'▤',x,y+.1,.32,col)
+if(a==near&&!hide){g.strokeStyle='#f6dfa1';g.lineWidth=.045;g.strokeRect(x-.52,y-.57,1.04,1.15)}
+}
+let x=hero.x,y=hero.y
+if(!hide){glow(x,y,2.7,'#ffe7b53a');g.save();g.translate(x,y);g.rotate(hero.angle);g.beginPath();g.moveTo(0,0);for(let a=-.5;a<=.51;a+=.025){let n=.15;while(n<5&&walkable(x+cos(hero.angle+a)*n,y+sin(hero.angle+a)*n))n+=.12;g.lineTo(n*cos(a),n*sin(a))}g.closePath();g.fillStyle='#ffebaa27';g.fill();circ(0,0,.24,.34,'#e5b35b');circ(0,0,.21,.22,'#443644');circ(.14,0,.085,.15,'#fac698');rect(.08,.2,.31,.105,'#ffeba5');g.restore()}
+if(awake&&delay<=0&&clear(hero,ghost)){let a=ghost.x,b=ghost.y;glow(a,b,1.8,'#fb264a62');for(let i=-3;i<=3;i++){let u=a+i*.09;for(let j=0;j<8;j++){let v=u+.09*sin(t*6+i+j*.9);line(u,b+j*.09,v,b+(j+1)*.09,.065,'#080918');u=v}}
+circ(a,b,.43,.55,'#0b101a');circ(a,b-.15,.29,.37,'#c4d7cc');circ(a,b-.09,.23,.16,'#080918');circ(a,b-.09,.083,.125,'#fb2947');circ(a,b-.14,.034,.034,'white')}
+g.restore()
+let mask=g.createRadialGradient(W/2,H*.48,U*.78,W/2,H*.48,U*(power?7:5.7));mask.addColorStop(0,'#02071100');mask.addColorStop(.56,'#02091255');mask.addColorStop(1,'#01040cf9');rect(0,0,W,H,mask)
+if(hide){rect(0,0,W,H*.34,'#020509eb');rect(0,H*.62,W,H*.4,'#020509eb');for(let j=0;j<3;j++)rect(0,H*(.38+.09*j),W,5,'#01030a')}
+if(escaped)rect(0,0,W,H,'#ffdc9f44')
+if(mode=='game'){let a=joy||{x:Math.min(100,W*.19),y:H*.82,u:0,v:0},m=Math.max(1,Math.hypot(a.u,a.v)/42);circ(a.x,a.y,50,50,'#87ccd632');circ(a.x+a.u/m,a.y+a.v/m,22,22,'#d9fbefab')
+if(near&&!hide)label(near.k=='locker'?'ロッカー':near.k=='tank'?animals[near.id]:near.k=='power'?'電源盤':near.k=='exit'?'脱出口':'記録',W/2,H*.48-U*.72,14,'#fff1c3')}}
+function loop(ms){let dt=Math.min(.05,(ms-last)/1000);last=ms;tick(dt);draw();if(mode=='game')hud();requestAnimationFrame(loop)}
+title();requestAnimationFrame(loop)
+</script></html>
