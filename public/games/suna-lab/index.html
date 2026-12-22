@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>まぜまぜ すなラボ</title>
+<meta name="claude:search" content="性質のちがう砂をゆびでまいて混ぜ、新しい砂を発見するすなあそびゲーム。まぜまぜ すなラボ。7種類から始めて28種類のずかんを集める。粒がひとつずつ動く落ち物砂シミュレーション（パウダーゲーム、falling sand）。ひると よるを切りかえられる。">
+<style>
+:root { --ink: #3b2314; --wood: #d9a066; --wood2: #b9793f; --plank: #8a5428; --paper: #fff9ee; --hot: #d9482b; color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--plank); overscroll-behavior: none; }
+body { display: flex; flex-direction: column; font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c", "Kosugi Maru", "Hiragino Sans", "Noto Sans CJK JP", system-ui, sans-serif; font-weight: 700; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #1c7ed6; outline-offset: 2px; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; }
+[hidden] { display: none !important; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #f3c79a; }
+canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.top { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
+.top button { pointer-events: auto; }
+.pill { height: 46px; border-radius: 16px; background: var(--paper); display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; box-shadow: 0 4px 0 rgba(59,35,20,.35); font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(59,35,20,.35); }
+.sp { flex: 1; }
+#hint { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: rgba(59,35,20,.86); color: #fff; border-radius: 15px; padding: 9px 16px; font-size: 15px; line-height: 1.45; text-align: center; pointer-events: none; transition: opacity .35s; }
+#hint.off { opacity: 0; }
+/* はっけん！ */
+#found { position: absolute; left: 50%; top: 66px; width: min(420px, calc(100% - 24px)); transform: translateX(-50%); background: var(--paper); border-radius: 22px; box-shadow: 0 6px 0 rgba(59,35,20,.35); padding: 12px 16px 12px 12px; display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: center; text-align: left; animation: drop .5s cubic-bezier(.2,1.5,.4,1); z-index: 2; }
+@keyframes drop { from { transform: translate(-50%, -140px) rotate(-3deg); } }
+#found canvas { width: 62px; height: 76px; } #found small { display: block; font-size: 13px; color: var(--hot); } #found b { display: block; font-size: 22px; line-height: 1.2; margin: 1px 0 3px; } #found span { font-size: 13.5px; line-height: 1.45; display: block; }
+/* たな */
+#shelf { background: var(--wood); border-top: 7px solid var(--wood2); padding: 0 0 env(safe-area-inset-bottom); position: relative; z-index: 1; }
+.tools { display: flex; gap: 7px; padding: 9px 10px 8px; justify-content: center; }
+.tl { height: 44px; min-width: 46px; padding: 0 11px; border-radius: 14px; background: var(--paper); display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 14px; box-shadow: 0 3px 0 var(--plank); white-space: nowrap; }
+.tl:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--plank); } .tl.on { background: var(--ink); color: #fff; }
+.tl .dot { flex: none; border-radius: 50%; background: currentColor; display: block; }
+.jars { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 66px; justify-content: safe center; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 8px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.jars::-webkit-scrollbar { display: none; }
+.jar { height: 78px; display: grid; justify-items: center; align-content: end; gap: 0; position: relative; touch-action: pan-x; border-bottom: 6px solid var(--wood2); }
+.jar canvas { width: 44px; height: 54px; transition: transform .16s cubic-bezier(.2,1.7,.4,1); transform-origin: 50% 100%; }
+.jar span { font-size: 11.5px; line-height: 18px; white-space: nowrap; border-radius: 8px; padding: 0 5px; }
+.jar.on canvas { transform: translateY(-5px) scale(1.1); } .jar.on span { background: var(--ink); color: #fff; }
+.jar.new::after { content: ""; position: absolute; top: 6px; right: 10px; width: 12px; height: 12px; border-radius: 50%; background: var(--hot); border: 2px solid var(--paper); }
+/* ずかん */
+#book { position: fixed; inset: 0; z-index: 5; background: var(--paper); display: flex; flex-direction: column; }
+.bh { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--wood); border-bottom: 7px solid var(--wood2); } .bh h2 { margin: 0; font-size: 22px; flex: 1; } .bh .pill { padding: 0 11px; }
+#cards { flex: 1; overflow-y: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 0 26px; align-content: start; touch-action: pan-y; }
+.cd { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 13px 0; border-bottom: 2px solid rgba(59,35,20,.13); align-items: start; } .cd canvas { width: 58px; height: 71px; }
+.cd h3 { margin: 0; font-size: 18px; } .cd p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; font-weight: 500; } .cd .rc { font-weight: 700; color: #8a4a12; } .cd.un h3 { color: #a38f7d; }
+.err { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: var(--paper); line-height: 1.7; padding: 24px; z-index: 9; }
+@media (min-width: 760px) and (min-height: 560px) { .jars { grid-auto-columns: 74px; } .jar { height: 88px; } .jar canvas { width: 50px; height: 61px; } .jar span { font-size: 13px; } .tl { font-size: 15px; padding: 0 15px; } #hint { font-size: 17px; } }
+@media (min-width: 1000px) { .jars { grid-template-rows: auto; } }
+@media (max-height: 520px) { body { flex-direction: row; } #shelf { width: 268px; border-top: 0; border-left: 7px solid var(--wood2); overflow-y: auto; } .tools { flex-wrap: wrap; } .tl { height: 38px; min-width: 40px; padding: 0 8px; } .tl span { display: none; } .jars { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); grid-template-rows: none; grid-auto-columns: auto; overflow: visible; } .jar { touch-action: pan-y; } #hint { top: 60px; font-size: 13px; } }
+@media (max-width: 420px) { .tl { padding: 0 9px; font-size: 13px; gap: 4px; } .tools { gap: 6px; padding-inline: 6px; } .tl svg { width: 21px; height: 21px; } }
+@media (prefers-reduced-motion: reduce) { #found { animation: none; } .jar canvas { transition: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="すなあそびの はこ"></canvas>
+  <div class="top"><button class="pill" id="bBook" aria-label="ずかんを ひらく"></button><button class="pill" id="bHint" aria-label="つぎの ヒント"></button><span class="sp"></span><button class="pill" id="bDay" aria-label="ひると よるを かえる"></button><button class="pill" id="bSnd" aria-label="おと"></button></div>
+  <div id="hint" class="off" role="status"></div>
+  <button id="found" hidden></button>
+</div>
+<div id="shelf">
+  <div class="tools"><button class="tl" id="tErase"></button><button class="tl" id="tSize" aria-label="ふとさ"></button><button class="tl" id="tFlip"></button><button class="tl" id="tUndo"></button><button class="tl" id="tClear"></button></div>
+  <div class="jars" id="jars"></div>
+</div>
+<div id="book" hidden><div class="bh"><h2 id="bkT"></h2><button class="pill" id="bkX" aria-label="とじる"></button></div><div id="cards"></div></div>
+<script>
+/* =====================================================================
+   1. すなの せかい（描画なし。Nodeでも そのまま動く）
+   1マス＝1つぶ。まい回、となりの つぶと「反応表」を見くらべてから 動く
+   ===================================================================== */
+const Lab = (() => {
+  const ids = ['EMPTY', 'SAND', 'WATER', 'FIRE', 'SEED', 'ROCK', 'SNOW', 'BOLT', 'MUD', 'GLASS', 'STEAM', 'ICE', 'PLANT', 'FLOWER', 'ASH', 'LAVA', 'OBSI', 'FULG', 'BRICK', 'CLOUD', 'BOOM', 'DIA', 'RAIN', 'HANABI', 'FLOAT', 'STAR', 'SLIME', 'HOLE', 'BUG', 'SPARK'];
+  const M = Object.fromEntries(ids.map((k, i) => [k, i]));
+  const { EMPTY, SAND, WATER, FIRE, SEED, ROCK, SNOW, BOLT, MUD, GLASS, STEAM, ICE, PLANT, FLOWER, ASH, LAVA, OBSI, FULG, BRICK, CLOUD, BOOM, DIA, RAIN, HANABI, FLOAT, STAR, SLIME, HOLE, BUG, SPARK } = M;
+  // 動きかた: p=こな l=えきたい g=きたい s=かたまり f=ひ u=上に おちる こな h=ただよう こな x=とくべつ
+  const KIND = {}, DENS = new Float32Array(32), SLIP = new Float32Array(32), K = new Uint8Array(32), KN = { p: 1, l: 2, g: 3, s: 4, f: 5, u: 6, h: 7, x: 8 };
+  const def = (t, k, d, s = 0) => { KIND[t] = k; K[t] = KN[k]; DENS[t] = d; SLIP[t] = s; };
+  def(SAND, 'p', 5, .85); def(WATER, 'l', 3, 1); def(FIRE, 'f', .2); def(SEED, 'p', 3.6, .75); def(ROCK, 's', 99); def(SNOW, 'p', 1.5, .3); def(BOLT, 'x', 99); def(MUD, 'p', 6, .05); def(GLASS, 's', 99); def(STEAM, 'g', .1); def(ICE, 's', 99); def(PLANT, 's', 99); def(FLOWER, 's', 99); def(ASH, 'p', 2, .55);
+  def(LAVA, 'l', 7, .16); def(OBSI, 's', 99); def(FULG, 's', 99); def(BRICK, 's', 99); def(CLOUD, 'g', .15); def(BOOM, 'p', 4.5, .8); def(DIA, 'p', 9, .9); def(RAIN, 'p', 5, .9); def(HANABI, 'p', 4.8, .8); def(FLOAT, 'u', 5, .85); def(STAR, 'h', 4, .5); def(SLIME, 'l', 3.5, .07); def(HOLE, 'x', 99); def(BUG, 'x', .3); def(SPARK, 'x', 0);
+  const airy = new Uint8Array(32); for (const t of [EMPTY, FIRE, STEAM, CLOUD, BUG, BOLT, SPARK]) airy[t] = 1;
+
+  // ---- はやい乱数 ----
+  const RN = 65521, RT = new Float32Array(RN); let ri = 0; const reseed = f => { for (let i = 0; i < RN; i++) RT[i] = f(); }; reseed(Math.random); const r = () => { if (++ri >= RN) ri = Math.random() * 97 | 0; return RT[ri]; };
+
+  // ---- 反応表 ---- [A, B, おきやすさ, Aが何になる, Bが何になる, とくべつな しごと]
+  const RX = new Array(1024).fill(null), rx = (a, b, p, a2 = a, b2 = b, fn = null) => { RX[a << 5 | b] = { p, a: a2, b: b2, fn, sw: false }; if (a !== b) RX[b << 5 | a] = { p, a: a2, b: b2, fn, sw: true }; };
+  rx(SAND, WATER, .004, MUD, EMPTY); rx(SAND, FIRE, .010, GLASS); rx(SAND, LAVA, .012, GLASS); rx(MUD, FIRE, .035, BRICK); rx(MUD, LAVA, .02, BRICK);
+  rx(WATER, FIRE, .30, STEAM, EMPTY); rx(WATER, LAVA, .25, STEAM, OBSI); rx(SNOW, WATER, .025, ICE, ICE); rx(ICE, WATER, .0006, ICE, ICE); rx(ICE, FIRE, .06, WATER); rx(ICE, LAVA, .12, STEAM); rx(SNOW, FIRE, .35, WATER); rx(SNOW, LAVA, .3, STEAM);
+  rx(SEED, WATER, .06, PLANT, EMPTY); rx(SEED, MUD, .012, PLANT, SAND); rx(PLANT, WATER, .03, PLANT, EMPTY, (w, i) => w.grow(i)); rx(PLANT, MUD, .006, PLANT, SAND, (w, i) => w.flower(i));
+  const burn = (w, i, j) => { w.put(i, r() < .32 ? ASH : FIRE); }; rx(PLANT, FIRE, .16, PLANT, FIRE, burn); rx(PLANT, LAVA, .2, PLANT, LAVA, burn); rx(FLOWER, FIRE, .25, FLOWER, FIRE, burn); rx(FLOWER, LAVA, .3, FLOWER, LAVA, burn); rx(SEED, FIRE, .2, FIRE); rx(SEED, LAVA, .3, FIRE); rx(ASH, FIRE, .008, FIRE); rx(ASH, LAVA, .02, DIA);
+  rx(ROCK, FIRE, .006, LAVA); rx(OBSI, FIRE, .004, LAVA); rx(STEAM, SNOW, .10, CLOUD, EMPTY); rx(STEAM, ICE, .03, CLOUD); rx(CLOUD, SAND, .03, EMPTY, FLOAT); rx(CLOUD, GLASS, .03, CLOUD, RAIN); rx(MUD, SNOW, .02, SLIME, EMPTY); rx(SLIME, FIRE, .05, STEAM); rx(SLIME, LAVA, .08, STEAM);
+  const mixH = (w, i, j) => w.around(i, 2, (n, t) => { if (t === BOOM || t === RAIN) w.put(n, HANABI); }); rx(RAIN, BOOM, .03, HANABI, HANABI, mixH);
+  const boom = (w, i, j) => w.explode(i), launch = (w, i) => w.launch(i); for (const h of [FIRE, LAVA]) { rx(BOOM, h, .22, BOOM, h, boom); rx(HANABI, h, .10, HANABI, h, launch); }
+  rx(STAR, BOOM, .02, STAR, BOOM, (w, i) => w.hole(i)); rx(STAR, PLANT, .03, BUG, PLANT); rx(STAR, FLOWER, .03, BUG, FLOWER); rx(BUG, FIRE, .2, EMPTY, FIRE);
+
+  class World {
+    constructor(W, H) { this.size(W, H); this.found = new Set(); this.onFind = () => { }; this.onEvent = () => { }; }
+    size(W, H) { this.W = W; this.H = H; this.n = W * H; const u = () => new Uint8Array(W * H); this.T = u(); this.S = u(); this.A = u(); this.C = u(); this.tk = 1; this.parts = []; this.holes = []; }
+    resize(W, H) { const { W: w, H: h, T, S, A } = this; if (W === w && H === h) return; this.size(W, H); const dx = (W - w) >> 1; for (let y = 1; y <= Math.min(h, H); y++) for (let x = 0; x < w; x++) { const X = x + dx; if (X < 0 || X >= W) continue; const i = (H - y) * W + X, j = (h - y) * w + x; if (T[j] === HOLE || T[j] === BOLT) continue; this.T[i] = T[j]; this.S[i] = S[j]; this.A[i] = A[j]; } }
+    snap() { return { W: this.W, H: this.H, T: this.T.slice(), S: this.S.slice(), A: this.A.slice(), holes: this.holes.map(h => ({ ...h })) }; }
+    restore(s) { if (s.W !== this.W || s.H !== this.H) return; this.T.set(s.T); this.S.set(s.S); this.A.set(s.A); this.holes = s.holes; this.parts = []; }
+    clear() { this.T.fill(0); this.A.fill(0); this.parts = []; this.holes = []; }
+    flip() { const { W, H } = this; for (const a of [this.T, this.S, this.A]) for (let y = 0; y < H >> 1; y++) { const p = a.slice(y * W, y * W + W); a.copyWithin(y * W, (H - 1 - y) * W, (H - y) * W); a.set(p, (H - 1 - y) * W); } this.holes.forEach(h => h.y = H - 1 - h.y); this.parts.forEach(p => { p.y = H - 1 - p.y; p.vy *= -1; }); }
+    put(i, t) { this.T[i] = t; this.C[i] = this.tk; this.S[i] = r() * 256; this.A[i] = t === FIRE ? 28 + r() * 60 : t === CLOUD ? 7 : t === STEAM ? 200 : t === BUG ? r() * 255 : 0; if (t > BOLT && !this.found.has(t)) this.find(t, i); }
+    find(t, i) { if (t === SPARK) return; this.found.add(t); this.onFind(t, i % this.W, i / this.W | 0); }
+    ev(k, i, v = 1) { this.onEvent(k, i % this.W, i / this.W | 0, v); }
+    around(i, R, f) { const { W, H } = this, x = i % W, y = i / W | 0; for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (a * a + b * b <= R * R + .5) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < W && Y < H) { const n = Y * W + X; f(n, this.T[n], a, b); } } }
+
+    // ---- 植物 ----
+    top(i) { const { T, W } = this; for (let k = 0; k < 80 && i >= W; k++) { const x = i % W, o = r() < .5 ? -1 : 1; let n = -1; for (const d of [0, o, -o]) { if (x + d < 0 || x + d >= W) continue; const j = i - W + d; if (T[j] === PLANT) { n = j; break; } } if (n < 0) return i; i = n; } return i; }
+    grow(i) { const { T, W } = this; i = this.top(i); if (i < W) return; const x = i % W, q = r(), d = q < .2 && x > 0 ? -1 : q > .8 && x < W - 1 ? 1 : 0, j = i - W + d; if (airy[T[j]] || T[j] === WATER) { this.put(j, PLANT); if (r() < .22) { const s = i + (r() < .5 ? -1 : 1); if (s % W && s % W < W - 1 && airy[T[s]]) this.put(s, PLANT); } if (r() < .06) this.ev('grow', j); } }
+    flower(i) { const { T, W, H } = this; i = this.top(i); const x = i % W, y = i / W | 0; if (y < 5) return; const hue = r() * 256 | 0, R = 1 + (r() < .5 ? 1 : 0); let n = 0; for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const X = x + a, Y = y - R - 1 + b; if (X < 0 || X >= W || Y < 0 || a * a + b * b > R * R + 1) continue; const j = Y * W + X; if (T[j] === PLANT && (a || b)) continue; if (!airy[T[j]] && T[j] !== PLANT) continue; this.put(j, FLOWER); this.S[j] = hue; this.A[j] = !a && !b ? 1 : 0; n++; } if (n) this.ev('flower', i); }
+
+    // ---- かみなり ---- 空から おちて、当たった所を かえる
+    strike(px, py) {
+      const { T, W, H, A } = this; let x = px, y = 0; for (let k = 0; k < py; k++) if (!airy[T[k * W + px]]) { y = airy[T[py * W + px]] ? py : k; if (y === py) break; break; }
+      const pts = []; for (; y < H; y++) { const i = y * W + x; if (!airy[T[i]]) break; pts.push(i); if (r() < .55) { const o = r() < .5 ? -1 : 1, s = Math.abs(x + o - px) > 7 ? -Math.sign(x - px) : o; if (x + s >= 0 && x + s < W && airy[T[i + s]]) { x += s; pts.push(i + s); } } }
+      for (const i of pts) { this.T[i] = BOLT; this.A[i] = 9; this.C[i] = this.tk; } if (y >= H) y = H - 1; const hit = y * W + x; let conv = 0, bm = -1, hb = -1;
+      for (let k = 0; k < 14; k++) this.spark(x, y - 1, (r() - .5) * 3, -r() * 2.4, 150, 14 + r() * 14);
+      this.around(hit, 4, (n, t) => { if (t === ASH) { this.put(n, BOOM); conv++; } else if (t === RAIN) { this.put(n, STAR); conv++; } else if (t === BOOM) bm = n; else if (t === HANABI) hb = n; else if (t === WATER) this.A[n] = 30; else if (t === PLANT || t === SEED || t === FLOWER) { if (r() < .4) this.put(n, FIRE); } });
+      if (!conv && bm >= 0) this.explode(bm); if (hb >= 0) this.launch(hb);
+      if (!conv) for (let b = 0; b < 3; b++) { let X = x, Y = y, L = 7 + r() * 13, d = b - 1; while (L-- > 0 && Y < H) { const i = Y * W + X; if (T[i] === SAND) this.put(i, FULG); else if (T[i] !== FULG) break; if (r() < .62) Y++; if (r() < .55) X += r() < .7 ? d : r() < .5 ? -1 : 1; if (X < 0 || X >= W) break; } }
+      this.ev('bolt', hit);
+    }
+    // ---- どっかん・はなび・すいこみ ----
+    spark(x, y, vx, vy, hue, life, g = .02) { if (this.parts.length < 2600) this.parts.push({ k: 1, x, y, vx, vy, s: hue & 255, l: life, L: life, g }); }
+    explode(i) {
+      const { T, W } = this; let c = 0; this.around(i, 6, (n, t) => { if (t === BOOM) { c++; this.T[n] = EMPTY; } }); if (!c) return; const R = Math.min(30, 7 + Math.sqrt(c) * 1.9) | 0, x = i % W, y = i / W | 0;
+      this.around(i, R, (n, t, a, b) => { if (!t || t === HOLE || t === BOLT) return; const d = Math.hypot(a, b) / R; if (K[t] === 4 && t !== PLANT && t !== FLOWER && t !== ICE && t !== GLASS && d > .5) return; if (t === BOOM || t === HANABI) return; const q = (1 - d) * 3.4 + .6, l = Math.hypot(a, b) || 1; if (d < .3 && r() < .5) { this.T[n] = FIRE; this.A[n] = 20 + r() * 30; return; } if (this.parts.length > 2400) return; this.parts.push({ k: 0, x: n % W, y: n / W | 0, vx: a / l * q + (r() - .5), vy: b / l * q - 1 + (r() - .5), t, s: this.S[n], a: this.A[n], l: 600 }); T[n] = EMPTY; });
+      for (let k = 0; k < 40; k++) { const a = r() * 6.283, v = 1 + r() * 3; this.spark(x, y, Math.cos(a) * v, Math.sin(a) * v, 14 + r() * 24, 16 + r() * 22); } this.ev('boom', i, R);
+    }
+    launch(i) { const { W } = this; if (this.parts.reduce((s, p) => s + (p.k === 2), 0) > 9) return; this.around(i, 2, (n, t) => { if (t === HANABI) this.T[n] = EMPTY; }); const y = i / W | 0; this.parts.push({ k: 2, x: i % W, y, vx: (r() - .5) * .5, vy: -2.2 - r() * .5, s: r() * 256 | 0, l: Math.min(70, 18 + y * .33 * (.55 + r() * .4)), L: 1 }); this.ev('launch', i); }
+    burst(p) {
+      const kind = r() * 4 | 0, n = 100, v = 1.5 + r() * .7, h2 = r() * 256 | 0; for (let k = 0; k < n; k++) { const a = k / n * 6.283; let q = 1, dx = Math.cos(a), dy = Math.sin(a); if (kind === 0) q = Math.sqrt(r()); else if (kind === 1) q = k & 1 ? 1 : .55; else if (kind === 2) { dx = Math.sin(a) ** 3; dy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16; } else q = .62 + .38 * Math.cos(a * 5 - 1.57); this.spark(p.x, p.y, dx * v * q, dy * v * q, kind === 1 && k & 1 ? h2 : p.s + r() * 16, 46 + r() * 34, .012); } this.ev('burst', (Math.max(0, p.y | 0)) * this.W + (p.x | 0));
+    }
+    hole(i) { const { W } = this; this.around(i, 4, (n, t) => { if (t === STAR || t === BOOM) this.T[n] = EMPTY; }); if (this.holes.some(h => Math.hypot(h.x - i % W, h.y - (i / W | 0)) < 26)) return; if (this.holes.length > 3) { const o = this.holes.shift(); const j = o.y * W + o.x; if (this.T[j] === HOLE) this.T[j] = EMPTY; } this.put(i, HOLE); this.holes.push({ x: i % W, y: i / W | 0, n: 0, r: 0 }); this.ev('hole', i); }
+    stepHoles() {
+      const { T, W, H } = this; for (let k = this.holes.length - 1; k >= 0; k--) {
+        const h = this.holes[k], hi = h.y * W + h.x; T[hi] = HOLE; h.r += ((h.end ? 0 : 1) - h.r) * .04; if (h.end) { if (h.r < .06) { T[hi] = EMPTY; this.holes.splice(k, 1); for (let q = 0; q < 70; q++) { const a = r() * 6.283, v = .8 + r() * 2.4; if (q < 34) this.parts.push({ k: 0, x: h.x, y: h.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: STAR, s: r() * 256, a: 0, l: 500 }); else this.spark(h.x, h.y, Math.cos(a) * v * 1.4, Math.sin(a) * v * 1.4, r() * 256, 40); } this.ev('burst', hi); } continue; }
+        for (let q = 0; q < 16; q++) { const a = r() * 6.283, d = 2 + r() * r() * 36, x = h.x + Math.cos(a) * d | 0, y = h.y + Math.sin(a) * d | 0; if (x < 0 || y < 0 || x >= W || y >= H) continue; const n = y * W + x, t = T[n]; if (!t || t === HOLE || t === ROCK || t === BOLT) continue; if (this.parts.length > 2200) break; T[n] = EMPTY; this.parts.push({ k: 3, x, y, vx: -Math.sin(a) * .9, vy: Math.cos(a) * .9, t, s: this.S[n], a: this.A[n], l: 260, h }); }
+        if (h.n > 900) h.end = true;
+      }
+    }
+    stepParts() {
+      const { T, W, H, parts } = this; for (let k = parts.length - 1; k >= 0; k--) {
+        const p = parts[k]; let dead = --p.l < 0;
+        if (p.k === 1) { p.vx *= .955; p.vy = p.vy * .955 + p.g; p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x >= W || p.y >= H) dead = true; }
+        else if (p.k === 2) { p.x += p.vx; p.y += p.vy; p.vy += .008; if (p.x < 2 || p.x > W - 3) p.vx *= -1; const i = (p.y | 0) * W + (p.x | 0); if (p.y < 6 || (p.y < H && !airy[T[i]] && T[i] !== HANABI && T[i] !== WATER && p.L++ > 14)) dead = true; if (r() < .8) this.spark(p.x, p.y + 1, (r() - .5) * .3, .3, 26, 12); if (dead) this.burst(p); }
+        else if (p.k === 3) { const dx = p.h.x - p.x, dy = p.h.y - p.y, d = Math.hypot(dx, dy) || 1; p.vx = p.vx * .955 + dx / d * .085; p.vy = p.vy * .955 + dy / d * .085; p.x += p.vx; p.y += p.vy; if (d < 3.2) { dead = true; p.h.n++; } else if (!this.holes.includes(p.h)) { p.k = 0; } }
+        else { p.vy += .055; const st = Math.ceil(Math.max(Math.abs(p.vx), Math.abs(p.vy))) || 1; for (let q = 0; q < st; q++) { let nx = p.x + p.vx / st, ny = p.y + p.vy / st; if (nx < 0 || nx >= W) { p.vx *= -.4; nx = p.x; } if (ny < 0) { if (ny < -H) { ny = -H; p.vy = 0; } p.x = nx; p.y = ny; continue; } const f = ny >= H ? -1 : (ny | 0) * W + (nx | 0); if (f < 0 || !airy[T[f]]) { this.land(p); dead = true; break; } p.x = nx; p.y = ny; } if (dead && p.l < 0) this.land(p); }
+        if (dead) { parts[k] = parts[parts.length - 1]; parts.pop(); }
+      }
+    }
+    land(p) { const { T, W, H } = this; let x = Math.max(0, Math.min(W - 1, p.x | 0)), y = Math.max(0, Math.min(H - 1, p.y | 0)); for (let k = 0; k < 24; k++) { const i = y * W + x; if (airy[T[i]]) { T[i] = p.t; this.S[i] = p.s; this.A[i] = p.a; this.C[i] = this.tk; return; } if (y > 0) y--; else return; } }
+
+    sw(i, j) { const { T, S, A, C } = this, t = T[i], s = S[i], a = A[i]; T[i] = T[j]; S[i] = S[j]; A[i] = A[j]; T[j] = t; S[j] = s; A[j] = a; C[j] = this.tk; C[i] = T[i] ? this.tk : 0; }
+    // 1歩ぶん（1秒に180回）
+    step() {
+      const { W, H, T, A, C } = this, tk = this.tk = this.tk === 1 ? 2 : 1; let bugs = 0;
+      for (let y = H - 1; y >= 0; y--) {
+        const dir = r() < .5 ? 1 : -1;
+        for (let q = 0, x = dir > 0 ? 0 : W - 1; q < W; q++, x += dir) {
+          const i = y * W + x, t = T[i]; if (!t || C[i] === tk) continue;
+          // となりと 反応
+          const d = r() * 4 | 0, j = d === 0 ? (y ? i - W : -1) : d === 1 ? (y < H - 1 ? i + W : -1) : d === 2 ? (x ? i - 1 : -1) : (x < W - 1 ? i + 1 : -1);
+          if (j >= 0) {
+            const u = T[j]; if (u) {
+              const R = RX[t << 5 | u]; if (R && r() < R.p) { const a = R.sw ? j : i, b = R.sw ? i : j, ta = T[a], tb = T[b]; if (R.a !== ta) this.put(a, R.a); if (R.b !== tb) this.put(b, R.b); if (R.fn) R.fn(this, a, b); if (ta === WATER || tb === WATER || ta === SNOW) { if (tb === FIRE || tb === LAVA || ta === LAVA) this.ev('hiss', i, .2); } if (T[i] !== t) continue; }
+              if (t === WATER && A[i] === 30 && u === WATER && !A[j]) A[j] = 30;
+            }
+          }
+          const k = K[t];
+          if (k === 1) { // こな
+            if (y === H - 1) continue; const b = i + W, u = T[b]; if (airy[u] || (K[u] === 2 && DENS[t] > DENS[u] && r() < .4)) { if (t === SNOW && r() < .55) { if (r() < .3) { const o = r() < .5 ? -1 : 1; if (x + o >= 0 && x + o < W && !T[i + o]) this.sw(i, i + o); } continue; } this.sw(i, b); continue; }
+            if (r() > SLIP[t]) continue; const o = r() < .5 ? -1 : 1; for (const e of [o, -o]) { const X = x + e; if (X < 0 || X >= W) continue; const u2 = T[b + e]; if ((airy[u2] || (K[u2] === 2 && DENS[t] > DENS[u2] && r() < .3)) && !(K[T[i + e]] === 4)) { this.sw(i, b + e); break; } }
+          } else if (k === 2) { // えきたい
+            if (t === WATER && A[i]) A[i]--; if (t !== WATER && r() > SLIP[t] * 2.2) continue; if (y < H - 1) { const b = i + W, u = T[b]; if (airy[u] || (K[u] === 2 && DENS[t] > DENS[u] && r() < .3)) { this.sw(i, b); continue; } const o = r() < .5 ? -1 : 1; let ok = 0; for (const e of [o, -o]) { const X = x + e; if (X >= 0 && X < W && airy[T[b + e]]) { this.sw(i, b + e); ok = 1; break; } } if (ok) continue; }
+            const o = r() < .5 ? -1 : 1, m = t === WATER ? 5 : 1; let c = i, X = x; for (let s = 0; s < m; s++) { X += o; if (X < 0 || X >= W || !airy[T[c + o]]) break; c += o; if (y < H - 1 && airy[T[c + W]]) break; } if (c !== i) this.sw(i, c);
+          } else if (k === 3) { // きたい
+            if (t === STEAM) { if (r() < (y < 4 ? .006 : .0006)) { this.put(i, WATER); continue; } } else { if (r() < .0016) { if (y < H - 1 && !T[i + W]) { this.put(i + W, WATER); if (--A[i] <= 0) T[i] = EMPTY; continue; } } if (r() < .72) continue; }
+            const up = t === CLOUD ? y > H * .08 + (this.S[i] & 15) && r() < .5 : r() < .6; const e = (r() * 3 | 0) - 1; if (up && y) { const X = x + e; if (X >= 0 && X < W) { const u = T[i - W + e]; if (!u || (K[u] === 2) || (K[u] === 1 && r() < .12)) { this.sw(i, i - W + e); continue; } } } if (e && x + e >= 0 && x + e < W && !T[i + e]) this.sw(i, i + e);
+          } else if (k === 5) { // ひ
+            if (r() < .5 && --A[i] <= 0) { T[i] = EMPTY; continue; } if (r() < .42 && y) { const e = (r() * 3 | 0) - 1, X = x + e; if (X >= 0 && X < W && !T[i - W + e]) this.sw(i, i - W + e); }
+          } else if (k === 6) { // 上に おちる
+            if (!y) continue; const b = i - W, u = T[b]; if (airy[u] || (K[u] === 2 && r() < .5)) { this.sw(i, b); continue; } if (r() > SLIP[t]) continue; const o = r() < .5 ? -1 : 1; for (const e of [o, -o]) { const X = x + e; if (X >= 0 && X < W && airy[T[b + e]]) { this.sw(i, b + e); break; } }
+          } else if (k === 7) { // ただよう
+            if (r() > .16) continue; const q2 = r(), e = q2 < .3 ? -1 : q2 > .7 ? 1 : 0, dn = r() < .54 ? 1 : r() < .5 ? -1 : 0, X = x + e, Y = y + dn; if (X >= 0 && X < W && Y >= 0 && Y < H) { const u = T[Y * W + X]; if (!u || K[u] === 2) this.sw(i, Y * W + X); }
+          } else if (t === BOLT) { if (--A[i] <= 0) T[i] = EMPTY; }
+          else if (t === BUG) { if (++bugs > 90) { T[i] = EMPTY; continue; } if (r() < .3) A[i]++; if (r() > .22) continue; if (r() < .06) this.S[i] = r() * 256; const a = this.S[i] / 40.7 + (r() - .5) * 2, X = x + Math.round(Math.cos(a)), Y = y + Math.round(Math.sin(a) - .05); if (X >= 0 && X < W && Y > 2 && Y < H - 1 && !T[Y * W + X]) this.sw(i, Y * W + X); else this.S[i] = r() * 256; }
+        }
+      }
+      this.stepParts(); if (this.holes.length) this.stepHoles();
+    }
+    // ---- まく ----
+    pour(t, x, y, R) {
+      const { W, H, T } = this; x = Math.round(x); y = Math.round(y); if (t === BOLT) { if (x >= 0 && x < W) this.strike(x, Math.max(0, Math.min(H - 1, y))); return; }
+      if (t === HOLE) { if (x > 1 && y > 1 && x < W - 2 && y < H - 2) this.hole(y * W + x); return; } const solid = K[t] === 4, den = t === EMPTY || solid ? 1 : t === BUG ? .015 : t === SEED ? .08 : t === FIRE ? .3 : t === WATER || t === LAVA ? .4 : .2;
+      for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { if (a * a + b * b > R * R + .5) continue; const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H || r() > den) continue; const i = Y * W + X; if (t === EMPTY) { if (T[i] === HOLE) this.holes = this.holes.filter(h => h.y * W + h.x !== i); T[i] = EMPTY; } else if (airy[T[i]]) { this.put(i, t); if (t === FLOWER) { this.S[i] = 40 + ((X >> 2) * 53 + (Y >> 2) * 97) % 200; } } }
+    }
+  }
+  return { M, ids, K, World, airy, reseed };
+})();
+</script>
+<script>
+/* =====================================================================
+   2. すなの ずかん（色・名前・作りかた・本当の話）
+   c: 2色の あいだで つぶの色が ばらつく   e: ひかりの色（つよさ こみ）
+   ===================================================================== */
+const DATA = (() => {
+  const { M } = Lab, D = [];
+  const a = (k, name, c1, c2, does, how, fact, hint, e) => D[M[k]] = { k, t: M[k], name, c: [c1, c2], does, how, fact, hint, e };
+  a('SAND', 'すな', '#f0c878', '#d39a4a', 'さらさら つもって 山になる', '', '砂は、岩が 長い 時間を かけて 小さく くだけた もの。');
+  a('WATER', 'みず', '#3aa7e0', '#2187c9', 'ひくい ところへ ながれる。かみなりが つたわる', '', '地球の 表面の 7割くらいは 海で おおわれている。');
+  a('FIRE', 'ひ', '#ffd34d', '#ff5a1f', 'いろいろな ものを もやしたり とかしたり する', '', '火は、もえる もの・空気・熱の 3つが そろうと もえる。', '', [1.5, .62, .14]);
+  a('SEED', 'たね', '#a8743c', '#6f4520', '水を あげると めが でる', '', '何十年も ねむってから めを 出した たねも ある。');
+  a('ROCK', 'いわ', '#8d8b92', '#66646e', 'うごかない。かべや 入れものに なる', '', '岩が くだけると、石になり、砂になり、さいごは どろになる。');
+  a('SNOW', 'ゆき', '#ffffff', '#dcebfa', 'ふわりと ふって、ひやす', '', 'ゆきの けっしょうは、みんな 六角形が もとに なっている。');
+  a('BOLT', 'かみなり', '#ffffff', '#b9d4ff', '空から おちて、当たった すなを かえる', '', 'かみなりの 通り道は 3万度くらい。太陽の 表面より 熱い。', '', [3.2, 3.8, 6]);
+  a('MUD', 'どろ', '#7a5230', '#5e3c22', 'べたっと くっついて、くずれにくい', 'すな ＋ みず', 'どろの つぶは 砂より ずっと 小さい。だから 水を つかまえて べたっと する。', 'すなに 水を かけると…？');
+  a('GLASS', 'ガラス', '#d6f2ee', '#a9ddd8', 'すきとおって、かたい', 'すな ＋ ひ', '本物の ガラスも、砂を とかして 作っている。', 'すなを とても 熱くすると…？');
+  a('STEAM', 'ゆげ', '#f4f6f8', '#dfe5ea', '上に のぼって、ひえると 水に もどる', 'みず ＋ ひ', '白く 見える ゆげは、空気の 中に うかぶ 小さな 水の つぶ。', '水を あたためると…？');
+  a('ICE', 'こおり', '#c9ecff', '#93d0f5', 'つるつるの かたまり。熱で とける', 'みず ＋ ゆき', '水は こおると かさが ふえる。だから 氷は 水に うく。', '水を ゆきで ひやすと…？');
+  a('PLANT', 'くさ', '#69b83c', '#3b8a2a', '水を すって ぐんぐん のびる。よく もえる', 'たね ＋ みず', 'たねは 水を たっぷり すうと 目を さます。', 'たねが ほしいのは…？');
+  a('FLOWER', 'はな', '#ff8ab8', '#ffd24d', 'くさの てっぺんに さく', 'くさ ＋ どろ', '土の 中の ようぶんが、花を さかせる 力に なる。', 'くさの ねもとに どろを あげると…？');
+  a('ASH', 'すみ', '#3a3638', '#221f22', 'かるくて 黒い。ゆっくり もえる', 'くさ ＋ ひ', 'すみは ほとんど「炭素」という ものだけで できている。', 'くさが もえた あとに のこるのは…？');
+  a('LAVA', 'ようがん', '#ff7a1a', '#e0300c', 'どろりと ながれて、何でも とかす', 'いわ ＋ ひ', '火山の ようがんは 1000度くらい ある。', 'いわを とけるまで 熱すると…？', [1.15, .32, .05]);
+  a('OBSI', 'こくよう石', '#3b3350', '#1f1a30', '黒く ひかる かたい 石', 'ようがん ＋ みず', 'ようがんが 急に ひえて できる 天然の ガラス。石器の 時代の 人は、やじりに した。', 'ようがんを 急に ひやすと…？');
+  a('FULG', 'かみなり石', '#e6dcc0', '#9fb8d8', 'すなの 中に のびた かみなりの あと', 'すな ＋ かみなり', '砂に かみなりが おちると、本当に ガラスの くだが できる。「せんでん岩」という。', 'すなはまに かみなりが おちると…？', [.10, .15, .26]);
+  a('BRICK', 'レンガ', '#c8603a', '#a04526', 'とても じょうぶ。たてものに ぴったり', 'どろ ＋ ひ', '本物の レンガも、ねんどを やいて 作る。', 'どろを やくと…？');
+  a('CLOUD', 'くも', '#ffffff', '#cfd8e6', '空に うかんで、雨を ふらせる', 'ゆげ ＋ ゆき', 'くもは、小さな 水や 氷の つぶが 集まった もの。', 'ゆげを ゆきで ひやすと…？');
+  a('BOOM', 'どっかん砂', '#e5484d', '#8e1f2c', '火に ふれると どっかん！ まわりを ふきとばす', 'すみ ＋ かみなり', 'これは つくりばなし。本物の 火や 火薬では あそばないでね。', 'すみに かみなりが おちると…？');
+  a('DIA', 'ダイヤ', '#e8fbff', '#8fe3f2', 'きらきら おもい ほうせき', 'すみ ＋ ようがん', 'ダイヤも すみと おなじ「炭素」。地下ふかくの 熱と 力で できる。', 'すみを ようがんで ぐつぐつ すると…？', [.05, .10, .12]);
+  a('RAIN', 'にじ砂', '#ff8a8a', '#8ab4ff', '色が つぎつぎ かわる', 'くも ＋ ガラス', '光が 水の つぶや ガラスを 通ると、色が わかれて にじに なる。', 'くもの 中に ガラスを おくと…？', [.3, .3, .3]);
+  a('HANABI', 'はなび砂', '#ff5fa2', '#5b4bd6', '火を つけると 空で ひらく', 'にじ砂 ＋ どっかん砂', '花火の 色は、まぜる 金ぞくで かわる。銅なら 青みどり。', 'にじ砂と どっかん砂を まぜると…？');
+  a('FLOAT', 'ふわふわ砂', '#bfa8ff', '#8f7be8', '上に むかって おちる！', 'くも ＋ すな', 'これは つくりばなし。でも、空気より かるい ふうせんは 上に のぼる。', 'くもの 上から すなを ふらせると…？');
+  a('STAR', 'ほし砂', '#fff3a8', '#ffc93d', 'ぴかぴか ひかって、ただよう', 'にじ砂 ＋ かみなり', 'おきなわの「ほしの すな」は、小さな 生きものの からが 集まった もの。', 'にじ砂に かみなりが おちると…？', [.75, .6, .22]);
+  a('SLIME', 'スライム', '#7fe08a', '#3fb56a', 'ぷるぷる ゆっくり ひろがる', 'どろ ＋ ゆき', 'これは つくりばなし。', 'どろを ゆきで ひやすと…？', [.02, .08, .03]);
+  a('HOLE', 'すいこみ砂', '#6a4bd8', '#07040f', 'まわりを すいこんで、まんぷくに なると ほしを はきだす', 'ほし砂 ＋ どっかん砂', 'とても 重い 星が さいごに ばくはつすると、ブラックホールが のこる ことが ある。', 'ほし砂が どっかんすると…？', [.5, .25, 1.1]);
+  a('BUG', 'ほたる', '#e8ff7a', '#a7e03a', 'ひかりながら とびまわる', 'ほし砂 ＋ くさ', 'ほたるの 光は、さわっても ほとんど 熱くない。', 'くさに ほし砂を ふらせると…？', [2.2, 3.0, .5]);
+  D[M.SPARK] = { t: M.SPARK, c: ['#ffffff', '#ffffff'] };
+  return D;
+})();
+/* Lucide アイコン（ISC License, https://lucide.dev） */
+const IC = {
+  book: '<path d="M12 5v16"></path><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path>',
+  sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>',
+  moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>',
+  snd: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path>',
+  mute: '<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"></path><path d="m16.5 14.5 5-5"></path><path d="m16.5 9.5 5 5"></path>',
+  erase: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"></path><path d="m5.082 11.09 8.828 8.828"></path>',
+  undo: '<path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>',
+  flip: '<path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path>',
+  trash: '<path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>',
+  close: '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+  hint: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path>',
+};
+/* =====================================================================
+   3. びょうが（WebGL2。外部ライブラリなし）
+   ひかりは 1/4の あらさの マス目で まわりへ しみ出させて、つぶを てらす
+   ===================================================================== */
+const View = canvas => {
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null; const { M, K, airy } = Lab;
+  const VS = `#version 300 es
+in vec2 p; out vec2 v; void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+  const FS = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+in vec2 v; out vec4 o; uniform sampler2D uS,uL; uniform vec2 uWH,uPx; uniform float uT,uN,uFlip; uniform vec3 uC1[32],uC2[32]; uniform vec4 uH[4]; uniform vec3 uShake;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
+vec4 S(ivec2 c){if(c.x<0||c.y<0||c.x>=int(uWH.x)||c.y>=int(uWH.y))return vec4(4./255.,0.,0.,1.);return texelFetch(uS,c,0);}
+int ty(ivec2 c){return int(S(c).r*255.+.5);}
+bool thin(int t){return t==0||t==3||t==7||t==10||t==19||t==28||t==29;}
+// はいけい：さばくの 空（ひる・よる）
+vec3 bg(vec2 q,float as){ vec3 day=mix(vec3(1.,.80,.56),vec3(.44,.76,.90),smoothstep(.25,1.,q.y)),nt=mix(vec3(.23,.20,.40),vec3(.045,.06,.17),smoothstep(.2,.95,q.y)); vec3 c=mix(day,nt,uN); vec2 a=vec2((q.x-.5)*as,q.y);
+ vec2 sp=vec2(.27*min(as,1.4),mix(.74,.80,uN)); float d=length(a-sp); c+=mix(vec3(1.,.72,.35)*(smoothstep(.075,.068,d)*.55+exp(-d*7.)*.35),vec3(.80,.86,1.)*(smoothstep(.055,.050,d)*.75+exp(-d*8.)*.16),uN);
+ vec2 g=floor(a*46.); float st=h1(g); vec2 f=fract(a*46.)-.5; if(st>.955)c+=uN*smoothstep(.2,.0,length(f-(vec2(h1(g+3.),h1(g+7.))-.5)*.6))*(.45+.4*sin(uT*2.+st*300.))*smoothstep(.35,.7,q.y);
+ for(int i=0;i<3;i++){float k=float(i);float y=.40-k*.11+sin(a.x*(2.2+k*.9)+k*2.4)*.055+sin(a.x*(5.1+k)+k*5.)*.018; float m=smoothstep(.003,-.003,q.y-y); float rim=smoothstep(.05,.0,y-q.y); vec3 dc=mix(mix(vec3(.95,.70,.46),vec3(.80,.50,.30),k*.42),mix(vec3(.21,.18,.36),vec3(.12,.10,.24),k*.42),uN); dc*=1.+rim*.13; dc*=.97+.05*sin((q.y*140.+sin(a.x*9.+k)*3.)); c=mix(c,dc,m);} return c; }
+void main(){
+ vec2 q=v; float cf=cos(uFlip); q.y=.5+(q.y-.5)/(abs(cf)<.03?.03:cf); q.x=.5+(q.x-.5)*(1.+.14*abs(sin(uFlip))*(v.y-.5)*2.); q+=uShake.xy/uWH; float as=uPx.x/uPx.y;
+ vec2 p=vec2(q.x,1.-q.y)*uWH; vec3 ring=vec3(0.); float dark=0.;
+ for(int i=0;i<4;i++){ if(uH[i].z<=0.)continue; vec2 d=p-uH[i].xy; float r=length(d),R=uH[i].z*4.6; float w=uH[i].z*70./(r*r+20.); float a=atan(d.y,d.x); dark=max(dark,smoothstep(R,R-1.4,r)); float sw=.5+.5*sin(a*3.-uT*5.+r*.7); ring+=(vec3(1.,.62,.25)*sw+vec3(.45,.3,1.))*exp(-abs(r-R-1.4)*.75)*uH[i].z*1.1; p-=d/max(r,.01)*w; p+=vec2(-d.y,d.x)/max(r,.01)*w*.5; }
+ vec2 sc=vec2(p.x/uWH.x,1.-p.y/uWH.y); if(sc.y<0.||sc.y>1.||q.y<0.||q.y>1.){o=vec4(mix(vec3(.52,.32,.17),vec3(.2,.13,.12),uN),1.);return;}
+ ivec2 c=ivec2(floor(p)); vec2 f=fract(p); vec4 s=S(c); int t=int(s.r*255.+.5); vec3 L=texture(uL,vec2(sc.x,1.-sc.y)).rgb; L=L*L*6.;
+ vec3 am=mix(vec3(1.03,.98,.92),vec3(.36,.39,.60),uN); vec3 B=bg(clamp(sc,0.,1.),as); vec3 col=B+L*(.10+.20*uN);
+ // 上に どれくらい つもっているか → 山の 表面は あかるく、中は くらい
+ float oc=0.; for(int i=1;i<=4;i++){int k=i*i-(i>2?2:0);oc+=thin(ty(c+ivec2(0,-k)))?1.:0.;oc+=thin(ty(c+ivec2(-k,-k)))?1.:0.;oc+=thin(ty(c+ivec2(k/2,-k)))?.5:0.;} float ao=.62+.44*smoothstep(0.,8.,oc);
+ float bv=1.+dot(f-.5,vec2(-.09,-.14)); vec3 b=mix(uC1[t],uC2[t],s.g); vec3 li=am*ao+L*.85; float tw=fract(s.g*7.+uT*.23);
+ int up=ty(c+ivec2(0,-1)),lf=ty(c+ivec2(-1,0)),rt=ty(c+ivec2(1,0)),dn=ty(c+ivec2(0,1));
+ if(t==0){}
+ else if(t==2||t==26){ // みず・スライム
+  float sf=(up!=t&&thin(up))?1.:0.; vec2 rf=vec2(sin(p.y*.35+uT*2.4)*.006,sin(p.x*.22+uT*1.9)*.004); vec3 bb=bg(clamp(sc+rf+vec2(0,.02),0.,1.),as); float dep=1.-smoothstep(0.,8.,oc)*.35; float wv=ns(vec2(p.x*.09+uT*.35,p.y*.16-uT*.12))*.5+ns(vec2(p.x*.2-uT*.5,p.y*.3))*.5;
+  vec3 w=mix(uC1[t],uC2[t],.35+wv*.5)*(am*(.72+.36*wv)+L*.8); col=mix(bb*.8,w,t==2?.90*dep:.86); col+=sf*mix(.32,.13,uN)*vec3(.9,1.,1.)+smoothstep(.70,.86,wv)*.16*am; if(t==2){float q2=s.b*255./30.;col+=vec3(.55,.85,1.)*q2*q2*1.5;} else col+=.22*am*step(.965,s.g); }
+ else if(t==3){ float l=s.b*255./88.; vec3 fc=mix(vec3(.95,.16,.03),vec3(1.,.78,.22),clamp(l*1.5-.15+s.g*.3,0.,1.)); fc=mix(fc,vec3(1.,.97,.80),smoothstep(.72,1.,l)); col=mix(col,fc*1.15,smoothstep(0.,.22,l)*.93); }
+ else if(t==7){ col=vec3(1.); }
+ else if(t==10||t==19){ float de=0.; for(int y=-3;y<=3;y+=2)for(int x=-3;x<=3;x+=2)de+=ty(c+ivec2(x,y))==t?1.:0.; vec3 g=mix(uC1[t],uC2[t],t==19?smoothstep(6.,0.,oc)*.7:.2)*(am*1.02+L*.6); col=mix(col,g,(t==19?.55:.22)+de/16.*(t==19?.42:.42)); }
+ else if(t==9||t==11){ // ガラス・こおり
+  float ed=(up!=t?1.:0.)+(lf!=t?.7:0.)+(rt!=t?.35:0.)+(dn!=t?.35:0.); vec3 bb=bg(clamp(sc+vec2(.02,-.01),0.,1.),as); float gl=smoothstep(.86,1.,sin((p.x+p.y)*.16+s.g*.4)*.5+.5); col=mix(bb,b*(am+L*.9),t==9?.42:.66)+ed*.20*(am+L)+gl*.20*am; }
+ else if(t==15){ float n=ns(vec2(p.x*.16,p.y*.16-uT*.22)+s.g*.35)*.65+ns(p*.42+uT*.3)*.35; vec3 lv=mix(vec3(.42,.05,.03),vec3(1.,.36,.05),smoothstep(.22,.55,n)); lv=mix(lv,vec3(1.,.88,.35),smoothstep(.56,.80,n)); if(up!=15&&thin(up))lv+=.25; col=lv*1.12; }
+ else if(t==13){ b=s.b>0.?vec3(1.,.86,.25):mix(vec3(1.),hue(s.g*.42+.72),.62); col=b*(am*1.02+L*.9)*bv; }
+ else if(t==22||t==23){ float hh=t==22?fract(p.x*.012+p.y*.016-uT*.13+s.g*.1):.0; vec3 rc=t==22?mix(vec3(1.),hue(hh),.68):(s.g<.18?hue(s.g*5.):b); col=rc*(li*.92+(t==22?.20:.0))*bv; col+=step(.988,tw)*.6; }
+ else if(t==25){ col=b*(1.05+.35*sin(uT*4.+s.g*40.)); }
+ else if(t==28){ float bl=.5+.5*sin(s.b*6.283*3.); col=mix(vec3(.24,.22,.10),vec3(1.,1.,.62),bl*bl); }
+ else if(t==29){ vec3 sc2=mix(hue(s.g),vec3(1.),smoothstep(.55,1.,s.b)); col+=sc2*s.b*1.7; }
+ else if(t==27){ col=vec3(.03,.01,.07); }
+ else { col=b*li*bv; float ed=thin(up)?1.:0.;
+  if(t==4){}
+  else if(t==16){ col+=smoothstep(.80,1.,ns(p*.13+3.)+ns(p*.4)*.35-.15)*.35*(am+L)+ed*.10; }
+  else if(t==20){ col*=1.+.10*sin(p.x*.9)*sin(p.y*.9); }
+  else if(t==21){ vec2 fc=floor(p*.5); float tk=h1(fc); col=mix(bg(clamp(sc+vec2(tk-.5,.5-tk)*.12,0.,1.),as),b*1.1*(am+L),.62)*(.80+.5*tk)*(.75+.25*ao); col+=step(.972,fract(tk*13.+uT*.35))*1.0; }
+  else if(t==18){ float r0=floor(p.y/4.); float mx=mod(p.x+mod(r0,2.)*4.,8.); if(mod(p.y,4.)<1.||mx<1.)col=mix(col,vec3(.80,.70,.58)*li,.65); }
+  else if(t==5){ float n=ns(p*.17)*.6+ns(p*.5)*.4; col*=.72+.56*n; col+=ed*.12*am; }
+  else if(t==12){ col*=.84+.32*ns(p*vec2(.5,.16)); col+=ed*.10*am; }
+  else if(t==17){ col+=L*.1+ed*.1+vec3(.10,.17,.30)*(.6+.4*sin(uT*3.+p.y*.3)); }
+  else if(t==6){ col+=step(.985,tw)*.4; col=mix(col,col*vec3(.80,.90,1.10),1.-ao*.9); }
+  else if(t==24){ float a2=thin(dn)?.22:0.; col+=a2*vec3(.8,.7,1.)*am; }
+  else if(t==1){ col+=step(.992,tw)*.28*am; } }
+ col=mix(col,vec3(.012,.004,.03),dark)+ring; col+=uShake.z; float vg=smoothstep(1.35,.45,length((v-.5)*vec2(1.,1.1)))*.14+.86; col*=vg; o=vec4(pow(clamp(col,0.,1.),vec3(1.)),1.); }`;
+  const sh = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); return q; };
+  const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(P, 0, 'p'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); gl.useProgram(P);
+  const U = n => gl.getUniformLocation(P, n), u = {}; for (const n of ['uS', 'uL', 'uWH', 'uPx', 'uT', 'uN', 'uFlip', 'uC1', 'uC2', 'uH', 'uShake']) u[n] = U(n);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform1i(u.uS, 0); gl.uniform1i(u.uL, 1);
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255), c1 = new Float32Array(96), c2 = new Float32Array(96), EM = new Float32Array(96), TR = new Float32Array(32).fill(.84);
+  DATA.forEach((d, i) => { if (!d) return; c1.set(rgb(d.c[0]), i * 3); c2.set(rgb(d.c[1]), i * 3); if (d.e) EM.set(d.e, i * 3); }); for (let i = 0; i < 32; i++) if (airy[i]) TR[i] = .9965; for (const [t, v] of [[M.WATER, .982], [M.GLASS, .99], [M.ICE, .985], [M.DIA, .97], [M.SLIME, .96], [M.CLOUD, .985], [M.FLOWER, .95]]) TR[t] = v; gl.uniform3fv(u.uC1, c1); gl.uniform3fv(u.uC2, c2);
+  const mk = (unit, f) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }; mk(0, gl.NEAREST); mk(1, gl.LINEAR);
+  let W = 0, H = 0, buf, LW, LH, E, Tr, La, Lb, out;
+  const hueC = h => [0, .667, .333].map(o => Math.max(0, Math.min(1, Math.abs(((h + o) % 1) * 6 - 3) - 1)));
+  const draw = (w, T, night, flip, shake) => {
+    if (w.W !== W || w.H !== H) { W = w.W; H = w.H; buf = new Uint8Array(W * H * 4); LW = Math.ceil(W / 4); LH = Math.ceil(H / 4); E = new Float32Array(LW * LH * 3); Tr = new Float32Array(LW * LH); La = new Float32Array(LW * LH * 3); Lb = new Float32Array(LW * LH * 3); out = new Uint8Array(LW * LH * 4); gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LW, LH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
+    const { T: t, S, A } = w; for (let i = 0, o = 0; i < t.length; i++, o += 4) { buf[o] = t[i]; buf[o + 1] = S[i]; buf[o + 2] = A[i]; }
+    for (const p of w.parts) { const x = p.x | 0, y = p.y | 0; if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x, o = i * 4; if (p.k === 1) { if (!airy[t[i]]) continue; buf[o] = M.SPARK; buf[o + 1] = p.s; buf[o + 2] = 255 * Math.min(1, p.l / p.L * 1.3); } else if (p.k === 2) { buf[o] = M.SPARK; buf[o + 1] = 30; buf[o + 2] = 255; } else { buf[o] = p.t; buf[o + 1] = p.s; buf[o + 2] = p.a; } }
+    // ひかりの ひろがり
+    E.fill(0); for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const k = y * LW + x; let s = 0, n = 0, r = 0, g = 0, b = 0; for (let b2 = 0; b2 < 4; b2++) { const Y = y * 4 + b2; if (Y >= H) break; for (let a = 0; a < 4; a++) { const X = x * 4 + a; if (X >= W) break; const o = (Y * W + X) * 4, q = buf[o]; n++; s += TR[q]; if (!q) continue; const e = q * 3; let m = 1; if (q === M.SPARK) { const c = hueC(buf[o + 1] / 255), v = buf[o + 2] / 255 * 1.9; r += c[0] * v + v * .15; g += c[1] * v + v * .15; b += c[2] * v + v * .15; continue; } if (q === M.WATER) { const v = (buf[o + 2] / 30) ** 2; if (v) { r += v * .5; g += v * .9; b += v * 1.4; } continue; } if (q === M.BUG) { const v = .5 + .5 * Math.sin(buf[o + 2] / 255 * 18.85); m = v * v; } else if (q === M.RAIN) { const c = hueC((((X * .012 + Y * .016 - T * .13) % 1) + 1) % 1); r += c[0] * .3; g += c[1] * .3; b += c[2] * .3; continue; } r += EM[e] * m; g += EM[e + 1] * m; b += EM[e + 2] * m; } } Tr[k] = s / n; E[k * 3] = r / 16; E[k * 3 + 1] = g / 16; E[k * 3 + 2] = b / 16; }
+    for (let it = 0; it < 8; it++) { for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const k = y * LW + x, l = (x ? k - 1 : k) * 3, r = (x < LW - 1 ? k + 1 : k) * 3, a = (y ? k - LW : k) * 3, d = (y < LH - 1 ? k + LW : k) * 3, m = Tr[k] * .25, o = k * 3; Lb[o] = E[o] * .22 + (La[l] + La[r] + La[a] + La[d]) * m; Lb[o + 1] = E[o + 1] * .22 + (La[l + 1] + La[r + 1] + La[a + 1] + La[d + 1]) * m; Lb[o + 2] = E[o + 2] * .22 + (La[l + 2] + La[r + 2] + La[a + 2] + La[d + 2]) * m; } const q = La; La = Lb; Lb = q; }
+    for (let k = 0; k < LW * LH; k++) for (let c = 0; c < 3; c++) out[k * 4 + c] = Math.min(255, Math.sqrt(La[k * 3 + c] / (1 + La[k * 3 + c] * .16) / 6) * 255);
+    gl.activeTexture(gl.TEXTURE0); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf); gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LW, LH, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    const hs = new Float32Array(16); w.holes.forEach((h, i) => i < 4 && hs.set([h.x + .5, h.y + .5, h.r * (1 + h.n / 1500), 0], i * 4)); gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(u.uWH, W, H); gl.uniform2f(u.uPx, canvas.width, canvas.height); gl.uniform1f(u.uT, T % 600); gl.uniform1f(u.uN, night); gl.uniform1f(u.uFlip, flip); gl.uniform4fv(u.uH, hs); gl.uniform3fv(u.uShake, shake); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  return { draw, gl };
+};
+/* =====================================================================
+   4. おと（すべて その場で合成）
+   ===================================================================== */
+const Snd = (() => {
+  let ac = null, out, rev, pour, pourF, fire, wat, nb, mute = false; const last = {};
+  const start = () => {
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); out = ac.createGain(); out.gain.value = mute ? 0 : .75; const cp = ac.createDynamicsCompressor(); out.connect(cp); cp.connect(ac.destination);
+    const ir = ac.createBuffer(2, ac.sampleRate * 1.8, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } rev = ac.createConvolver(); rev.buffer = ir; const g = ac.createGain(); g.gain.value = .25; rev.connect(g); g.connect(out);
+    nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .35);
+    const loop = (ty, f, q) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; fl.type = ty; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); s.start(); return [g, fl]; };[pour, pourF] = loop('bandpass', 3000, .7);[fire] = loop('bandpass', 420, .6);[wat] = loop('bandpass', 760, 1.1);
+  };
+  const gate = (k, s) => { if (!ac || ac.state !== 'running') return false; if (ac.currentTime - (last[k] ?? -9) < s) return false; last[k] = ac.currentTime; return true; };
+  const note = (f, t = 0, v = .1, len = .8, type = 'sine', f2 = 0) => { if (!ac) return; const T = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + len); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .006); g.gain.exponentialRampToValueAtTime(.0001, T + len); o.connect(g); g.connect(out); g.connect(rev); o.start(T); o.stop(T + len); };
+  const noise = (f, v, len, type = 'lowpass', f2 = 0) => { const T = ac.currentTime, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; fl.type = type; fl.frequency.setValueAtTime(f, T); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, T + len); g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(.0001, T + len); s.connect(fl); fl.connect(g); g.connect(out); g.connect(rev); s.start(T, Math.random()); s.stop(T + len); };
+  const P = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+  return {
+    start, set mute(v) { mute = v; if (ac) out.gain.setTargetAtTime(v ? 0 : .75, ac.currentTime, .03); }, tap() { note(880, 0, .05, .09, 'triangle'); }, found() { [0, 2, 4, 5, 7].forEach((k, i) => note(P[k], i * .08, .12, 1.3)); }, all() { [0, 2, 4, 5, 4, 5, 7].forEach((k, i) => note(P[k], i * .16, .13, 1.6)); },
+    ev(k, v) {
+      if (k === 'boom' && gate(k, .09)) { noise(900, .7, .9, 'lowpass', 60); note(90, 0, .5, .5, 'sine', 32); } if (k === 'bolt' && gate(k, .1)) { noise(6000, .4, .5, 'highpass', 500); noise(300, .5, 1.3, 'lowpass', 60); note(1700, 0, .06, .12, 'sawtooth', 200); } if (k === 'hiss' && gate(k, .12)) noise(5200, .06, .25, 'highpass'); if (k === 'grow' && gate(k, .16)) note(P[Math.random() * 8 | 0] / 2, 0, .03, .3); if (k === 'flower' && gate(k, .12)) note(P[Math.random() * 8 | 0], 0, .07, .8);
+      if (k === 'launch' && gate(k, .1)) note(500, 0, .05, .7, 'sine', 1900); if (k === 'burst' && gate(k, .08)) { noise(2200, .32, .5, 'lowpass', 200); for (let i = 0; i < 6; i++) note(2000 + Math.random() * 2500, .15 + Math.random() * .5, .012, .08); } if (k === 'hole' && gate(k, .3)) note(300, 0, .16, 1.6, 'sine', 45);
+    },
+    frame(t, on, fireN) { if (!ac || ac.state !== 'running') return; const T = ac.currentTime, k = Lab.K[t], M = Lab.M, w = t === M.WATER || t === M.LAVA || t === M.SLIME; pour.gain.setTargetAtTime(on && !w && t && t !== M.BOLT && t !== M.FIRE && t !== M.HOLE ? .11 : 0, T, .05); pourF.frequency.setTargetAtTime(k === 4 ? 1100 : t === M.SNOW ? 5200 : t === M.MUD ? 900 : 3200, T, .05); wat.gain.setTargetAtTime(on && w ? .22 : 0, T, .06); fire.gain.setTargetAtTime(Math.min(.2, Math.sqrt(fireN) * .011), T, .15); }, sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => { }); }
+  };
+})();
+
+/* =====================================================================
+   5. あそび
+   ===================================================================== */
+{
+  const $ = i => document.getElementById(i), svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`, { M, K, World } = Lab, cv = $('cv'); let V = null; try { V = View(cv); } catch (e) { console.error(e); }
+  if (!V) document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>このゲームには WebGL2 が ひつようです。<br>べつの ブラウザか、あたらしい 端末で ひらいてみてね。</p></div>');
+  else {
+    const KEY = 'suna-lab', BASE = [M.SAND, M.WATER, M.FIRE, M.SEED, M.ROCK, M.SNOW, M.BOLT], ALL = DATA.filter(d => d && d.name); let save = { f: [], mute: false, night: false, seen: 0 }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { } const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
+    const have = t => BASE.includes(t) || save.f.includes(DATA[t].k), count = () => ALL.filter(d => have(d.t)).length; Snd.mute = save.mute;
+    let w = null, tool = M.SAND, size = 4, night = save.night ? 1 : 0, T = 0, acc = 0, flip = 0, shake = [0, 0, 0], undo = [], fresh = new Set(), queue = [], showing = 0, hintI = -1, hurry = 0, seenHint = 0; const ptr = new Map();
+
+    // ---- 小びん ----
+    const jar = (c, d, un) => {
+      const W = 88, H = 108; c.width = W; c.height = H; const g = c.getContext('2d'); const body = () => { g.beginPath(); g.moveTo(26, 20); g.lineTo(26, 31); g.quadraticCurveTo(8, 36, 8, 54); g.lineTo(8, 88); g.quadraticCurveTo(8, 103, 24, 103); g.lineTo(64, 103); g.quadraticCurveTo(80, 103, 80, 88); g.lineTo(80, 54); g.quadraticCurveTo(80, 36, 62, 31); g.lineTo(62, 20); g.closePath(); };
+      g.fillStyle = un ? '#cdbba6' : '#a86a3a'; g.beginPath(); g.roundRect ? g.roundRect(27, 5, 34, 18, 5) : g.rect(27, 5, 34, 18); g.fill(); body(); g.fillStyle = un ? '#e6dac9' : '#eaf7f8'; g.fill(); g.save(); g.clip();
+      if (!un) { let s = d.t * 7919; const r = () => (s = s * 16807 % 2147483647) / 2147483647, [a, b] = d.c.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16))), liq = K[d.t] === 2, top = d.t === M.FLOAT ? -1 : 1, sp = [M.CLOUD, M.STEAM, M.BUG, M.STAR, M.FIRE, M.BOLT, M.HOLE].includes(d.t); if (sp) { g.fillStyle = d.t === M.CLOUD || d.t === M.STEAM ? '#8fb7d6' : '#2f2a55'; g.fillRect(0, 0, W, H); } r();
+        for (let y = 24; y < 104; y += 4) for (let x = 8; x < 80; x += 4) { const e = 52 + Math.sin(x * .055 + d.t) * (liq ? 1 : 6) + (liq ? 0 : r() * 4); if (!sp && (top > 0 ? y < e : y > 128 - e)) continue; if (sp && Math.hypot((x - 44) / 30, (y - 66) / 28) > .55 + r() * .5) continue; if (d.t === M.BUG && r() < .8) continue; if (d.t === M.STAR && r() < .45) continue; if (d.t === M.BOLT && Math.abs(x - 44 - (y < 58 ? 62 - y : y < 68 ? (y - 63) * 2.6 : 78 - y) * .75) > 4 || y < 40 || y > 94) continue; if (d.t === M.HOLE && Math.hypot(x - 44, y - 66) < 15) { g.fillStyle = '#04020a'; g.fillRect(x, y, 4, 4); continue; } let q = r(); if (d.t === M.PLANT) q = (x * 7 + y) % 13 / 13; g.fillStyle = d.t === M.RAIN ? `hsl(${x * 3.4 + y * 2} 90% 70%)` : `rgb(${a.map((v, i) => v + (b[i] - v) * q | 0)})`; g.fillRect(x, y, 4, 4); } }
+      g.restore(); if (un) { g.fillStyle = '#a38f7d'; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.fillText('?', 44, 86); } body(); g.lineWidth = 4; g.strokeStyle = un ? '#bba791' : 'rgba(59,35,20,.72)'; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(18, 58); g.lineTo(18, 84); g.stroke();
+    };
+    const pick = t => { tool = t; $('tErase').classList.toggle('on', t === 0); for (const b of $('jars').children) { const on = +b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on) { b.classList.remove('new'); fresh.delete(t); } } };
+    const shelf = () => { const sl = $('jars').scrollLeft; $('jars').innerHTML = ''; for (const d of ALL) if (have(d.t)) { const b = document.createElement('button'); b.className = 'jar' + (fresh.has(d.t) ? ' new' : ''); b.dataset.t = d.t; b.innerHTML = `<canvas></canvas><span>${d.name}</span>`; jar(b.firstChild, d); b.onclick = () => { Snd.start(); Snd.tap(); pick(d.t); }; $('jars').append(b); } $('jars').scrollLeft = sl; pick(tool); top(); };
+    const top = () => { $('bBook').innerHTML = svg('book') + `${count()}/${ALL.length}`; $('bHint').innerHTML = svg('hint'); $('bHint').hidden = count() === ALL.length; $('bDay').innerHTML = svg(save.night ? 'sun' : 'moon'); $('bSnd').innerHTML = svg(save.mute ? 'mute' : 'snd'); };
+    const tip = (t, s = 6) => { $('hint').innerHTML = t; $('hint').classList.toggle('off', !t || showing > 0); clearTimeout(tip.h); if (t) tip.h = setTimeout(() => $('hint').classList.add('off'), s * 1000); };
+    const parents = d => d.how.split(' ＋ ').map(n => ALL.find(e => e.name === n)), can = () => ALL.filter(d => !have(d.t) && parents(d).every(p => have(p.t)));
+    const hint = () => { const c = can(); if (c.length) { hintI = (hintI + 1) % c.length; tip(c[hintI].hint, 7); } };
+    const book = () => { $('bkT').textContent = `ずかん ${count()}/${ALL.length}`; $('bkX').innerHTML = svg('close'); const c = can(); $('cards').innerHTML = ALL.map(d => have(d.t) ? `<div class="cd"><canvas data-t="${d.t}"></canvas><div><h3>${d.name}</h3>${d.how ? `<p class="rc">${d.how}</p>` : ''}<p>${d.does}</p><p>${d.fact}</p></div></div>` : `<div class="cd un"><canvas data-t="${d.t}" data-u="1"></canvas><div><h3>？？？</h3><p>${c.includes(d) ? d.hint : 'ほかの すなを 見つけると、ヒントが 出るよ'}</p></div></div>`).join(''); for (const e of $('cards').querySelectorAll('canvas')) jar(e, DATA[e.dataset.t], e.dataset.u); $('book').hidden = false; $('bkX').focus({ preventScroll: true }); };
+
+    // ---- はっけん ----
+    const next = () => { if (showing > 0 || !queue.length) return; const d = queue.shift(); $('found').innerHTML = `<canvas></canvas><div><small>あたらしい すなを はっけん！</small><b>${d.name}</b><span>${d.how}。${d.does}</span></div>`; jar($('found').querySelector('canvas'), d); $('found').hidden = true; void $('found').offsetWidth; $('found').hidden = false; $('hint').classList.add('off'); showing = queue.length ? 2.4 : 4.6; Snd.found(); if (count() === ALL.length && !queue.length) { showing = 9; $('found').querySelector('small').textContent = 'ぜんぶ 見つけた！ すなはかせ だ！'; Snd.all(); } };
+    const onFind = (t, x, y) => { const d = DATA[t]; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, v = 1.2 + Math.random() * 1.2; w.spark(x, y, Math.cos(a) * v, Math.sin(a) * v, 30 + Math.random() * 20, 34); } if (save.f.includes(d.k)) return; save.f.push(d.k); keep(); fresh.add(t); queue.push(d); shelf(); const b = [...$('jars').children].find(b => +b.dataset.t === t); if (b) $('jars').scrollTo({ left: b.offsetLeft - $('jars').clientWidth / 2, behavior: 'smooth' }); };
+    const onEvent = (k, x, y, v) => { Snd.ev(k, v); if (k === 'boom') shake = [(Math.random() - .5) * 10, (Math.random() - .5) * 10, .12]; if (k === 'bolt') shake = [(Math.random() - .5) * 5, 3, .30]; if (k === 'burst') shake[2] = Math.max(shake[2], .04); };
+
+    // ---- はこの 大きさ ----
+    const scene = () => { // さいしょの けしき
+      const { W, H } = w, cx = W * .68 | 0, by = H * .80 | 0; w.found = new Set(ALL.filter(d => have(d.t)).map(d => d.t)); const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) w.put(y * W + x, t); };
+      for (let x = 0; x < W; x++) { const h = H * (.10 + .035 * Math.sin(x * .035 + 1) + .02 * Math.sin(x * .09)); for (let y = H - 1; y > H - h; y--) set(x, y, M.SAND); }
+      const R = Math.min(26, W * .15) | 0; for (let y = 0; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y * 1.25); if (d < R && d > R - 4) set(cx + x, by + y - 10, M.ROCK); else if (d <= R - 4 && y > 3) set(cx + x, by + y - 10, M.WATER); }
+      for (let i = 0; i < 7; i++) set(W * (.12 + i * .05) | 0, H * .82 | 0, M.SEED);
+    };
+    const fit = () => { const r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return; const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); const c = Math.max(2, Math.sqrt(r.width * r.height / 62000)), W = Math.max(60, Math.round(r.width / c)), H = Math.max(60, Math.round(r.height / c)); if (!w) { w = new World(W, H); w.onFind = onFind; w.onEvent = onEvent; scene(); } else { w.resize(W, H); undo = []; } };
+    new ResizeObserver(fit).observe($('stage')); fit();
+
+    // ---- どうぐ ----
+    const SZ = [[2, 7], [4, 13], [8, 21]]; const sizeB = () => { const s = SZ.find(s => s[0] === size); $('tSize').innerHTML = `<i class="dot" style="width:${s[1]}px;height:${s[1]}px"></i><span>ふとさ</span>`; }; sizeB();
+    $('tErase').innerHTML = svg('erase') + '<span>けす</span>'; $('tFlip').innerHTML = svg('flip') + '<span>さかさま</span>'; $('tUndo').innerHTML = svg('undo') + '<span>もどす</span>'; $('tClear').innerHTML = svg('trash') + '<span>からっぽ</span>'; $('tClear').setAttribute('aria-label', 'ぜんぶ けす'); $('tFlip').setAttribute('aria-label', 'はこを さかさまに する');
+    const mark = () => { undo.push(w.snap()); if (undo.length > 8) undo.shift(); }, on = (i, f) => $(i).onclick = () => { Snd.start(); Snd.tap(); f(); };
+    on('tErase', () => pick(tool === 0 ? M.SAND : 0)); on('tSize', () => { size = SZ[(SZ.findIndex(s => s[0] === size) + 1) % 3][0]; sizeB(); }); on('tFlip', () => { if (!flip) { mark(); flip = .001; } }); on('tUndo', () => { if (undo.length) w.restore(undo.pop()); }); on('tClear', () => { mark(); w.clear(); });
+    on('bBook', book); on('bkX', () => { $('book').hidden = true; }); on('bHint', hint); on('bDay', () => { save.night = !save.night; keep(); top(); }); on('bSnd', () => { save.mute = !save.mute; Snd.mute = save.mute; keep(); top(); }); on('found', () => { showing = 0; $('found').hidden = true; next(); });
+    addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if (k === 'escape') $('book').hidden = true; else if (k === 'z') $('tUndo').click(); else if (k === 'f') $('tFlip').click(); else if (k === 'e') $('tErase').click(); else if (k === 'n') $('bDay').click(); });
+
+    // ---- ゆび（なんぼんでも） ----
+    const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * w.W, (e.clientY - r.top) / r.height * w.H]; };
+    cv.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); Snd.start(); try { cv.setPointerCapture(e.pointerId); } catch (_) { } if (!ptr.size) mark(); const [x, y] = at(e); ptr.set(e.pointerId, { x, y, px: x, py: y, n: 0 }); if (!seenHint) { seenHint = 1; tip(''); } hurry = 0; });
+    cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (p) [p.x, p.y] = at(e); }); for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, e => ptr.delete(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('visibilitychange', () => { ptr.clear(); Snd.sleep(document.hidden); }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
+    const pour = () => { for (const p of ptr.values()) { if (tool === M.BOLT || tool === M.HOLE) { if (p.n++ % 16 === 0) w.pour(tool, p.x, p.y, 0); p.px = p.x; p.py = p.y; continue; } const d = Math.hypot(p.x - p.px, p.y - p.py), n = Math.max(1, Math.ceil(d / Math.max(2, size * .7))); for (let i = 1; i <= n; i++) w.pour(tool, p.px + (p.x - p.px) * i / n, p.py + (p.y - p.py) * i / n, size); p.px = p.x; p.py = p.y; } };
+
+    let last = 0, fireN = 0, ft = 0;
+    const step = dt => { T += dt; night += ((save.night ? 1 : 0) - night) * Math.min(1, dt * 3.5); shake = shake.map((v, i) => i < 2 ? -v * Math.exp(-dt * 11) : v * Math.exp(-dt * 13)); if (flip) { flip += dt * 4.6; if (flip >= Math.PI) { flip = 0; w.flip(); } } else { acc = Math.min(acc + dt * 60, 3); while (acc >= 1) { if (ptr.size) pour(); w.step(); w.step(); w.step(); acc--; } } if (showing > 0 && (showing -= dt) <= 0) { $('found').hidden = true; } next(); if ((ft -= dt) < 0) { ft = .2; fireN = 0; for (let i = 0; i < w.n; i += 3) if (w.T[i] === M.FIRE || w.T[i] === M.LAVA) fireN++; } if ((hurry += dt) > 45 && can().length) { hurry = 0; hint(); } Snd.frame(tool, ptr.size > 0, fireN); };
+    const draw = () => V.draw(w, T, night, flip, shake);
+    const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; step(dt); draw(); };
+    shelf(); tip('びんを えらんで、はこの 中を ゆびで なぞろう', 12); requestAnimationFrame(loop);
+    if (location.hash === '#test') window.__lab = { get w() { return w; }, step, draw, pick, V, save, hint }; // 自動テスト用の 入口
+  }
+}
+</script>
+</body>
+</html>
