@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>みずのみち</title>
+<meta name="claude:search" content="空に浮かぶ島の砂をゆびでほり、本物のように流れる水をかれた木までみちびく3D水路パズルゲーム。みずのみち。全10ステージと、自由に遊べるすなば。ほる・もる・ダム・ようがんを使う、水と砂のシミュレーションゲーム。">
+<style>
+:root { --ink: #0d3a47; --water: #128fb3; --sand: #e9a53f; --bloom: #f2648f; --paper: #fff; --line: rgba(13,58,71,.16); color-scheme: light; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd0ea; overscroll-behavior: none; }
+body { word-break: keep-all; overflow-wrap: anywhere; font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "M PLUS Rounded 1c", "Kosugi Maru", "Hiragino Sans", "Noto Sans CJK JP", system-ui, sans-serif; color: var(--ink); font-weight: 700; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; }
+[hidden] { display: none !important; }
+.ui { position: fixed; inset: 0; pointer-events: none; }
+.ui button { pointer-events: auto; }
+
+/* 遊んでいるときの 上の段 */
+.top { position: absolute; top: 10px; left: 10px; right: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px 8px; align-items: start; }
+.row { display: flex; gap: 8px; }
+.ib { width: 46px; height: 46px; border-radius: 15px; background: var(--paper); display: grid; place-items: center; box-shadow: 0 4px 0 rgba(13,58,71,.28); }
+.ib:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(13,58,71,.28); }
+.ib.on { background: var(--water); color: #fff; }
+.top h2 { margin: 11px 0 0; text-align: center; font-size: clamp(17px, 4.6vw, 26px); line-height: 1.15; color: #fff; paint-order: stroke; -webkit-text-stroke: 6px var(--ink); white-space: nowrap; }
+.top .row:nth-of-type(2) { justify-content: flex-end; }
+.goals { grid-column: 1 / -1; justify-self: center; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; background: var(--paper); border-radius: 13px; padding: 6px 12px; font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.goals span { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.goals svg { width: 16px; height: 16px; }
+.goals .ng { opacity: .42; text-decoration: line-through; }
+.goals .g { color: var(--bloom); } .goals .h { color: #b5531f; } .goals .s { color: #96650f; }
+
+/* 下の段：どうぐ */
+.bottom { position: absolute; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
+.tools { display: flex; gap: 6px; background: var(--paper); padding: 6px; border-radius: 22px; box-shadow: 0 5px 0 rgba(13,58,71,.28); }
+.tool { position: relative; min-width: 84px; height: 62px; border-radius: 17px; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 15px; overflow: hidden; padding: 0 8px; }
+.tool > * { position: relative; }
+.tool.on { background: var(--ink); color: #fff; }
+.tool .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--sand); opacity: .38; }
+.tool.on .fill { opacity: .75; }
+.free .tool { min-width: 56px; font-size: 12.5px; padding: 0 2px; white-space: nowrap; }
+.tip { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); width: max-content; max-width: min(92vw, 520px); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 17px; font-size: 16px; line-height: 1.5; text-align: center; transition: opacity .3s, transform .3s; }
+.tip.off { opacity: 0; transform: translate(-50%, 8px); }
+
+/* 木や 家の 上の しるし */
+.mk { position: absolute; left: 0; top: 0; width: 42px; height: 42px; margin: -21px 0 0 -21px; will-change: transform; }
+.mk svg { position: absolute; inset: 0; width: 42px; height: 42px; }
+.mk .ic { inset: 11px; width: 20px; height: 20px; stroke-width: 2.6; color: var(--water); }
+.mk.home .ic { color: #b5531f; }
+.mk .bg { fill: #fff; stroke: none; } .mk .tr { stroke: #d5e4e8; stroke-width: 4; } .mk .pr { stroke: var(--water); stroke-width: 4; stroke-dasharray: 107; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.mk.dry .ic { animation: call 1.6s ease-in-out infinite; }
+.mk.pop { transition: opacity .5s; opacity: 0; }
+@keyframes call { 50% { transform: translateY(-3px); } }
+
+/* タイトル */
+.title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: clamp(14px, 4vh, 40px) 14px calc(16px + env(safe-area-inset-bottom)); }
+.title h1 { margin: 0; font-size: clamp(50px, 14.5vmin, 118px); line-height: 1; letter-spacing: .02em; color: #fff; paint-order: stroke; -webkit-text-stroke: clamp(10px, 2.6vmin, 20px) var(--ink); display: flex; }
+.title h1 i { font-style: normal; } .title h1 i:nth-child(2) { translate: 0 .10em; } .title h1 i:nth-child(3) { translate: 0 .17em; } .title h1 i:nth-child(4) { translate: 0 .12em; } .title h1 i:nth-child(5) { translate: 0 .02em; }
+.title p { margin: 1.5em 0 0; text-align: center; font-size: clamp(14px, 2.4vmin, 19px); color: #fff; paint-order: stroke; -webkit-text-stroke: 5px var(--ink); }
+.panel { width: min(640px, 100%); display: grid; gap: 14px; justify-items: center; }
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; width: 100%; }
+.stages button { height: 64px; border-radius: 18px; background: var(--paper); box-shadow: 0 5px 0 rgba(13,58,71,.28); font-size: 23px; line-height: 1; display: grid; place-items: center; align-content: center; gap: 5px; }
+.stages button:active, .big:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(13,58,71,.28); }
+.stages .now { background: var(--water); color: #fff; }
+.st { display: flex; gap: 1px; } .st svg { width: 14px; height: 14px; stroke: none; fill: rgba(13,58,71,.17); } .st .y { fill: #f3b21b; } .now .st svg { fill: rgba(255,255,255,.35); } .now .st .y { fill: #ffd75a; }
+.big { height: 56px; padding: 0 26px; border-radius: 19px; background: var(--paper); box-shadow: 0 5px 0 rgba(13,58,71,.28); display: inline-flex; align-items: center; gap: 9px; font-size: 19px; white-space: nowrap; }
+.big.go { background: var(--water); color: #fff; box-shadow: 0 5px 0 #0a5f79; }
+
+/* けっか */
+.card { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(430px, calc(100% - 24px)); background: var(--paper); border-radius: 28px; padding: 20px 18px 20px; text-align: center; box-shadow: 0 8px 0 rgba(13,58,71,.28); animation: up .45s cubic-bezier(.2,1.3,.4,1); pointer-events: auto; }
+@keyframes up { from { transform: translate(-50%, 60px); opacity: 0; } }
+.card h3 { margin: 0 0 12px; font-size: 25px; line-height: 1.25; }
+.card ul { list-style: none; margin: 0 auto 17px; padding: 0; width: max-content; max-width: 100%; display: grid; gap: 7px; text-align: left; font-size: 16px; }
+.card li { display: flex; gap: 9px; align-items: center; } .card li svg { width: 27px; height: 27px; stroke: none; fill: #d8e3e6; } .card li.y svg { fill: #f3b21b; animation: pop .5s cubic-bezier(.2,1.8,.4,1) backwards; } .card li:not(.y) { color: #6b868e; }
+.card li:nth-child(1) svg { animation-delay: .25s } .card li:nth-child(2) svg { animation-delay: .45s } .card li:nth-child(3) svg { animation-delay: .65s }
+@keyframes pop { from { transform: scale(0) rotate(-60deg); } }
+.card .row { justify-content: center; flex-wrap: wrap; gap: 10px; } .card .big { padding: 0 20px; font-size: 18px; }
+.err { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #fff; font-size: 18px; line-height: 1.7; }
+
+@media (max-width: 480px) { .mk svg { width: 34px; height: 34px; inset: 4px; } .mk .ic { inset: 13px; width: 16px; height: 16px; } .ib { width: 42px; height: 42px; border-radius: 14px; } .row { gap: 6px; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .title { padding: 8px 14px 10px; } .title p { display: none; } .title h1 { font-size: 46px; }
+  .stages { grid-template-columns: repeat(10, 1fr); } .stages button { height: 50px; font-size: 18px; } .stages .st svg { width: 9px; height: 9px; } .panel { width: 100%; gap: 9px; } .title .big { height: 44px; font-size: 16px; }
+  .top h2 { display: none; } .goals { grid-row: 1; grid-column: 2; margin-top: 8px; } .bottom { justify-content: flex-end; left: auto; } .tool { height: 52px; } .tip { bottom: auto; top: 66px; } .card { bottom: 8px; padding: 12px; } .card ul { margin-bottom: 10px; gap: 3px; font-size: 14px; } .card h3 { margin-bottom: 6px; font-size: 20px; }
+}
+@media (min-width: 760px) and (min-height: 600px) { .tool { min-width: 104px; height: 70px; font-size: 17px; } .free .tool { min-width: 84px; font-size: 15px; } .goals { font-size: 15px; } .tip { bottom: 112px; font-size: 18px; } .ib { width: 52px; height: 52px; } }
+@media (prefers-reduced-motion: reduce) { .mk .ic, .card, .card li svg { animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="みずのみち ゲーム画面"></canvas>
+<div class="ui" id="marks" aria-hidden="true"></div>
+<div class="ui" id="play" hidden>
+  <div class="top">
+    <div class="row"><button class="ib" id="bList" aria-label="ステージを えらぶ"></button><button class="ib" id="bRetry" aria-label="さいしょから やりなおす"></button></div>
+    <h2 id="stName"></h2>
+    <div class="row"><button class="ib" id="bFF" aria-label="はやおくり"></button><button class="ib" id="bSnd" aria-label="おと"></button></div>
+    <div class="goals" id="goals"></div>
+  </div>
+  <div class="tip off" id="tip" role="status"></div>
+  <div class="bottom" id="bottom">
+    <button class="ib" id="bUndo" aria-label="ひとつ もどす"></button>
+    <div class="tools" id="tools"></div>
+    <button class="ib" id="bHint" aria-label="ヒントを みる"></button>
+  </div>
+</div>
+<div class="ui" id="titleUI">
+  <div class="title">
+    <div><h1 aria-label="みずのみち"><i>み</i><i>ず</i><i>の</i><i>み</i><i>ち</i></h1><p>砂を ほって、水を 木まで とどけよう</p></div>
+    <div class="panel"><div class="stages" id="stages"></div><button class="big" id="bFree"></button></div>
+  </div>
+</div>
+<div class="ui" id="result" hidden></div>
+<script>
+/* =====================================================================
+   1. せかいの計算（描画なし。Nodeでもそのまま動く）
+   水  : 局所慣性の浅水方程式（Bates 2010 / de Almeida 2012）を格子で解く
+   砂  : ほる・もる・安息角での くずれ
+   緑  : 水のしみこみ → ひろがり → 草がはえる
+   溶岩: ねばる流体。水にふれると岩になる
+   ===================================================================== */
+const Core = (() => {
+  const N = 128, NN = N * N;
+  const G = 4, DT = 0.07, SUB = 3, THETA = 0.86, FRIC = 0.012;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+
+  // ---- 地形づくりの部品 ----
+  const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vnoise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y); let u = x - xi, v = y - yi; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u) * (1 - v) + (hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u) * v;
+  };
+  const fbm = (x, y) => vnoise(x, y) * .55 + vnoise(x * 2.1 + 9, y * 2.1 + 4) * .3 + vnoise(x * 4.3 + 2, y * 4.3 + 7) * .15;
+  const bump = (x, z, cx, cz, r) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
+  const lineD = (x, z, pts) => { // おれ線までの距離
+    let best = 1e9;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az;
+      const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+      best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    }
+    return best;
+  };
+  const wall = (d, w) => Math.exp(-((d / w) ** 4));      // 角のある うね
+  const vale = (d, w) => Math.exp(-((d / w) ** 2));      // なだらかな 谷
+
+  class World {
+    constructor() {
+      const f = () => new Float32Array(NN);
+      this.b = f(); this.b0 = f(); this.d = f(); this.qx = f(); this.qz = f(); this.ox = f();
+      this.m = f(); this.g = f(); this.rock = f(); this.hard = f(); this.l = f(); this.foam = f();
+      this.vx = f(); this.vz = f(); this.H = f(); this.tmp = f(); this.nq = f(); this.k = f();
+      this.edge = new Float32Array(N * 4);
+      this.events = [];
+    }
+    load(st) {
+      for (const k of ['d', 'qx', 'qz', 'ox', 'm', 'g', 'rock', 'hard', 'l', 'foam', 'vx', 'vz']) this[k].fill(0);
+      this.st = st; this.time = 0; this.sand = st.sand || 0; this.dug = 0; this.sandCap = 2500; this.moved = 0;
+      this.springs = st.springs.map(s => ({ ...s })); this.vents = (st.vents || []).map(s => ({ ...s }));
+      this.goals = st.goals.map(g => ({ type: 'tree', need: 1.5, ...g, p: 0, done: false, burnt: false }));
+      this.houses = (st.houses || []).map(h => ({ ...h, wetT: 0, wet: false, burnt: false }));
+      this.lava = this.vents.length > 0; this.slumpT = 0; this.box = [1, 1, N - 2, N - 2]; this.events.length = 0;
+      for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+        const i = z * N + x;
+        this.b[i] = Math.max(1.5, st.h(x, z) + (fbm(x * .09 + (st.seed || 0), z * .09) - .5) * (st.rough ?? 1.1));
+        if (st.rock) { const r = st.rock(x, z); if (r > .5) { this.rock[i] = 1; this.hard[i] = 1; this.b[i] += (vnoise(x * .35, z * .35) - .3) * 1.6; } }
+      }
+      const pad = (o, r, hard) => { // 家や木の下は 平らにして ほれなくする
+        const h = this.at(this.b, o.x, o.z);
+        for (let z = Math.max(0, o.z - r - 3 | 0); z < Math.min(N, o.z + r + 4); z++) for (let x = Math.max(0, o.x - r - 3 | 0); x < Math.min(N, o.x + r + 4); x++) {
+          const D = Math.hypot(x - o.x, z - o.z), i = z * N + x, w = 1 - smooth(r, r + 3, D);
+          this.b[i] += (h - this.b[i]) * w; if (D < hard) this.hard[i] = 1;
+        }
+      };
+      this.houses.forEach(h => pad(h, 6, 7)); this.goals.forEach(g => { if (g.type === 'tree') pad(g, 2.5, 2.2); });
+      this.springs.forEach(s => pad(s, 2.5, 4));
+      for (let k = 0; k < 80; k++) this.slump();
+      this.b0.set(this.b);
+    }
+    at(a, x, z) {
+      x = clamp(x, 0, N - 1.001); z = clamp(z, 0, N - 1.001); const xi = x | 0, zi = z | 0, u = x - xi, v = z - zi, i = zi * N + xi;
+      return (a[i] * (1 - u) + a[i + 1] * u) * (1 - v) + (a[i + N] * (1 - u) + a[i + N + 1] * u) * v;
+    }
+    // ---- ほる・もる ----
+    // ほる: みぞの底が「なぞりはじめ」より高くならない → 川から なぞれば かならず水がついてくる
+    beginStroke(tool, x, z) {
+      this.snap = this.b.slice(); const h = this.at(this.snap, x, z);
+      this.stroke = { tool, x, z, tgt: tool === 'dig' ? h - 2 : h + 1.6, vol: 0, hold: 0 };
+      this.brush(x, z);
+    }
+    moveStroke(x, z) {
+      const s = this.stroke; if (!s) return; const D = Math.hypot(x - s.x, z - s.z), n = Math.floor(D);
+      if (n < 1) { if (++s.hold > 20) { s.tgt += s.tool === 'dig' ? -.05 : .05; } this.brush(s.x, s.z, .35); return; }
+      s.hold = 0; const dx = (x - s.x) / D, dz = (z - s.z) / D;
+      for (let k = 0; k < n; k++) {
+        s.x += dx; s.z += dz; const h = this.at(this.snap, s.x, s.z);
+        s.tgt = s.tool === 'dig' ? Math.min(s.tgt - .012, h - 2) : Math.max(s.tgt, h + 1.6);
+        this.brush(s.x, s.z);
+      }
+    }
+    endStroke() {
+      const s = this.stroke; if (!s) return null; this.stroke = null;
+      const delta = new Float32Array(NN); for (let i = 0; i < NN; i++) delta[i] = this.snap[i] - this.b[i];
+      this.snap = null; return { delta, tool: s.tool, vol: s.vol };
+    }
+    undo(u) {
+      this.moved -= u.vol;
+      for (let i = 0; i < NN; i++) if (!this.rock[i]) this.b[i] += u.delta[i];
+      if (u.tool === 'dig') { this.dug -= u.vol; this.sand = Math.max(0, this.sand - u.vol); } else this.sand = Math.min(this.sandCap, this.sand + u.vol);
+      this.box = [1, 1, N - 2, N - 2]; this.slumpT = 30;
+    }
+    brush(cx, cz, k = 1) {
+      const s = this.stroke, R = 4.3, dig = s.tool === 'dig', step = 1.15 * k; let vol = 0;
+      const x0 = Math.max(0, Math.ceil(cx - R)), x1 = Math.min(N - 1, Math.floor(cx + R)), z0 = Math.max(0, Math.ceil(cz - R)), z1 = Math.min(N - 1, Math.floor(cz + R));
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+        const r2 = ((x - cx) ** 2 + (z - cz) ** 2) / (R * R); if (r2 >= 1) continue;
+        const i = z * N + x; if (this.free && dig && this.rock[i]) this.rock[i] = this.hard[i] = 0; // すなばでは 岩も ほれる
+        if (this.hard[i] || this.rock[i] || this.l[i] > .3) continue;
+        const w = Math.min(1, 1.5 * (1 - r2));
+        if (dig) {
+          const t = Math.max(1, s.tgt + r2 * 1.5), dv = Math.min(this.b[i] - t, step * w); if (dv > 0) { this.b[i] -= dv; vol += dv; }
+        } else {
+          const t = s.tgt - r2 * 1.5, dv = Math.min(t - this.b[i], step * w, this.sand - vol); if (dv > 0) { this.b[i] += dv; vol += dv; }
+        }
+      }
+      s.vol += vol; this.brushed = vol; this.moved += vol;
+      if (dig) { this.dug += vol; this.sand = Math.min(this.sandCap, this.sand + vol); } else if (!this.free) this.sand -= vol;
+      const B = this.box, m = 10; if (this.slumpT <= 0) { B[0] = B[1] = N; B[2] = B[3] = 0; }
+      B[0] = Math.max(1, Math.min(B[0], x0 - m)); B[1] = Math.max(1, Math.min(B[1], z0 - m)); B[2] = Math.min(N - 2, Math.max(B[2], x1 + m)); B[3] = Math.min(N - 2, Math.max(B[3], z1 + m));
+      this.slumpT = 90;
+    }
+    slump() { // 急なところは くずれる
+      const { b, hard } = this, [x0, z0, x1, z1] = this.box, T = 1.05;
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+        const i = z * N + x; if (hard[i]) continue;
+        for (let k = 0; k < 2; k++) {
+          const j = k ? i + N : i + 1; if (hard[j]) continue; const s = b[i] - b[j];
+          if (s > T) { const a = (s - T) * .25; b[i] -= a; b[j] += a; } else if (s < -T) { const a = (-s - T) * .25; b[i] += a; b[j] -= a; }
+        }
+      }
+    }
+    // ---- 水 ----
+    water() {
+      const { b, l, d, qx, qz, H, ox, nq, k } = this, lava = this.lava;
+      if (lava) for (let i = 0; i < NN; i++) { ox[i] = b[i] + l[i]; H[i] = ox[i] + d[i]; } else for (let i = 0; i < NN; i++) H[i] = b[i] + d[i];
+      const bed = lava ? ox : b, side = (1 - THETA) * .5, gdt = G * DT, fr = G * DT * FRIC;
+      // 横向きの流れ qx[i] : セル i-1 → i
+      for (let z = 0; z < N; z++) {
+        const r = z * N;
+        for (let x = 1; x < N; x++) {
+          const i = r + x, j = i - 1; if (d[i] < 1e-4 && d[j] < 1e-4) { nq[i] = 0; continue; }
+          const a = H[j], c = H[i], hf = (a > c ? a : c) - (bed[j] > bed[i] ? bed[j] : bed[i]);
+          if (hf < 1e-3) { nq[i] = 0; continue; }
+          const q = qx[i], qb = THETA * q + side * ((x > 1 ? qx[j] : q) + (x < N - 1 ? qx[i + 1] : q));
+          let v = (qb - gdt * hf * (c - a)) / (1 + fr * (q < 0 ? -q : q) / (hf * hf) + .004);
+          const lim = hf * Math.min(4.2, 1.3 * Math.sqrt(G * hf) + .25); nq[i] = v > lim ? lim : v < -lim ? -lim : v;
+        }
+      }
+      qx.set(nq);
+      for (let z = 1; z < N; z++) {
+        const r = z * N;
+        for (let x = 0; x < N; x++) {
+          const i = r + x, j = i - N; if (d[i] < 1e-4 && d[j] < 1e-4) { nq[i] = 0; continue; }
+          const a = H[j], c = H[i], hf = (a > c ? a : c) - (bed[j] > bed[i] ? bed[j] : bed[i]);
+          if (hf < 1e-3) { nq[i] = 0; continue; }
+          const q = qz[i], qb = THETA * q + side * ((z > 1 ? qz[j] : q) + (z < N - 1 ? qz[i + N] : q));
+          let v = (qb - gdt * hf * (c - a)) / (1 + fr * (q < 0 ? -q : q) / (hf * hf) + .004);
+          const lim = hf * Math.min(4.2, 1.3 * Math.sqrt(G * hf) + .25); nq[i] = v > lim ? lim : v < -lim ? -lim : v;
+        }
+      }
+      for (let x = 0; x < N; x++) nq[x] = 0; qz.set(nq);
+      // 出ていく量が 水の量をこえないように ちぢめる
+      for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+        const i = z * N + x; if (d[i] <= 0) { k[i] = 0; continue; }
+        const L = x ? qx[i] : 0, R = x < N - 1 ? qx[i + 1] : 0, T = z ? qz[i] : 0, B = z < N - 1 ? qz[i + N] : 0;
+        const out = ((L < 0 ? -L : 0) + (R > 0 ? R : 0) + (T < 0 ? -T : 0) + (B > 0 ? B : 0)) * DT;
+        k[i] = out > d[i] ? d[i] / out : 1;
+      }
+      for (let z = 0; z < N; z++) for (let x = 1; x < N; x++) { const i = z * N + x, q = qx[i]; if (q) { const v = q * (q > 0 ? k[i - 1] : k[i]); qx[i] = v; d[i - 1] = Math.max(0, d[i - 1] - v * DT); d[i] += v * DT; } }
+      for (let i = N; i < NN; i++) { const q = qz[i]; if (q) { const v = q * (q > 0 ? k[i - N] : k[i]); qz[i] = v; d[i - N] -= v * DT; d[i] += v * DT; } }
+      // 島のふちからは 滝になって おちる
+      const E = this.edge;
+      const fall = (i, e) => { const h = d[i]; if (h > .002) { const q = Math.min(h * .8, h * Math.sqrt(G * h) * .7 * DT + .002); d[i] -= q; E[e] += (q / DT - E[e]) * .1; } else E[e] *= .95; };
+      for (let t = 0; t < N; t++) { fall(t, t); fall((N - 1) * N + t, N + t); fall(t * N, 2 * N + t); fall(t * N + N - 1, 3 * N + t); }
+      for (const s of this.springs) { const n = 21, a = s.q * DT / n; for (let z = -2; z <= 2; z++) for (let x = -2; x <= 2; x++) if (x * x + z * z < 6) d[(s.z + z | 0) * N + (s.x + x | 0)] += a; }
+    }
+    // ---- 緑・見た目用の速さ ----
+    life() {
+      const { b, d, m, g, rock, l, qx, qz, vx, vz, foam, tmp } = this; let green = 0, land = 0, flow = 0;
+      for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+        const i = z * N + x, h = d[i], me = m[i];
+        const a = x ? m[i - 1] : me, c = x < N - 1 ? m[i + 1] : me, e = z ? m[i - N] : me, f = z < N - 1 ? m[i + N] : me;
+        let v = me + (a + c + e + f - 4 * me) * .2 - me * .0062;
+        if (h > .02) { v += (1 - v) * .12; if (me < .9) d[i] = Math.max(0, h - .0012); } if (l[i] > .05) v = 0;
+        tmp[i] = v; if (h > 0 && h < .05) d[i] = Math.max(0, d[i] - .00012);
+        const tg = rock[i] || h > .5 ? 0 : smooth(.2, .5, v); g[i] += (tg - g[i]) * (tg > g[i] ? .008 : .02); if (l[i] > .05) g[i] = 0;
+        if (!rock[i]) { land++; green += g[i]; }
+        if (h > .01) {
+          const ih = 1 / (h + .06), ux = ((x ? qx[i] : 0) + (x < N - 1 ? qx[i + 1] : 0)) * .5 * ih, uz = ((z ? qz[i] : 0) + (z < N - 1 ? qz[i + N] : 0)) * .5 * ih;
+          vx[i] += (ux - vx[i]) * .2; vz[i] += (uz - vz[i]) * .2;
+          const sp = Math.hypot(vx[i], vz[i]); flow += sp * h;
+          const sl = Math.abs((x < N - 1 ? b[i + 1] : b[i]) - (x ? b[i - 1] : b[i])) + Math.abs((z < N - 1 ? b[i + N] : b[i]) - (z ? b[i - N] : b[i]));
+          foam[i] += (clamp((sp - 2.3) * .3 + (sl - 1.1) * .35 * Math.min(1, sp * .6), 0, 1) - foam[i]) * .08;
+        } else { vx[i] *= .9; vz[i] *= .9; foam[i] *= .9; }
+      }
+      m.set(tmp); this.green = green / land; this.flow = flow;
+    }
+    // ---- 溶岩 ----
+    lavaStep() {
+      const { b, l, d, rock, hard, tmp } = this;
+      for (const s of this.vents) for (let z = -2; z <= 2; z++) for (let x = -2; x <= 2; x++) if (x * x + z * z < 6) { const i = (s.z + z | 0) * N + (s.x + x | 0); l[i] += s.q / 21; if (d[i] > 0) d[i] = 0; }
+      tmp.set(l);
+      for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+        const i = z * N + x;
+        for (let t = 0; t < 2; t++) {
+          if (t ? z === N - 1 : x === N - 1) continue; const j = t ? i + N : i + 1; if (l[i] < .01 && l[j] < .01) continue;
+          const a = b[i] + l[i], c = b[j] + l[j], s = a > c ? i : j, h = l[s]; if (h < .12) continue; // うすい端は 止まる
+          const q = Math.min(Math.abs(a - c) * .24, h * .2, Math.abs(a - c) * h * h * .055); if (a > c) { tmp[i] -= q; tmp[j] += q; } else { tmp[j] -= q; tmp[i] += q; }
+        }
+      }
+      for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+        const i = z * N + x; let v = tmp[i]; if (v < 0) v = 0; l[i] = v; if (v < .02) continue;
+        if (!x || !z || x === N - 1 || z === N - 1) { l[i] = v * .9; continue; }
+        const w = Math.max(d[i], d[i - 1], d[i + 1], d[i - N], d[i + N]);
+        if (w > .06 && !this.vents.some(s => Math.hypot(s.x - x, s.z - z) < 5)) { // じゅっ！ → 岩になる
+          b[i] += v; l[i] = 0; rock[i] = 1; hard[i] = 1; d[i] = 0; this.g[i] = 0;
+          for (const j of [i - 1, i + 1, i - N, i + N]) d[j] = Math.max(0, d[j] - v * .12);
+          if (this.events.length < 60) this.events.push({ k: 'steam', x, z });
+        }
+      }
+    }
+    tick() { // 1/60秒ぶん
+      this.time += 1 / 60;
+      if (this.slumpT > 0) { this.slumpT--; this.slump(); }
+      for (let s = 0; s < SUB; s++) this.water();
+      if (this.lava) this.lavaStep();
+      this.life();
+      for (const o of this.goals) {
+        if (o.burnt) continue; let w = 0, lv = 0, mm = this.at(this.m, o.x, o.z);
+        for (let a = 0; a < 12; a++) for (const r of [2.5, 5]) { const x = o.x + Math.cos(a * .5236) * r, z = o.z + Math.sin(a * .5236) * r; w = Math.max(w, this.at(this.d, x, z)); if (this.lava) lv = Math.max(lv, this.at(this.l, x, z) * (r < 3 ? 1 : .4)); }
+        o.w = o.type === 'lotus' ? this.at(this.d, o.x, o.z) : w;
+        if (lv > .15) { o.burnt = true; o.p = 0; o.done = false; this.events.push({ k: 'burn', o }); continue; }
+        if (o.done) continue;
+        const ok = o.type === 'lotus' ? o.w >= o.need : w > .06 && mm > .35;
+        o.on = ok; o.p = clamp(o.p + (ok ? 1 / 300 : o.type === 'lotus' ? -1 / 500 : 0), 0, 1);
+        if (o.p >= 1) { o.done = true; this.events.push({ k: 'bloom', o }); }
+      }
+      for (const h of this.houses) {
+        if (h.burnt) continue; let w = 0, lv = 0;
+        for (let a = 0; a < 12; a++) { const x = h.x + Math.cos(a * .5236) * 4.5, z = h.z + Math.sin(a * .5236) * 4.5; w = Math.max(w, this.at(this.d, x, z)); if (this.lava) lv = Math.max(lv, this.at(this.l, x, z)); }
+        if (lv > .15) { h.burnt = true; this.events.push({ k: 'burn', o: h }); }
+        h.wetT = w > .18 ? h.wetT + 1 / 60 : Math.max(0, h.wetT - 1 / 60); if (h.wetT > .8 && !h.wet) { h.wet = true; this.events.push({ k: 'wet', o: h }); }
+      }
+    }
+    get cleared() { return this.goals.length > 0 && this.goals.every(g => g.done); }
+    get failed() { return this.goals.some(g => g.burnt) || this.houses.some(h => h.burnt); }
+  }
+
+  /* ---- ステージ ----
+     h: 地形の高さ、goals: 咲かせる木（lotus は 深さがいる はす）、
+     sol: おてほん（ヒント表示と 自動テストで使う）、par: ★3つめの砂の量 */
+  const slope = (z, a = .1, base = 6) => base + (N - z) * a;
+  const river = (x, z, pts, w, dep) => -dep * vale(lineD(x, z, pts), w);
+  // 谷を きりひらく（底の高さを きめて えぐる）
+  const carve = (h, d, w, floor) => Math.min(h, floor + (d / w) ** 2 * 2.5);
+  const STAGES = [
+    { name: 'はじめての みず', tip: '川から 木まで、ゆびで なぞって ほろう', light: 'morning', seed: 1, par: 1700,
+      h: (x, z) => slope(z) + river(x, z, [[36, 12], [52, 44], [90, 58], [128, 70]], 7, 4.5),
+      springs: [{ x: 36, z: 14, q: 9 }], goals: [{ x: 50, z: 98, c: 0 }],
+      sol: [['dig', [[58, 46], [52, 70], [50, 93]]]] },
+    { name: 'ふたつに わけよう', tip: '川を わけて、2本の 木に 水を あげよう', light: 'noon', seed: 5, par: 4800,
+      h: (x, z) => slope(z) + river(x, z, [[64, 10], [60, 50], [66, 90], [64, 130]], 7, 5),
+      springs: [{ x: 64, z: 14, q: 12 }], goals: [{ x: 26, z: 88, c: 0 }, { x: 102, z: 94, c: 1 }],
+      sol: [['dig', [[61, 44], [44, 62], [28, 83]]], ['dig', [[62, 46], [82, 66], [100, 89]]]] },
+    { name: 'おかの むこう', tip: '高い おかは ほるのが たいへん。ひくい ところを さがそう', light: 'evening', seed: 9, par: 3200,
+      h: (x, z) => slope(z, .09) + river(x, z, [[70, 10], [58, 36], [20, 48], [-4, 54]], 7, 4.5)
+        + 8.5 * wall(z - 68, 11) * (1 - .86 * vale(x - 96, 10)) * smooth(6, 20, x),
+      springs: [{ x: 70, z: 14, q: 10 }], goals: [{ x: 60, z: 102, c: 2 }],
+      sol: [['dig', [[62, 32], [84, 48], [96, 66], [90, 84], [64, 99]]]] },
+    { name: 'かたい いわ', tip: 'はいいろの 岩は ほれない。まわり道を さがそう', light: 'noon', seed: 13, par: 3600,
+      h: (x, z) => slope(z, .1) + river(x, z, [[24, 10], [40, 34], [80, 40], [132, 40]], 7, 4.5) + 5 * wall(lineD(x, z, [[-4, 62], [46, 60]]), 6) + 5 * wall(lineD(x, z, [[70, 62], [132, 66]]), 6),
+      rock: (x, z) => Math.min(lineD(x, z, [[-4, 62], [46, 60]]), lineD(x, z, [[70, 62], [132, 66]]), lineD(x, z, [[58, 88], [64, 104]])) < 5.6 ? 1 : 0,
+      springs: [{ x: 24, z: 14, q: 12 }], goals: [{ x: 28, z: 96, c: 0 }, { x: 98, z: 98, c: 3 }],
+      sol: [['dig', [[56, 38], [58, 58], [50, 76], [31, 92]]], ['dig', [[58, 64], [74, 80], [94, 94]]]] },
+    { name: 'いえを まもろう', tip: '家の よこを とおして、木まで みちびこう', light: 'morning', seed: 21, par: 2800,
+      h: (x, z) => slope(z, .1) + river(x, z, [[64, 10], [60, 34], [22, 46], [-4, 50]], 7, 4.5) + river(x, z, [[64, 70], [66, 88], [64, 130]], 12, 3.6) + 3 * bump(x, z, 24, 92, 18),
+      springs: [{ x: 64, z: 14, q: 10 }], houses: [{ x: 65, z: 76, r: .3 }], goals: [{ x: 66, z: 108, c: 1 }],
+      sol: [['dig', [[62, 32], [82, 48], [92, 72], [86, 94], [69, 105]]]] },
+    { name: 'はすの いけ', tip: 'はすは ふかい 水が すき。「もる」で 出口を ふさごう', light: 'morning', seed: 27, par: 900, sand: 700, tool: 'pile',
+      h: (x, z) => {
+        let h = slope(z, .05, 9) + river(x, z, [[60, 8], [62, 56]], 7, 3.5); const R = Math.hypot(x - 62, (z - 70) * 1.15) / 24;
+        h = Math.min(h, 5.4 + 5 * R ** 4); return carve(h, lineD(x, z, [[66, 76], [92, 92], [108, 134]]), 5, 5 - Math.max(0, z - 76) * .05);
+      },
+      springs: [{ x: 60, z: 14, q: 10 }], goals: [{ x: 60, z: 70, type: 'lotus', need: 2.4 }],
+      sol: [['pile', [[84, 100], [91, 91], [100, 82]], 3]] },
+    { name: 'ダムを つくろう', tip: '木は 高い ところ。谷を せきとめて 水を ためよう', light: 'evening', seed: 33, par: 1300, sand: 1000, tool: 'pile',
+      h: (x, z) => {
+        let h = Math.min(12.6 + (N - z) * .012, 6.4 + 5.6 * (((x - 64) / 42) ** 2 + ((z - 54) / 31) ** 2)); h = Math.min(h, 12.6 + 3 * bump(x, z, 64, 0, 30));
+        return carve(h, lineD(x, z, [[64, 58], [66, 136]]), 5.5, 6.2 - Math.max(0, z - 60) * .03);
+      },
+      springs: [{ x: 64, z: 30, q: 20 }], goals: [{ x: 28, z: 52, c: 0 }, { x: 99, z: 60, c: 2 }],
+      sol: [['pile', [[52, 90], [66, 91], [80, 90]], 3]] },
+    { name: 'かざんの ふもと', tip: 'ようがんは 水で ひえて 岩になる。木を まもって！', light: 'volcano', seed: 41, par: 3900,
+      h: (x, z) => slope(z, .1) + river(x, z, [[22, 10], [26, 40], [4, 62], [-6, 66]], 7, 4.5) + 10 * bump(x, z, 98, 20, 17) - 5 * bump(x, z, 98, 20, 6) + river(x, z, [[98, 22], [90, 50], [80, 100]], 9, 4.2),
+      springs: [{ x: 22, z: 14, q: 12 }], vents: [{ x: 98, z: 20, q: .55 }], houses: [{ x: 40, z: 100, r: -.3 }], goals: [{ x: 79, z: 100, c: 3 }],
+      sol: [['dig', [[26, 36], [50, 50], [70, 62], [90, 68]]], ['dig', [[72, 62], [68, 80], [75, 97]]]] },
+    { name: 'みっつの き', tip: 'ひとつの 川で 3本。家と 岩に 気をつけて', light: 'noon', seed: 52, par: 6600,
+      h: (x, z) => slope(z, .1) + river(x, z, [[100, 10], [96, 34], [134, 44]], 7, 4.5) + 6 * wall(lineD(x, z, [[40, 56], [72, 62]]), 6) + river(x, z, [[86, 60], [84, 110], [84, 132]], 10, 2.5),
+      rock: (x, z) => lineD(x, z, [[40, 56], [72, 62]]) < 5.6 ? 1 : 0,
+      springs: [{ x: 100, z: 14, q: 16 }], houses: [{ x: 84, z: 80, r: .2 }], goals: [{ x: 22, z: 60, c: 0 }, { x: 52, z: 100, c: 1 }, { x: 108, z: 104, c: 2 }],
+      sol: [['dig', [[96, 28], [70, 38], [38, 44], [27, 58], [32, 76], [49, 96]]], ['dig', [[99, 32], [108, 50], [108, 74], [108, 99]]]] },
+    { name: 'さいごの しま', tip: 'ようがん、はす、家、木。ぜんぶの わざで いどもう', light: 'volcano', seed: 66, par: 7200, sand: 120,
+      h: (x, z) => {
+        let h = slope(z, .1, 7) + river(x, z, [[28, 8], [34, 34], [-6, 44]], 7, 4.5) + 10 * bump(x, z, 100, 18, 16) - 5 * bump(x, z, 100, 18, 6) + river(x, z, [[100, 20], [100, 50], [92, 104]], 9, 4);
+        h = Math.min(h, 6 + 5.5 * (Math.hypot(x - 32, z - 80) / 17) ** 4); return carve(h, lineD(x, z, [[32, 84], [30, 134]]), 4.5, 5.7 - Math.max(0, z - 84) * .06);
+      },
+      springs: [{ x: 28, z: 14, q: 16 }], vents: [{ x: 100, z: 18, q: .5 }], houses: [{ x: 60, z: 86, r: .1 }], goals: [{ x: 32, z: 80, type: 'lotus', need: 2 }, { x: 92, z: 104, c: 0 }],
+      sol: [['dig', [[33, 30], [56, 44], [78, 58], [98, 66]]], ['dig', [[82, 60], [80, 84], [88, 100]]], ['dig', [[33, 32], [34, 48], [33, 66]]], ['pile', [[20, 104], [31, 105], [42, 104]], 3]] },
+  ];
+  const SANDBOX = { name: 'すなば', free: true, tip: 'じゆうに あそぼう。クリアは ないよ', light: 'morning', seed: 77, par: 1e9, sand: 900,
+    h: (x, z) => slope(z, .07, 7) + 5 * bump(x, z, 64, 8, 34) + 4 * bump(x, z, 22, 70, 16) - 3 * bump(x, z, 86, 76, 18), springs: [{ x: 64, z: 16, q: 10 }], goals: [], sol: [] };
+  return { N, NN, World, STAGES, SANDBOX, clamp, smooth, vnoise, fbm };
+})();
+</script>
+<script>
+/* Lucide アイコン（ISC License, https://lucide.dev） */
+const IC = {
+  dig: '<path d="M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z"></path><path d="M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z"></path><path d="m9 15 7.879-7.878"></path>',
+  pile: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"></path>',
+  water: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path>',
+  waters: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"></path><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"></path>',
+  undo: '<path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path>',
+  retry: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path>',
+  hint: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path>',
+  snd: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path>',
+  mute: '<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"></path><path d="m16.5 14.5 5-5"></path><path d="m16.5 9.5 5 5"></path>',
+  ff: '<path d="M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z"></path><path d="M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z"></path>',
+  house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>',
+  flower: '<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"></path><circle cx="12" cy="8" r="2"></circle><path d="M12 10v12"></path><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z"></path><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"></path>',
+  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>',
+  lava: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path>',
+  seed: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"></path><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"></path><path d="M5 21h14"></path>',
+  list: '<rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect>',
+  next: '<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>',
+};
+/* =====================================================================
+   2. びょうが（WebGL2をそのまま使用。外部ライブラリなし）
+   ===================================================================== */
+const Render = (canvas => {
+  const { N, NN, clamp } = Core, C = (N - 1) / 2;
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
+
+  // ---- 行列 ----
+  const M = {
+    mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    persp(f, as, n, F) { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / as; o[5] = t; o[10] = (F + n) / (n - F); o[11] = -1; o[14] = 2 * F * n / (n - F); return o; },
+    ortho(s, n, F) { const o = new Float32Array(16); o[0] = o[5] = 1 / s; o[10] = -2 / (F - n); o[14] = -(F + n) / (F - n); o[15] = 1; return o; },
+    look(e, t, u) {
+      let zx = e[0] - t[0], zy = e[1] - t[1], zz = e[2] - t[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+      let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+      const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+      return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]);
+    },
+    inv(m) {
+      const o = new Float32Array(16), a = m, b = [];
+      b[0] = a[0] * a[5] - a[1] * a[4]; b[1] = a[0] * a[6] - a[2] * a[4]; b[2] = a[0] * a[7] - a[3] * a[4]; b[3] = a[1] * a[6] - a[2] * a[5]; b[4] = a[1] * a[7] - a[3] * a[5]; b[5] = a[2] * a[7] - a[3] * a[6];
+      b[6] = a[8] * a[13] - a[9] * a[12]; b[7] = a[8] * a[14] - a[10] * a[12]; b[8] = a[8] * a[15] - a[11] * a[12]; b[9] = a[9] * a[14] - a[10] * a[13]; b[10] = a[9] * a[15] - a[11] * a[13]; b[11] = a[10] * a[15] - a[11] * a[14];
+      const d = 1 / (b[0] * b[11] - b[1] * b[10] + b[2] * b[9] + b[3] * b[8] - b[4] * b[7] + b[5] * b[6]);
+      o[0] = (a[5] * b[11] - a[6] * b[10] + a[7] * b[9]) * d; o[1] = (a[2] * b[10] - a[1] * b[11] - a[3] * b[9]) * d; o[2] = (a[13] * b[5] - a[14] * b[4] + a[15] * b[3]) * d; o[3] = (a[10] * b[4] - a[9] * b[5] - a[11] * b[3]) * d;
+      o[4] = (a[6] * b[8] - a[4] * b[11] - a[7] * b[7]) * d; o[5] = (a[0] * b[11] - a[2] * b[8] + a[3] * b[7]) * d; o[6] = (a[14] * b[2] - a[12] * b[5] - a[15] * b[1]) * d; o[7] = (a[8] * b[5] - a[10] * b[2] + a[11] * b[1]) * d;
+      o[8] = (a[4] * b[10] - a[5] * b[8] + a[7] * b[6]) * d; o[9] = (a[1] * b[8] - a[0] * b[10] - a[3] * b[6]) * d; o[10] = (a[12] * b[4] - a[13] * b[2] + a[15] * b[0]) * d; o[11] = (a[9] * b[2] - a[8] * b[4] - a[11] * b[0]) * d;
+      o[12] = (a[5] * b[7] - a[4] * b[9] - a[6] * b[6]) * d; o[13] = (a[0] * b[9] - a[1] * b[7] + a[2] * b[6]) * d; o[14] = (a[13] * b[1] - a[12] * b[3] - a[14] * b[0]) * d; o[15] = (a[8] * b[3] - a[9] * b[1] + a[10] * b[0]) * d;
+      return o;
+    },
+    pt(m, x, y, z) { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w, w]; }
+  };
+
+  // ---- シェーダー ----
+  const HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
+uniform mat4 uVP,uS,uInv; uniform vec3 uCam,uSun,uSunC,uSkyT,uSkyB,uAmb,uGnd; uniform float uT;
+uniform sampler2D uA,uB,uC,uD,uN; uniform sampler2DShadow uSh;
+const float N=128.;
+`;
+  const LIT = `
+vec3 skyc(vec3 d){return 1.4*mix(uSkyB,uSkyT,pow(clamp(d.y*1.15,0.,1.),.7));}
+float shd(vec3 p){vec3 s=(uS*vec4(p,1.)).xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z-=.0016;float e=.9/1024.;
+ return (texture(uSh,s+vec3(-e,-e*.4,0))+texture(uSh,s+vec3(e*.4,-e,0))+texture(uSh,s+vec3(e,e*.4,0))+texture(uSh,s+vec3(-e*.4,e,0)))*.25;}
+vec3 amb(vec3 n){return mix(uGnd,uAmb,n.y*.5+.5);}
+vec3 tone(vec3 c){c=1.-exp(-max(c,0.)*.74);float l=dot(c,vec3(.3,.6,.1));c=max(mix(vec3(l),c,1.2),0.);return pow(c,vec3(.4545));}
+`;
+  const HFETCH = `
+float hA(vec2 p){p=clamp(p,0.,N-1.001);ivec2 i=ivec2(p);vec2 f=p-vec2(i);
+ vec4 a=texelFetch(uA,i,0),b=texelFetch(uA,i+ivec2(1,0),0),c=texelFetch(uA,i+ivec2(0,1),0),d=texelFetch(uA,i+ivec2(1,1),0);
+ return mix(mix(a.x+a.z,b.x+b.z,f.x),mix(c.x+c.z,d.x+d.z,f.x),f.y);}
+`;
+  const SRC = {
+    // 地面（水の中の ゆらぎ・光のあみ目も ここで描く）
+    land: [`in vec2 aP; in vec3 aN; uniform float uPass; out vec3 vW; out vec2 vP; out float vL; out float vAO; out vec3 vSide;
+void main(){ivec2 c=ivec2(aP);vec4 t=texelFetch(uA,c,0);float y=t.x+t.z;vec2 q=aP-63.5;
+ if(aN.z>0.){float jag=texelFetch(uN,ivec2(int(aP.x*3.+aP.y*2.)&255,40),0).r;float bot=-15.-jag*15.;y=mix(y,bot,aN.z);q*=1.-pow(aN.z,2.6)*(.12+jag*.1);q+=aN.xy*(.3-(jag-.5)*2.6*smoothstep(0.,.5,aN.z));}
+ vW=vec3(q.x,y,q.y);vP=aP;vL=t.z;vAO=t.w;vSide=aN;gl_Position=(uPass>.5?uS:uVP)*vec4(vW,1.);}`,
+    `in vec3 vW; in vec2 vP; in float vL; in float vAO; in vec3 vSide; uniform float uPass; uniform vec4 uCur; uniform vec3 uCurC; out vec4 o;` + LIT + `
+void main(){ if(uPass>.5){o=vec4(1);return;}
+ vec2 uv=(vP+.5)/N; vec4 nn=texture(uB,uv),w=texture(uC,uv),s=texture(uD,uv);
+ vec4 n1=texture(uN,vP*.021),n2=texture(uN,vP*.093);
+ vec3 L=uSun; vec3 V=normalize(uCam-vW);
+ if(dot(vSide.xy,vSide.xy)>.5){ // 島の断面
+  vec3 n=normalize(vec3(vSide.x,-.12-vSide.z*.5,vSide.y)+vec3(n2.b-.5,0.,n2.a-.5)*.9);
+  float a=dot(vP,abs(vSide.yx)); vec4 r=texture(uN,vec2(a*.03,vW.y*.05));
+  float yy=vW.y+r.r*5.; float band=smoothstep(.35,.65,fract(yy*.16)); vec3 c=mix(vec3(.46,.28,.15),vec3(.30,.17,.09),band);
+  c=mix(c,vec3(.23,.19,.18),smoothstep(-2.,-12.,yy)); c*=.65+.7*r.g; c=mix(vec3(.62,.40,.2),c,smoothstep(.0,.13,vSide.z)); c=mix(c,vec3(.2,.4,.08),s.g*(1.-smoothstep(.0,.09,vSide.z)));
+  float nl=max(dot(n,L),0.); o=vec4(tone(c*(uSunC*nl*.8+amb(n)*1.15*(1.-vSide.z*.35))),1.); return; }
+ float d=w.x;
+ if(d>0.){ vec2 r=(texture(uN,vP*.05+uT*vec2(.02,.035)).ba-.5)+(texture(uN,vP*.04-uT*vec2(.03,.018)).ba-.5); float k=min(d,2.5)*.9; vec2 u2=uv+r*k/N; vec2 q=vP+r*k;
+  s=texture(uD,u2); nn=texture(uB,u2); n1=texture(uN,q*.021); n2=texture(uN,q*.093); }
+ float slope=length(nn.xy);
+ vec3 n=normalize(vec3(nn.x*1.6,1.,nn.y*1.6));
+ // 砂
+ float rip=sin((vP.y+vP.x*.35+n1.r*14.)*2.1)*.5+.5; vec3 sand=mix(vec3(.83,.54,.26),vec3(.64,.36,.15),n1.r*.9+n2.r*.35); sand*=.93+.12*rip*(1.-smoothstep(.2,.6,slope));
+ vec3 soil=mix(vec3(.38,.21,.11),vec3(.50,.29,.15),smoothstep(.3,.7,fract(vW.y*.42+n1.r*.8)));
+ vec3 c=mix(sand,soil,clamp(s.a*1.2,0.,1.)*.85); c=mix(c,soil*1.05,smoothstep(.65,1.1,slope)*.55);
+ // 草
+ float g=smoothstep(.12,.75,s.g+(n2.r-.5)*.5); vec3 grass=mix(vec3(.17,.36,.07),vec3(.42,.55,.13),n1.r*.7+n2.g*.4); c=mix(c,grass,g*(1.-smoothstep(.9,1.5,slope)*.6));
+ // 岩
+ float rk=smoothstep(.35,.65,s.b); if(rk>0.){float cr=texture(uN,vP*.045).g; vec3 rc=mix(vec3(.22,.21,.23),vec3(.50,.48,.47),n2.r*.8+n1.r*.4)*(.6+.55*smoothstep(.1,.35,1.-cr)); rc=mix(rc,rc*vec3(.75,.95,.6),smoothstep(.2,.8,s.r)*.5); c=mix(c,rc,rk);}
+ n=normalize(n+vec3(n2.b-.5,0.,n2.a-.5)*(.55+rk*1.5)+vec3(n1.b-.5,0.,n1.a-.5)*.3);
+ float wet=max(smoothstep(.35,.95,s.r)*.55*(1.-g*.7),smoothstep(-.12,.03,d)); c*=mix(vec3(1.),vec3(.52,.55,.6),wet);
+ float sh=shd(vW+vec3(0,.12,0)); float nl=max(dot(n,L),0.); vec3 H=normalize(L+V);
+ vec3 sun=uSunC*nl*sh; vec3 col=c*(sun+amb(n)*vAO);
+ col+=uSunC*sh*wet*pow(max(dot(n,H),0.),40.)*.16;
+ if(d>0.){ // 水の底：光のあみ目と 深さの色
+  float a=texture(uN,vP*.036+uT*vec2(.021,.014)).g,b=texture(uN,vP*.041-uT*vec2(.016,.024)).g; float ca=pow(min(a,b)*1.55,5.)*smoothstep(.05,.7,d)*exp(-d*.16);
+  col+=c*uSunC*sh*ca*1.1; float dd=d+smoothstep(.02,.5,d)*.55; vec3 ab=exp(-dd*vec3(1.15,.24,.15)); vec3 sc=vec3(.0,.25,.40)*(uSunC*.42*mix(.45,1.,sh)+uAmb*.7); col=col*ab+sc*(1.-exp(-dd*.62)); }
+ if(vL>.02){ // ようがん
+  float f=texture(uN,vP*.03+vec2(uT*.004,-uT*.012)).g; float f2=texture(uN,vP*.07-vec2(0,uT*.02)).r; vec2 wq=(n1.ba-.5)*5.; f=texture(uN,(vP+wq)*.034+vec2(uT*.003,-uT*.010)).g; float hot=smoothstep(.70,1.12,f*.95+f2*.42)*(.88+.12*sin(uT*1.3+vP.x*.2+vP.y*.13));
+  vec3 lv=mix(vec3(.16,.05,.04)*(uSunC*nl*sh+.8),vec3(4.2,.62,.05),hot)+vec3(1.6,1.5,.3)*pow(hot,4.)+vec3(.16,.015,.0); col=mix(col,lv,smoothstep(.02,.16,vL)); }
+ if(uCur.w>0.){float r=distance(vP,uCur.xy); float ring=smoothstep(.45,.0,abs(r-uCur.z))+.16*smoothstep(uCur.z,uCur.z-1.,r); col=mix(col,uCurC*1.6,ring*uCur.w);}
+ o=vec4(tone(col),1.);}`],
+    // 水面（反射・きらめき・泡だけを 重ねる）
+    water: [`in vec2 aP; out vec3 vW; out vec2 vP;
+void main(){vec4 t=texelFetch(uA,ivec2(aP),0);vW=vec3(aP.x-63.5,t.y,aP.y-63.5);vP=aP;gl_Position=uVP*vec4(vW,1.);}`,
+    `in vec3 vW; in vec2 vP; out vec4 o;` + LIT + `
+void main(){ vec2 uv=(vP+.5)/N; vec4 w=texture(uC,uv); float d=w.x; if(d<.004)discard; vec4 nn=texture(uB,uv);
+ vec2 v=w.yz; float sp=length(v); vec2 fl=v*.9; float p0=fract(uT*.55),p1=fract(uT*.55+.5),m=abs(p0*2.-1.);
+ vec2 a0=vP-fl*(p0-.5)*3.2,a1=vP-fl*(p1-.5)*3.2+17.3;
+ vec4 r0=texture(uN,a0*.075),r1=texture(uN,a1*.075); vec4 q0=texture(uN,a0*.19+uT*.013),q1=texture(uN,a1*.19-uT*.011);
+ vec2 rp=(mix(r0.ba,r1.ba,m)-.5)*.9+(mix(q0.ba,q1.ba,m)-.5)*.6; float st=.22+min(sp,3.)*.16;
+ vec3 n=normalize(vec3(nn.z*.8+rp.x*st,1.,nn.w*.8+rp.y*st)); vec3 V=normalize(uCam-vW),L=uSun;
+ float F=.025+.975*pow(1.-max(dot(n,V),0.),5.); vec3 R=reflect(-V,n); R.y=abs(R.y); float sh=shd(vW+vec3(0,.2,0));
+ vec3 col=skyc(R)*F*1.15; float a=F;
+ vec3 H=normalize(L+V); float nh=max(dot(n,H),0.); col+=uSunC*sh*(pow(nh,420.)*5.+pow(nh,60.)*.06);
+ float fn=mix(r0.r,r1.r,m)*.6+mix(q0.r,q1.r,m)*.5; float edge=smoothstep(.34,.04,d)*.55*smoothstep(.05,.5,sp+.25); float fo=smoothstep(.66,1.02,fn+w.w*.5+edge*.3-.12)*clamp(w.w*1.3+edge,0.,1.);
+ vec3 fc=vec3(.93,.98,1.)*(uSunC*.36*mix(.5,1.,sh)+uAmb*.62); col=mix(col,fc,fo*.8); a=mix(a,1.,fo*.8);
+ float e=smoothstep(.004,.07,d); o=vec4(tone(col)*e,a*e);}`],
+    // ふちから おちる滝
+    fall: [`in vec2 aP; in vec3 aN; out vec2 vU; out float vA;
+void main(){vec4 t=texelFetch(uA,ivec2(aP),0);float d=texelFetch(uC,ivec2(aP),0).x;float v=aN.z;vec2 q=aP-63.5+aN.xy*(.45+v*(2.+min(d,2.)*3.2));float y=max(t.y,t.x+.02)-v*v*46.-v*3.;
+ vA=smoothstep(.03,.45,d);vU=vec2(aP.x+aP.y,v);gl_Position=uVP*vec4(q.x,y,q.y,1.);}`,
+    `in vec2 vU; in float vA; out vec4 o;` + LIT + `
+void main(){float a=texture(uN,vec2(vU.x*.045,vU.y*.7-uT*.62)).r,b=texture(uN,vec2(vU.x*.13,vU.y*1.1-uT*.95)).r;float k=smoothstep(.35,.8,a*.6+b*.6+.12*(1.-vU.y));
+ float al=vA*(1.-smoothstep(.25,1.,vU.y))*mix(.35,.95,k);vec3 c=mix(vec3(.12,.50,.62),vec3(.92,.98,1.),k*.85+vU.y*.15)*(uSunC*.33+uAmb*.6);o=vec4(tone(c)*al,al);}`],
+    // 空と 雲海
+    sky: [`in vec2 aP; out vec2 vN; void main(){vN=aP;gl_Position=vec4(aP,.99999,1.);}`,
+    `in vec2 vN; out vec4 o;` + LIT + `
+void main(){vec4 f=uInv*vec4(vN,1.,1.);vec3 d=normalize(f.xyz/f.w-uCam);vec3 c=skyc(vec3(d.x,max(d.y,0.)*1.4,d.z));
+ if(d.y<-.01){float t=(-64.-uCam.y)/d.y;vec2 p=(uCam+d*t).xz;vec2 wv=vec2(uT*1.1,uT*.35);
+  float n=texture(uN,(p+wv)*.00115).r*.62+texture(uN,(p+wv*1.6)*.0034).r*.28+texture(uN,(p-wv)*.0095).r*.1; vec2 lo=normalize(uSun.xz)*26.;
+  float n2=texture(uN,(p+wv+lo)*.00115).r*.62+texture(uN,(p+wv*1.6+lo)*.0034).r*.28; float cv=smoothstep(.40,.74,n);
+  vec3 deep=mix(uSkyT,uSkyB,.42)*1.25; vec3 cl=mix(uAmb*1.25+uSkyB*.35,vec3(1.)*(uSunC*.52+uAmb*.75),clamp(.62+(n-n2)*4.2,0.,1.)); vec3 g=mix(deep,cl,cv*.92);
+  float isl=smoothstep(105.,45.,length(p-uSun.xz*-55.));g*=1.-isl*.22; c=mix(g,c,smoothstep(420.,1900.,t)); }
+ o=vec4(tone(c),1.);}`],
+    // 家・木の幹・石など
+    mesh: [`in vec3 aP,aN; in vec4 aC; in vec4 iP; in vec4 iR; in vec4 iT; uniform float uPass; out vec3 vW,vN; out vec4 vC;
+void main(){float c=cos(iR.x),s=sin(iR.x);vec3 p=aP*iP.w*vec3(iR.z,iR.y,iR.z);p.x+=sin(uT*1.6+iP.x)*.012*p.y*p.y*iR.w;p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+iP.xyz;vN=vec3(c*aN.x+s*aN.z,aN.y,-s*aN.x+c*aN.z);
+ vW=p;vC=vec4(aC.rgb*iT.rgb,aC.a);gl_Position=(uPass>.5?uS:uVP)*vec4(p,1.);}`,
+    `in vec3 vW,vN; in vec4 vC; uniform float uPass; out vec4 o;` + LIT + `
+void main(){if(uPass>.5){o=vec4(1);return;}vec3 n=normalize(vN);if(dot(n,uCam-vW)<0.)n=-n;float sh=shd(vW+n*.25);vec3 c=vC.rgb*(uSunC*max(dot(n,uSun),0.)*sh+amb(n));c+=vC.rgb*vC.a*1.5;o=vec4(tone(c),1.);}`],
+    // 木の 花・葉
+    leaf: [`in vec3 aP,aN; in vec4 aC; uniform float uPass; uniform vec4 uO; uniform vec4 uG; uniform vec3 uR,uU; out vec3 vW,vN; out vec2 vU; out float vR;
+void main(){float g=clamp(uG.x*1.5-aC.z*.5,0.,1.);g=g*g*(3.-2.*g);float c=cos(uG.y),s=sin(uG.y);vec3 q=vec3(c*aP.x+s*aP.z,aP.y,-s*aP.x+c*aP.z);vN=vec3(c*aN.x+s*aN.z,aN.y,-s*aN.x+c*aN.z);
+ float sw=sin(uT*1.7+q.x*.4+aC.z*6.)*.16+sin(uT*2.9+q.z*.5)*.08;vec3 p=uO.xyz+q*uO.w+vec3(sw,sw*.4,sw*.6)*g;float z=(1.25+aC.z*.9)*g*uO.w*(uPass>.5?1.1:1.);float a=aC.w*6.283;vec2 k=vec2(cos(a)*aC.x-sin(a)*aC.y,sin(a)*aC.x+cos(a)*aC.y);
+ p+=(uR*k.x+uU*k.y)*z;vW=p;vU=aC.xy;vR=aC.w;gl_Position=(uPass>.5?uS:uVP)*vec4(p,1.);if(g<.02)gl_Position=vec4(2,2,2,1);}`,
+    `in vec3 vW,vN; in vec2 vU; in float vR; uniform float uPass; uniform vec3 uLA,uLB; out vec4 o;` + LIT + `
+void main(){float r=length(vU),a=atan(vU.y,vU.x);float m=r-(.70+.24*cos(a*5.));if(m>0.)discard;if(uPass>.5){o=vec4(1);return;}
+ vec3 n=normalize(vN);float sh=shd(vW+n*.7);float nl=dot(n,uSun)*.5+.5;vec3 c=mix(uLB,uLA,clamp(nl*1.1-.25+vR*.35,0.,1.));c*=1.-.22*smoothstep(.5,.0,r)*step(.5,vR);
+ vec3 V=normalize(vW-uCam);float bk=pow(max(dot(V,uSun),0.),3.);o=vec4(tone(c*(uSunC*(nl*nl)*mix(.35,1.,sh)*.95+amb(n)*.9+uSunC*bk*.3)),1.);}`],
+    // 草と 小さな花
+    grass: [`in vec3 aV; in vec4 iG; uniform float uFl; out vec3 vC; out vec2 vU; out vec3 vW;` + HFETCH + `
+void main(){vec2 uv=(iG.xy+.5)/N;vec4 s=textureLod(uD,uv,0.);float d=textureLod(uC,uv,0.).x;float g=smoothstep(uFl>.5?.45+iG.z*.4:.18+iG.z*.35,uFl>.5?.75+iG.z*.25:.9,s.g)*(1.-smoothstep(.0,.25,d))*(1.-s.b);
+ if(g<.03){gl_Position=vec4(2,2,2,1);return;}
+ float a=iG.w*6.283,c=cos(a),sn=sin(a);float h=(1.1+iG.z*1.3)*g;vec3 p;float y=hA(iG.xy);float wd=sin(uT*1.9+iG.x*.22+iG.y*.13)*.5+sin(uT*3.1+iG.x*.5)*.2;
+ if(uFl<.5){p=vec3(c*aV.x+sn*aV.z,aV.y*h,-sn*aV.x+c*aV.z);p.xz+=vec2(.5,.25)*wd*aV.y*h*.55;vU=vec2(0.,aV.y);vC=mix(vec3(.10,.25,.04),mix(vec3(.38,.58,.13),vec3(.62,.70,.22),iG.z),aV.y);}
+ else{float z=(.85+iG.z*.45)*g;p=vec3((c*aV.x-sn*aV.z)*z,h*.75+.35+aV.z*.3,(sn*aV.x+c*aV.z)*z);p.xz+=vec2(.5,.25)*wd*.5;vU=aV.xz;float k=fract(iG.w*7.);vC=k<.34?vec3(1.,.95,.9):k<.6?vec3(1.,.55,.7):k<.82?vec3(1.,.8,.2):vec3(.62,.58,1.);}
+ vW=vec3(iG.x-63.5,y,iG.y-63.5)+p;gl_Position=uVP*vec4(vW,1.);}`,
+    `in vec3 vC; in vec2 vU; in vec3 vW; uniform float uFl; out vec4 o;` + LIT + `
+void main(){vec3 c=vC;if(uFl>.5){float r=length(vU),a=atan(vU.y,vU.x);if(r>.62+.36*cos(a*5.))discard;c=mix(vec3(1.,.7,.12),c,smoothstep(.2,.3,r));}
+ float sh=shd(vW+vec3(0,.3,0));o=vec4(tone(c*(uSunC*.62*mix(.25,1.,sh)+uAmb*.72)),1.);}`],
+    // つぶ（しぶき・湯気・花びら・ひかり）
+    dots: [`in vec4 aP; in vec4 aC; in vec2 aK; uniform float uPx; out vec4 vC; out vec2 vK;
+void main(){gl_Position=uVP*vec4(aP.xyz,1.);gl_PointSize=clamp(aP.w*uPx/gl_Position.w,1.,220.);vC=aC;vK=aK;}`,
+    `in vec4 vC; in vec2 vK; out vec4 o;
+void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a;if(vK.x<.5)a=smoothstep(1.,.15,r);else if(vK.x<1.5){float c=cos(vK.y),s=sin(vK.y);p=vec2(c*p.x-s*p.y,(s*p.x+c*p.y)*(1.3+sin(vK.y*1.7)));a=smoothstep(1.,.8,length(p*vec2(1.,1.25)));}
+ else if(vK.x<2.5){a=max(0.,1.-r)*.5+max(0.,1.-abs(p.x)*9.)*max(0.,1.-abs(p.y))+max(0.,1.-abs(p.y)*9.)*max(0.,1.-abs(p.x));}else{a=smoothstep(.16,.0,abs(r-.8));}
+ if(a<.01)discard;o=vec4(vC.rgb*abs(vC.a)*a,vC.a>0.?vC.a*a:0.);}`],
+  };
+  const ATTR = ['aP', 'aN', 'aC', 'iP', 'iR', 'iT', 'aV', 'iG', 'aK'];
+  const prog = {};
+  for (const k in SRC) {
+    const p = gl.createProgram();
+    [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((t, i) => { const s = gl.createShader(t); gl.shaderSource(s, HEAD + SRC[k][i]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(k + (i ? ' fs ' : ' vs ') + gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
+    ATTR.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(k + gl.getProgramInfoLog(p));
+    const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    gl.useProgram(p); ['uA', 'uB', 'uC', 'uD', 'uN', 'uSh'].forEach((n, i) => u[n] && gl.uniform1i(u[n], i)); prog[k] = { p, u };
+  }
+
+  // ---- テクスチャ ----
+  const tex = (unit, ifmt, w, h, fmt, type, filt, data = null, wrap = gl.CLAMP_TO_EDGE) => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt === gl.NEAREST ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); return t;
+  };
+  tex(0, gl.RGBA32F, N, N, gl.RGBA, gl.FLOAT, gl.NEAREST); tex(1, gl.RGBA16F, N, N, gl.RGBA, gl.FLOAT, gl.LINEAR); tex(2, gl.RGBA16F, N, N, gl.RGBA, gl.FLOAT, gl.LINEAR); tex(3, gl.RGBA8, N, N, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+  { // つなぎ目のない ノイズ  R:もや G:細胞 BA:さざなみの法線
+    const S = 256, D = new Uint8Array(S * S * 4), rnd = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const pn = (x, y, p, s) => { x = x * p / S; y = y * p / S; const xi = x | 0, yi = y | 0; let u = x - xi, v = y - yi; u = u * u * u * (u * (u * 6 - 15) + 10); v = v * v * v * (v * (v * 6 - 15) + 10); const a = rnd(xi, yi, s), b = rnd((xi + 1) % p, yi, s), c = rnd(xi, (yi + 1) % p, s), d = rnd((xi + 1) % p, (yi + 1) % p, s); return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v; };
+    const H = new Float32Array(S * S), P = 9; let lo = 9, hi = 0; const R = new Float32Array(S * S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; R[i] = pn(x, y, 5, 1) * .5 + pn(x, y, 11, 2) * .27 + pn(x, y, 23, 3) * .15 + pn(x, y, 47, 4) * .08; lo = Math.min(lo, R[i]); hi = Math.max(hi, R[i]); H[i] = pn(x, y, 9, 5) + pn(x, y, 19, 6) * .55 + pn(x, y, 41, 7) * .25; }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const i = y * S + x, cx = x * P / S, cy = y * P / S, xi = cx | 0, yi = cy | 0; let m = 9;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = (xi + a + P) % P, Y = (yi + b + P) % P, dx = xi + a + .15 + rnd(X, Y, 8) * .7 - cx, dy = yi + b + .15 + rnd(X, Y, 9) * .7 - cy; m = Math.min(m, dx * dx + dy * dy); }
+      D[i * 4] = 255 * (R[i] - lo) / (hi - lo); D[i * 4 + 1] = 255 * Math.min(1, Math.sqrt(m) * 1.02);
+      D[i * 4 + 2] = clamp(128 + (H[y * S + (x + S - 1) % S] - H[y * S + (x + 1) % S]) * 620, 0, 255); D[i * 4 + 3] = clamp(128 + (H[((y + S - 1) % S) * S + x] - H[((y + 1) % S) * S + x]) * 620, 0, 255);
+    }
+    tex(4, gl.RGBA8, S, S, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR_MIPMAP_LINEAR, D, gl.REPEAT); gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  const SM = 1024, shTex = tex(5, gl.DEPTH_COMPONENT24, SM, SM, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shTex, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.activeTexture(gl.TEXTURE7);
+
+  // ---- かたち ----
+  const vao = (attrs, index) => {
+    const v = gl.createVertexArray(), out = { v, buf: {} }; gl.bindVertexArray(v);
+    for (const [name, data, size, div, usage] of attrs) { const b = gl.createBuffer(), i = ATTR.indexOf(name); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage || gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(i, 1); out.buf[name] = b; }
+    if (index) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW); out.n = index.length; }
+    gl.bindVertexArray(null); return out;
+  };
+  // 地面の あみ目 ＋ 島の側面
+  let gridV, landV, fallV;
+  {
+    const P = [], NR = [], I = []; for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { P.push(x, z); NR.push(0, 0, 0); }
+    for (let z = 0; z < N - 1; z++) for (let x = 0; x < N - 1; x++) { const i = z * N + x; (x + z) & 1 ? I.push(i, i + N, i + 1, i + 1, i + N, i + N + 1) : I.push(i, i + N, i + N + 1, i, i + N + 1, i + 1); }
+    gridV = vao([['aP', new Float32Array(P), 2]], new Uint16Array(I));
+    const J = I.slice(), FP = [], FN = [], FI = [];
+    const edges = [[t => [t, 0], [0, -1]], [t => [N - 1 - t, N - 1], [0, 1]], [t => [0, N - 1 - t], [-1, 0]], [t => [N - 1, t], [1, 0]]];
+    for (const [pos, n] of edges) {
+      const row = 9, b = P.length / 2; for (let t = 0; t < N; t++) for (let k = 0; k < row; k++) { P.push(...pos(t)); NR.push(n[0], n[1], Math.max(1e-4, (k / (row - 1)) ** 1.5)); }
+      for (let t = 0; t < N - 1; t++) for (let k = 0; k < row - 1; k++) { const i = b + t * row + k; J.push(i, i + row, i + 1, i + 1, i + row, i + row + 1); }
+      const fb = FP.length / 2; for (let t = 0; t < N; t++) for (let k = 0; k < row; k++) { FP.push(...pos(t)); FN.push(n[0], n[1], k / (row - 1)); }
+      for (let t = 0; t < N - 1; t++) for (let k = 0; k < row - 1; k++) { const i = fb + t * row + k; FI.push(i, i + row, i + 1, i + 1, i + row, i + row + 1); }
+    }
+    landV = vao([['aP', new Float32Array(P), 2], ['aN', new Float32Array(NR), 3]], new Uint32Array(J)); fallV = vao([['aP', new Float32Array(FP), 2], ['aN', new Float32Array(FN), 3]], new Uint32Array(FI));
+  }
+  const skyV = vao([['aP', new Float32Array([-1, -1, 3, -1, -1, 3]), 2]]);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  // 小さな モデラー
+  class Geo {
+    constructor() { this.p = []; this.n = []; this.c = []; }
+    tri(a, b, c, col, ns) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map(q => q / l);[a, b, c].forEach((q, i) => { this.p.push(...q); this.n.push(...(ns ? ns[i] : n)); this.c.push(col[0], col[1], col[2], col[3] || 0); }); }
+    quad(a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); }
+    box(x0, y0, z0, x1, y1, z1, col) {
+      const q = (a, b, c, d) => this.quad(a, b, c, d, col); q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]); q([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]); q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]); q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]); q([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]);
+    }
+    limb(a, b, ra, rb, col, k = 7) {
+      const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), w = d.map(q => q / l), t = Math.abs(w[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; let u = [w[1] * t[2] - w[2] * t[1], w[2] * t[0] - w[0] * t[2], w[0] * t[1] - w[1] * t[0]]; const m = Math.hypot(...u); u = u.map(q => q / m); const v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
+      const at = (c, r, i) => { const A = i / k * Math.PI * 2, n = [0, 1, 2].map(j => u[j] * Math.cos(A) + v[j] * Math.sin(A)); return [[0, 1, 2].map(j => c[j] + n[j] * r), n]; };
+      for (let i = 0; i < k; i++) { const [p0, n0] = at(a, ra, i), [p1, n1] = at(a, ra, i + 1), [q0] = at(b, rb, i), [q1] = at(b, rb, i + 1); this.tri(p0, p1, q1, col, [n0, n1, n1]); this.tri(p0, q1, q0, col, [n0, n1, n0]); }
+    }
+    stone(x, y, z, r, col, sq = .7) {
+      const V = [[0, 1, 0]], K = 7; for (const [h, q] of [[.55, .8], [-.1, 1], [-.7, .7]]) for (let i = 0; i < K; i++) { const a = i / K * 6.283 + h, j = .8 + rnd() * .35; V.push([Math.cos(a) * q * j, h * (.85 + rnd() * .3), Math.sin(a) * q * j]); }
+      const v = V.map(q => [x + q[0] * r, y + q[1] * r * sq, z + q[2] * r]);
+      for (let i = 0; i < K; i++) { const j = (i + 1) % K; this.tri(v[0], v[1 + j], v[1 + i], col); for (let s = 0; s < 2; s++) { const a = 1 + s * K; this.quad(v[a + i], v[a + j], v[a + K + j], v[a + K + i], col); } }
+    }
+    make(max) { const F = a => new Float32Array(a), v = vao([['aP', F(this.p), 3], ['aN', F(this.n), 3], ['aC', F(this.c), 4], ['iP', max * 16, 4, 1, gl.DYNAMIC_DRAW], ['iR', max * 16, 4, 1, gl.DYNAMIC_DRAW], ['iT', max * 16, 4, 1, gl.DYNAMIC_DRAW]]); v.n = this.p.length / 3; v.iP = F(max * 4); v.iR = F(max * 4); v.iT = F(max * 4); v.k = 0; v.max = max; return v; }
+  }
+  const mesh = {};
+  { // 家
+    const g = new Geo(), W = [.86, .78, .64], R = [.72, .19, .12], D = [.33, .18, .1];
+    g.box(-4, -2, -3, 4, 4.2, 3, W); g.box(-4.15, -2, -3.15, 4.15, .5, 3.15, [.42, .38, .36]);
+    g.tri([4, 4.2, 3], [4, 4.2, -3], [4, 7.6, 0], W); g.tri([-4, 4.2, -3], [-4, 4.2, 3], [-4, 7.6, 0], W);
+    for (let k = 0; k < 4; k++) { const a = k / 4, b = (k + 1) / 4 + .04, L = t => [3.9 - 3.9 * t, 3.55 + 4.35 * t], [za, ya] = L(a), [zb, yb] = L(b), c = R.map(q => q * (k & 1 ? .86 : 1.06)), o = .28; g.quad([-4.9, ya + o, za], [4.9, ya + o, za], [4.9, yb + o * .5, zb], [-4.9, yb + o * .5, zb], c); g.quad([4.9, ya + o, -za], [-4.9, ya + o, -za], [-4.9, yb + o * .5, -zb], [4.9, yb + o * .5, -zb], c); g.quad([-4.9, ya, za], [4.9, ya, za], [4.9, ya + o, za], [-4.9, ya + o, za], c.map(q => q * .7)); }
+    g.box(2, 5, -2, 3.3, 9, -.7, [.5, .3, .25]); g.box(1.85, 8.8, -2.15, 3.45, 9.3, -.55, [.36, .2, .17]);
+    g.box(-.9, 0, 3, .9, 3, 3.12, D); g.box(-3.2, 1.5, 3, -1.7, 3.1, 3.12, [1, .78, .35, .5]); g.box(1.7, 1.5, 3, 3.2, 3.1, 3.12, [1, .78, .35, .5]); g.box(4, 1.5, -1, 4.12, 3.1, 1, [1, .78, .35, .5]); g.box(-4.12, 1.5, -1, -4, 3.1, 1, [1, .78, .35, .5]);
+    mesh.house = g.make(4);
+  }
+  const leafPts = [];
+  { // 木の幹
+    const g = new Geo(), col = [.30, .19, .13]; seed = 4211; const grow = (a, dir, len, r, lv) => {
+      const b = [a[0] + dir[0] * len, a[1] + dir[1] * len, a[2] + dir[2] * len]; g.limb(a, b, r, r * .66, col.map(q => q * (.9 + rnd() * .25)), lv ? 5 : 8);
+      if (lv === 3) { leafPts.push(b); return; } if (lv > 1) leafPts.push(b); const k = lv === 0 ? 4 : 3, o = rnd() * 6;
+      for (let i = 0; i < k; i++) { const A = o + i / k * 6.283 + rnd() * .5, s = .62 + rnd() * .3; let d = [dir[0] * .6 + Math.cos(A) * s, dir[1] * .6 + .32 + rnd() * .25, dir[2] * .6 + Math.sin(A) * s]; const l = Math.hypot(...d); grow(b, d.map(q => q / l), len * (.66 + rnd() * .14), r * .6, lv + 1); }
+    };
+    grow([0, -1, 0], [.05, .998, .02], 5.6, .95, 0); for (let i = 0; i < 5; i++) { const a = i * 1.256; g.limb([Math.cos(a) * 1.6, -1.2, Math.sin(a) * 1.6], [0, .8, 0], .3, .5, col, 5); }
+    mesh.trunk = g.make(16);
+  }
+  let leafV; { // 花びらの かたまり
+    const P = [], NR = [], CO = []; const cx = leafPts.reduce((s, p) => s + p[0], 0) / leafPts.length, cy = leafPts.reduce((s, p) => s + p[1], 0) / leafPts.length, cz = leafPts.reduce((s, p) => s + p[2], 0) / leafPts.length;
+    for (let i = 0; i < 420; i++) { const q = leafPts[i % leafPts.length], s = 1.7, p = [q[0] + (rnd() - .5) * 2 * s, q[1] + (rnd() - .4) * 2 * s, q[2] + (rnd() - .5) * 2 * s]; let n = [p[0] - cx, (p[1] - cy) * 1.2 + 1.2, p[2] - cz]; const l = Math.hypot(...n); n = n.map(v => v / l); const a = rnd(), b = rnd(); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { P.push(...p); NR.push(...n); CO.push(u, v, a, b); } }
+    leafV = vao([['aP', new Float32Array(P), 3], ['aN', new Float32Array(NR), 3], ['aC', new Float32Array(CO), 4]]); leafV.n = P.length / 3;
+  }
+  { // はす
+    const g = new Geo(); for (const [x, z, r, t] of [[0, 0, 3.6, .3], [4.4, 1.6, 2.4, 2], [-3.4, 3, 2.1, 4], [-1.6, -4.2, 2.3, 1]]) for (let i = 0; i < 13; i++) { const a = t + i / 14 * 6.283, b = t + (i + 1) / 14 * 6.283; g.tri([x, .02, z], [x + Math.cos(b) * r, .16, z + Math.sin(b) * r], [x + Math.cos(a) * r, .16, z + Math.sin(a) * r], i & 1 ? [.10, .36, .12] : [.13, .42, .15]); }
+    mesh.pad = g.make(4); const f = new Geo();
+    for (const [k, r, h, w, c] of [[9, 3, .9, .95, [1, .66, .80]], [8, 2.4, 1.9, .85, [1, .56, .74]], [6, 1.4, 2.5, .7, [1, .45, .66]]]) for (let i = 0; i < k; i++) { const a = i / k * 6.283 + h, X = Math.cos(a), Z = Math.sin(a), s = [-Z, X], m = [X * r * .62, h * .55, Z * r * .62], tip = [X * r, h * 1.15, Z * r], bs = [X * .3, .25, Z * .3], q = c.map(v => v * .85), A = [m[0] + s[0] * w, m[1] + .1, m[2] + s[1] * w], B = [m[0] - s[0] * w, m[1] + .1, m[2] - s[1] * w]; f.tri(bs, B, m, q); f.tri(bs, m, A, q); f.tri(m, B, tip, c); f.tri(A, m, tip, c); }
+    f.stone(0, 1, 0, .8, [1, .75, .18, .1]); mesh.lotus = f.make(4);
+  }
+  { const g = new Geo(); seed = 99; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; if (i === 2) continue; g.stone(Math.cos(a) * 3.7, .5, Math.sin(a) * 3.7, 1.25 + rnd() * .5, [.42, .41, .43].map(q => q * (.8 + rnd() * .35)), .8); } mesh.spring = g.make(4); }
+  { const g = new Geo(); g.stone(0, 0, 0, 1, [.52, .40, .29]); mesh.peb = g.make(170); }
+  { const g = new Geo(); for (const s of [1, -1]) { g.tri([0, 0, .1], [s * 1.3, 0, .9], [s * 1.1, 0, -.35], [1, 1, 1, .35]); g.tri([0, 0, .1], [s * 1.1, 0, -.35], [s * .7, 0, -1], [1, 1, 1, .35]); } mesh.wing = g.make(1); }
+  let grassV, flowV; const GN = 9000, FN = 1100;
+  {
+    const B = []; seed = 5; for (let i = 0; i < 5; i++) { const a = i * 1.3, x = Math.cos(a) * .42, z = Math.sin(a) * .42, w = .17, h = .7 + rnd() * .5, l = .35; B.push(x - w, 0, z, x + w, 0, z, x + Math.cos(a) * l, h, z + Math.sin(a) * l); }
+    const I = (n, s) => { seed = s; const a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = rnd() * (N - 1); a[i * 4 + 1] = rnd() * (N - 1); a[i * 4 + 2] = rnd(); a[i * 4 + 3] = rnd(); } return a; };
+    grassV = vao([['aV', new Float32Array(B), 3], ['iG', I(GN, 31), 4, 1]]); grassV.n = 15; flowV = vao([['aV', new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, -1, 1, 0, 1, -1, 0, 1]), 3], ['iG', I(FN, 77), 4, 1]]); flowV.n = 6;
+  }
+  const PM = 1100, dotV = vao([['aP', PM * 16, 4, 0, gl.DYNAMIC_DRAW], ['aC', PM * 16, 4, 0, gl.DYNAMIC_DRAW], ['aK', PM * 8, 2, 0, gl.DYNAMIC_DRAW]]), dP = new Float32Array(PM * 4), dC = new Float32Array(PM * 4), dK = new Float32Array(PM * 2);
+  const parts = []; const spawn = o => { if (parts.length < PM - 200) parts.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, s: 1, s1: null, r: 1, gg: 1, b: 1, a: 1, k: 0, life: 1, rot: rnd() * 6, t: 0, ...o }); };
+
+  // ---- 地形データを テクスチャへ ----
+  const fA = new Float32Array(NN * 4), fB = new Float32Array(NN * 4), fC = new Float32Array(NN * 4), fD = new Uint8Array(NN * 4), sf = new Float32Array(NN), ok = new Uint8Array(NN); let aoRow = 0;
+  const upload = (w, all) => {
+    const { b, l, d, m, g, rock, b0, vx, vz, foam } = w;
+    for (let i = 0; i < NN; i++) { const wet = d[i] > .012; ok[i] = wet ? 2 : 0; sf[i] = b[i] + l[i] + (wet ? d[i] : -.6); }
+    // ぬれた所の となりにも 水面を のばして、なめらかな 水ぎわにする
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+      const i = z * N + x; if (ok[i]) continue; let s = 0, n = 0;
+      for (let a = z ? -1 : 0; a <= (z < N - 1 ? 1 : 0); a++) for (let c = x ? -1 : 0; c <= (x < N - 1 ? 1 : 0); c++) { const j = i + a * N + c; if (ok[j] === 2) { s += sf[j]; n++; } }
+      if (n) { ok[i] = 1; const e = b[i] + l[i]; s /= n; sf[i] = s > e - .04 ? e - .04 : s; }
+    }
+    const r0 = all ? 0 : aoRow, r1 = all ? N : Math.min(N, aoRow + 32); aoRow = r1 >= N ? 0 : r1;
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+      const i = z * N + x, o = i * 4, e = b[i] + l[i], L = x ? i - 1 : i, R = x < N - 1 ? i + 1 : i, T = z ? i - N : i, B = z < N - 1 ? i + N : i;
+      fA[o] = b[i]; fA[o + 1] = sf[i]; fA[o + 2] = l[i];
+      if (z >= r0 && z < r1) { let s = 0; for (const [q, t] of [[5, 0], [-5, 0], [0, 5], [0, -5], [3, 3], [-3, 3], [3, -3], [-3, -3]]) { const X = clamp(x + q, 0, N - 1), Z = clamp(z + t, 0, N - 1); s += Math.max(0, b[Z * N + X] - e); } fA[o + 3] = clamp(1.08 - s * .042, .35, 1.08); }
+      fB[o] = (b[L] + l[L] - b[R] - l[R]) * .5; fB[o + 1] = (b[T] + l[T] - b[B] - l[B]) * .5;
+      if (ok[i]) { const c = sf[i]; fB[o + 2] = ((ok[L] ? sf[L] : c) - (ok[R] ? sf[R] : c)) * .5; fB[o + 3] = ((ok[T] ? sf[T] : c) - (ok[B] ? sf[B] : c)) * .5; } else fB[o + 2] = fB[o + 3] = 0;
+      fC[o] = sf[i] - e; fC[o + 1] = vx[i]; fC[o + 2] = vz[i]; fC[o + 3] = foam[i];
+      fD[o] = m[i] * 255; fD[o + 1] = g[i] * 255; fD[o + 2] = rock[i] * 255; fD[o + 3] = clamp(Math.abs(b0[i] - b[i]) * 110, 0, 255);
+    }
+    [[0, gl.FLOAT, fA], [1, gl.FLOAT, fB], [2, gl.FLOAT, fC], [3, gl.UNSIGNED_BYTE, fD]].forEach(([u, t, a]) => { gl.activeTexture(gl.TEXTURE0 + u); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, t, a); }); gl.activeTexture(gl.TEXTURE7);
+  };
+
+  // ---- ひかり ----
+  const LIGHT = {
+    morning: { sun: [-.52, .66, -.42], c: [2.75, 2.42, 1.95], T: [.13, .42, .74], B: [.60, .82, .92], a: [.50, .66, .84], g: [.42, .32, .22] },
+    noon: { sun: [.42, .80, -.34], c: [2.75, 2.62, 2.35], T: [.07, .36, .78], B: [.52, .80, .95], a: [.48, .66, .88], g: [.44, .35, .24] },
+    evening: { sun: [-.70, .46, -.36], c: [3.1, 1.85, .98], T: [.27, .27, .58], B: [1.0, .60, .40], a: [.62, .52, .66], g: [.46, .30, .24] },
+    volcano: { sun: [.58, .52, -.42], c: [2.35, 1.50, 1.05], T: [.13, .10, .22], B: [.52, .25, .22], a: [.44, .37, .50], g: [.40, .22, .17] },
+  };
+  const LEAF = [[[1.0, .55, .70], [.86, .28, .48]], [[1.0, .80, .20], [.88, .50, .06]], [[.76, .62, 1.0], [.46, .32, .80]], [[1.0, .36, .17], [.68, .10, .07]]];
+
+  // ---- カメラ ----
+  const cam = { yaw: 0, pitch: .93, zoom: 1, tyaw: 0, tpitch: .93, tzoom: 1, pan: [0, 0], VP: null, inv: null, eye: [0, 0, 0], area: [0, 0, 1, 1] };
+  let W = 1, H = 1, dpr = 1;
+  const resize = q => { const r = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, q); W = Math.max(1, r.width); H = Math.max(1, r.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); };
+  // 島ぜんたいが、画面の あいている所（area: 左,上,右,下 px）に ちょうど入る 距離を さがす
+  const aim = dt => {
+    const k = 1 - Math.exp(-dt * 9); cam.yaw += (cam.tyaw - cam.yaw) * k; cam.pitch += (cam.tpitch - cam.pitch) * k; cam.zoom += (cam.tzoom - cam.zoom) * k;
+    const P = M.persp(.56, W / H, 20, 2400), dir = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)], T = [cam.pan[0], 5, cam.pan[1]];
+    const [L, U, R, D] = cam.area, aw = (R - L) / W * 2, ah = (D - U) / H * 2; let lo = 100, hi = 1400, b;
+    const bounds = q => { const e = dir.map((v, i) => v * q + (i === 1 ? 5 : 0)), V = M.mul(P, M.look(e, [0, 5, 0], [0, 1, 0])); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, y, z] of [[-65, 18, -65], [65, 18, -65], [-65, 6, 65], [65, 6, 65], [-62, -8, 62], [62, -8, 62], [-62, -8, -62], [62, -8, -62], [-55, 26, -40], [55, 26, -40]]) { const p = M.pt(V, x, y, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } return [x0, x1, y0, y1]; };
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; b = bounds(m); if (b[1] - b[0] > aw || b[3] - b[2] > ah) lo = m; else hi = m; } b = bounds(hi); const dist = hi * cam.zoom;
+    cam.eye = dir.map((v, i) => v * dist + T[i]); P[8] = -(((L + R) / W - 1) - (b[0] + b[1]) / 2); P[9] = -((1 - (U + D) / H) - (b[2] + b[3]) / 2); cam.VP = M.mul(P, M.look(cam.eye, T, [0, 1, 0])); cam.inv = M.inv(cam.VP);
+  };
+  const project = (x, y, z) => { const p = M.pt(cam.VP, x - C, y, z - C); return [(p[0] * .5 + .5) * W, (.5 - p[1] * .5) * H, p[3]]; };
+  const pick = (w, px, py) => { // 画面の点 → 地面の点
+    const f = M.pt(cam.inv, px / W * 2 - 1, 1 - py / H * 2, 1), e = cam.eye, d = [f[0] - e[0], f[1] - e[1], f[2] - e[2]], l = Math.hypot(...d); d.forEach((v, i) => d[i] = v / l); if (d[1] > -.05) return null;
+    let t = (34 - e[1]) / d[1]; const end = (-1 - e[1]) / d[1];
+    for (; t < end; t += .6) { const x = e[0] + d[0] * t + C, y = e[1] + d[1] * t, z = e[2] + d[2] * t + C; if (x < 0 || z < 0 || x > N - 1 || z > N - 1) continue; if (y <= w.at(w.b, x, z) + Math.max(0, w.at(w.d, x, z))) return [x, z]; }
+    return null;
+  };
+
+  const inst = (m, x, y, z, s, yaw = 0, sy = 1, sxz = 1, sway = 0, t = [1, 1, 1]) => { if (m.k >= m.max) return; const o = m.k++ * 4; m.iP.set([x - C, y, z - C, s], o); m.iR.set([yaw, sy, sxz, sway], o); m.iT.set([...t, 1], o); };
+  const flush = m => { if (!m.k) return; for (const n of ['iP', 'iR', 'iT']) { gl.bindBuffer(gl.ARRAY_BUFFER, m.buf[n]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m[n], 0, m.k * 4); } };
+  const pebs = []; seed = 1234; for (let i = 0; i < 150; i++) pebs.push([3 + rnd() * (N - 7), 3 + rnd() * (N - 7), .3 + rnd() * rnd() * 1.1, rnd() * 6, .8 + rnd() * .5]);
+  const bugs = []; for (let i = 0; i < 9; i++) bugs.push({ x: 64, z: 64, y: 12, a: rnd() * 6, t: rnd() * 9, on: 0, c: [[1, .9, .35], [1, .65, .8], [.7, .85, 1]][i % 3] });
+
+  let sdt = 0, first = true;
+  const frame = (w, dt, T, opt) => {
+    const Lg = LIGHT[w.st.light] || LIGHT.noon, sl = Math.hypot(...Lg.sun), sun = Lg.sun.map(v => v / sl); aim(dt); upload(w, first || opt.all); first = false;
+    const S = M.mul(M.ortho(98, 20, 330), M.look(sun.map((v, i) => v * 170 + (i === 1 ? 4 : 0)), [0, 4, 0], [0, 0, -1]));
+    // ---- 置くもの ----
+    for (const k in mesh) mesh[k].k = 0;
+    for (const p of pebs) { const x = p[0], z = p[1]; if (w.at(w.rock, x, z) > .2 || w.at(w.l, x, z) > .05) continue; const ps = p[2] * (1 - Core.smooth(.05, .7, w.at(w.d, x, z))); if (ps > .05) inst(mesh.peb, x, w.at(w.b, x, z) + ps * .15, z, ps, p[3], p[4], 1); }
+    for (const s of w.springs) inst(mesh.spring, s.x, w.at(w.b, s.x, s.z), s.z, 1);
+    for (const h of w.houses) { h.y = w.at(w.b, h.x, h.z); inst(mesh.house, h.x, h.y, h.z, 1.12, h.r || 0, 1, 1, 0, h.burnt ? [.2, .17, .16] : h.wet ? [.7, .76, .86] : [1, 1, 1]); }
+    const trees = [];
+    for (const g of w.goals) {
+      g.v = (g.v || 0) + ((g.done ? 1 : g.p * .55) - (g.v || 0)) * Math.min(1, dt * 1.7); const y = w.at(w.b, g.x, g.z);
+      if (g.type === 'lotus') { g.y = y + Math.max(.1, w.at(w.d, g.x, g.z)); const bob = Math.sin(T * 1.4) * .08; g.sy = (g.sy ?? g.y) + (g.y - (g.sy ?? g.y)) * Math.min(1, dt * 6); inst(mesh.pad, g.x, g.sy + bob, g.z, .75 + g.v * .5, T * .03, 1, 1); inst(mesh.lotus, g.x, g.sy + bob + .1, g.z, .75 + g.v * 1.35, T * .03, 1.4 - g.v * .4, .42 + g.v * .58); }
+      else { g.y = y; const s = .66 + g.v * .5; inst(mesh.trunk, g.x, y, g.z, s, g.x, 1, 1, .1, g.burnt ? [.25, .2, .2] : [1.25 - g.v * .25, 1.2 - g.v * .2, 1.2 - g.v * .2]); trees.push([g, s]); }
+    }
+    for (const k in mesh) flush(mesh[k]);
+
+    const bind = (k, pass) => {
+      const { p, u } = prog[k]; gl.useProgram(p); const m = (n, v) => u[n] && gl.uniformMatrix4fv(u[n], false, v), v3 = (n, v) => u[n] && gl.uniform3fv(u[n], v);
+      m('uVP', cam.VP); m('uS', S); m('uInv', cam.inv); v3('uCam', cam.eye); v3('uSun', sun); v3('uSunC', Lg.c); v3('uSkyT', Lg.T); v3('uSkyB', Lg.B); v3('uAmb', Lg.a); v3('uGnd', Lg.g); u.uT && gl.uniform1f(u.uT, T % 1000); u.uPass && gl.uniform1f(u.uPass, pass ? 1 : 0); return u;
+    };
+    const solids = pass => {
+      let u = bind('land', pass); if (!pass) { const c = opt.cursor; gl.uniform4f(u.uCur, c ? c.x : 0, c ? c.z : 0, c ? c.r : 1, c ? c.a : 0); gl.uniform3fv(u.uCurC, c ? c.c : [1, 1, 1]); } gl.bindVertexArray(landV.v); gl.drawElements(gl.TRIANGLES, landV.n, gl.UNSIGNED_INT, 0);
+      bind('mesh', pass); for (const k in mesh) { const m = mesh[k]; if (!m.k || k === 'wing' || (pass && k === 'peb')) continue; gl.bindVertexArray(m.v); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.k); }
+      if (trees.length) {
+        u = bind('leaf', pass); gl.bindVertexArray(leafV.v); let R, U; if (pass) { R = [S[0], S[4], S[8]]; U = [S[1], S[5], S[9]]; } else { const V = M.look(cam.eye, [0, 5, 0], [0, 1, 0]); R = [V[0], V[4], V[8]]; U = [V[1], V[5], V[9]]; } const nr = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; gl.uniform3fv(u.uR, nr(R)); gl.uniform3fv(u.uU, nr(U));
+        for (const [g, s] of trees) { if (g.v < .02) continue; const c = LEAF[g.c || 0]; gl.uniform4f(u.uO, g.x - C, g.y, g.z - C, s); gl.uniform4f(u.uG, g.v, g.x, 0, 0); if (!pass) { gl.uniform3fv(u.uLA, c[0]); gl.uniform3fv(u.uLB, c[1]); } gl.drawArrays(gl.TRIANGLES, 0, leafV.n); }
+      }
+    };
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    // 影
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2); solids(true); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.activeTexture(gl.TEXTURE7);
+    // 本番
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+    solids(false);
+    let u = bind('grass'); gl.uniform1f(u.uFl, 0); gl.bindVertexArray(grassV.v); gl.drawArraysInstanced(gl.TRIANGLES, 0, 15, opt.low ? GN >> 1 : GN); gl.uniform1f(u.uFl, 1); gl.bindVertexArray(flowV.v); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FN);
+    // ちょうちょ：緑の多い所に あつまる
+    const wm = mesh.wing, want = clamp(Math.floor((w.green - .07) * 70), 0, bugs.length); bind('mesh', false); gl.bindVertexArray(wm.v);
+    bugs.forEach((b, i) => {
+      b.on += ((i < want ? 1 : 0) - b.on) * Math.min(1, dt); if (b.on < .03) { b.new = 1; return; }
+      if (b.new || (b.t -= dt) < 0) { let best = -1; for (let k = 0; k < 14; k++) { const x = 6 + rnd() * 115, z = 6 + rnd() * 115, s = w.at(w.g, x, z) + rnd() * .3 - (b.new ? 0 : Math.hypot(x - b.x, z - b.z) * .008); if (s > best) { best = s; b.tx = x; b.tz = z; } } if (b.new) { b.x = b.tx; b.z = b.tz; b.new = 0; } b.t = 3 + rnd() * 4; }
+      const dx = b.tx + Math.sin(T * 1.3 + i) * 5 - b.x, dz = b.tz + Math.cos(T * 1.1 + i * 2) * 5 - b.z; b.x = clamp(b.x + dx * dt * .55, 1, N - 2); b.z = clamp(b.z + dz * dt * .55, 1, N - 2); const ty = w.at(w.b, b.x, b.z) + 4 + Math.sin(T * 2.3 + i) * 1.4; b.y += (ty - b.y) * dt * 2; b.a = Math.atan2(dx, dz);
+      wm.k = 0; const fl = Math.abs(Math.sin(T * 11 + i)); inst(wm, b.x, b.y, b.z, 1.25 * b.on, b.a, 1, .35 + fl * .75, 0, b.c); flush(wm); gl.drawArraysInstanced(gl.TRIANGLES, 0, wm.n, 1);
+    });
+    gl.depthFunc(gl.LEQUAL); bind('sky'); gl.bindVertexArray(skyV.v); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    bind('fall'); gl.bindVertexArray(fallV.v); gl.drawElements(gl.TRIANGLES, fallV.n, gl.UNSIGNED_INT, 0);
+    bind('water'); gl.bindVertexArray(gridV.v); gl.drawElements(gl.TRIANGLES, gridV.n, gl.UNSIGNED_SHORT, 0);
+    // つぶ
+    let n = 0; const put = (x, y, z, s, r, g, b, a, k, rot) => { if (n >= PM) return; dP.set([x - C, y, z - C, s], n * 4); dC.set([r, g, b, a], n * 4); dK[n * 2] = k; dK[n * 2 + 1] = rot; n++; };
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t >= p.life) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } p.vy -= p.g * dt; const dr = p.drag ? Math.exp(-p.drag * dt) : 1; p.vx *= dr; p.vy *= dr; p.vz *= dr; p.x += (p.vx + (p.k === 1 ? Math.sin(T * 2 + p.rot) * 1.6 : 0)) * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += dt * (p.k === 1 ? 2.4 : .4); const q = p.t / p.life, f = Math.min(1, q * 8) * (1 - q * q); put(p.x, p.y, p.z, p.s1 == null ? p.s : p.s + (p.s1 - p.s) * q, p.r, p.gg, p.b, p.a * f, p.k, p.rot); }
+    if (opt.dots) for (const d of opt.dots) put(...d);
+    if (n) { u = bind('dots'); gl.uniform1f(u.uPx, canvas.height * 1.75); [['aP', dP, 4], ['aC', dC, 4], ['aK', dK, 2]].forEach(([k, a, s]) => { gl.bindBuffer(gl.ARRAY_BUFFER, dotV.buf[k]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, n * s); }); gl.bindVertexArray(dotV.v); gl.drawArrays(gl.POINTS, 0, n); }
+    gl.bindVertexArray(null); gl.depthMask(true);
+  };
+  return { gl, frame, resize, cam, project, pick, spawn, parts, LEAF, rnd, get size() { return [W, H]; }, reset() { first = true; parts.length = 0; bugs.forEach(b => { b.on = 0; b.new = 1; }); } };
+});
+/* =====================================================================
+   3. おと（すべて その場で合成）
+   ===================================================================== */
+const Snd = (() => {
+  let ac = null, out, wet, water, waterF, scrape, scrapeF, hiss, mute = false, next = 0; const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  const start = () => {
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); out = ac.createGain(); out.gain.value = mute ? 0 : .8; const cp = ac.createDynamicsCompressor(); out.connect(cp); cp.connect(ac.destination);
+    const ir = ac.createBuffer(2, ac.sampleRate * 2.2, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; } wet = ac.createConvolver(); wet.buffer = ir; const wg = ac.createGain(); wg.gain.value = .3; wet.connect(wg); wg.connect(out);
+    const nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = nb.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; p = p * .86 + w * .14; d[i] = p * 1.9 + w * .16; }
+    const loop = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); s.start(0, Math.random() * 2); return [g, fl]; };
+    [water, waterF] = loop('bandpass', 800, .5); [scrape, scrapeF] = loop('bandpass', 1500, .8);[hiss] = loop('highpass', 3200, .4); ac.resume && ac.resume().catch(() => { });
+  };
+  const note = (semi, t = 0, v = .12, len = 1.4, type = 'sine', base = 523.25) => {
+    if (!ac) return; const T = ac.currentTime + t, f = base * 2 ** (semi / 12), g = ac.createGain(); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .006); g.gain.exponentialRampToValueAtTime(.0001, T + len); g.connect(out); g.connect(wet);
+    for (const [m, a] of [[1, 1], [3.01, .16], [5.4, .05]]) { const o = ac.createOscillator(), h = ac.createGain(); o.type = type; o.frequency.value = f * m; h.gain.value = a; o.connect(h); h.connect(g); o.start(T); o.stop(T + len); }
+  };
+  return {
+    start, note, set mute(v) { mute = v; if (ac) out.gain.setTargetAtTime(v ? 0 : .8, ac.currentTime, .03); }, get mute() { return mute; },
+    tap() { note(7, 0, .05, .12, 'triangle'); }, bloom(k) { [0, 4, 7, 12, 16].forEach((s, i) => note(s + [0, 5, 7, 2][k % 4], i * .085, .11, 1.8)); },
+    win() { [[0, 0], [4, .14], [7, .28], [12, .42], [11, .7], [12, .84], [16, .98], [19, 1.12], [24, 1.3]].forEach(([s, t]) => note(s, t, .12, 2)); }, fail() { [7, 5, 3, 0].forEach((s, i) => note(s, i * .2, .1, .9, 'triangle', 261)); }, sad() { note(3, 0, .1, .5, 'triangle', 392); note(-1, .17, .1, .8, 'triangle', 392); },
+    chirp() { if (!ac) return; const T = ac.currentTime, b = 2300 + Math.random() * 1500, n = 2 + Math.random() * 3 | 0; for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = T + i * .13; o.frequency.setValueAtTime(b, t); o.frequency.exponentialRampToValueAtTime(b * (1.2 + Math.random() * .3), t + .05); o.frequency.exponentialRampToValueAtTime(b * .9, t + .1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.02, t + .02); g.gain.linearRampToValueAtTime(0, t + .1); o.connect(g); g.connect(wet); g.connect(out); o.start(t); o.stop(t + .12); } },
+    frame(w, dig, tool, steam, on) { // 水音・ほる音・ぽつぽつ鳴る 音楽
+      if (!ac || ac.state !== 'running') return; const T = ac.currentTime, set = (p, v, k) => p.setTargetAtTime(v, T, k);
+      set(water.gain, on ? Math.min(.16, Math.sqrt(w.flow) * .0052) : 0, .4); set(waterF.frequency, 520 + Math.min(900, w.flow * .5) + Math.sin(T * 1.7) * 70, .3); set(scrape.gain, dig > 1 ? .2 : 0, .04); set(scrapeF.frequency, tool === 'dig' ? 1700 : 620, .05); set(hiss.gain, Math.min(.12, steam * .02), .1);
+      if (T > next) { const gr = Math.min(1, w.green * 4); if (next && Math.random() < .5 + gr * .4) { const s = PENTA[Math.random() * (4 + gr * 6) | 0]; note(s - 12, 0, .028 + gr * .012, 2.2); if (Math.random() < gr * .5) note(s - 5, .02, .02, 2.2); } if (Math.random() < gr * .12) this.chirp(); next = T + .36 * (1 + (Math.random() * 3 | 0)); }
+    }, sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => { }); }
+  };
+})();
+
+/* =====================================================================
+   4. ゲーム
+   ===================================================================== */
+{
+  const $ = id => document.getElementById(id), svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+  const { World, STAGES, SANDBOX, clamp, N } = Core; let R = null, bad = '';
+  try { R = Render($('cv')); } catch (e) { bad = String(e.message || e); console.error(e); }
+  if (!R) document.body.insertAdjacentHTML('beforeend', '<div class="err"><p>このゲームには WebGL2 が ひつようです。<br>べつの ブラウザか、あたらしい 端末で ひらいてみてね。</p></div>');
+  else {
+    // ---- きろく（この端末だけ） ----
+    const KEY = 'mizu-no-michi'; let save = { s: {}, mute: false }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { }
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }; Snd.mute = save.mute;
+    const w = new World(); let mode = 'title', si = 0, tool = 'dig', ff = false, hint = false, hinted = false, T = 0, stroke = false, cursor = null, undo = [], endT = 0, demo = null, dugNow = 0, steamN = 0, marks = [], pour = null, q = 2, orbitIdle = 0;
+    const C2 = { dig: [1, .86, .5], pile: [1, .72, .3], water: [.4, .85, 1], lava: [1, .45, .15], seed: [.6, 1, .5] };
+
+    // ---- 画面の 部品 ----
+    for (const [id, k] of [['bList', 'list'], ['bRetry', 'retry'], ['bFF', 'ff'], ['bUndo', 'undo'], ['bHint', 'hint']]) $(id).innerHTML = svg(k);
+    $('bFree').innerHTML = svg('seed') + 'すなばで あそぶ'; const sndIcon = () => $('bSnd').innerHTML = svg(save.mute ? 'mute' : 'snd'); sndIcon();
+    const TOOLS = { dig: ['dig', 'ほる'], pile: ['pile', 'もる'], water: ['water', 'みず'], lava: ['lava', 'ようがん'], seed: ['seed', 'たね'] };
+    const setTool = t => { tool = t; for (const b of $('tools').children) { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
+    const buildTools = () => { const l = w.free ? ['dig', 'pile', 'water', 'lava', 'seed'] : ['dig', 'pile']; $('play').classList.toggle('free', !!w.free); $('tools').innerHTML = l.map(t => `<button class="tool" data-t="${t}">${t === 'pile' && !w.free ? '<i class="fill" id="fill"></i>' : ''}${svg(TOOLS[t][0])}<span>${TOOLS[t][1]}</span></button>`).join(''); for (const b of $('tools').children) b.onclick = () => { Snd.start(); Snd.tap(); setTool(b.dataset.t); }; };
+    const tip = (t, sec = 9) => { $('tip').textContent = t; $('tip').classList.toggle('off', !t); clearTimeout(tip.h); if (t) tip.h = setTimeout(() => $('tip').classList.add('off'), sec * 1000); };
+    const stars = a => `<span class="st">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${a && a[i] ? 'y' : ''}">${IC.star}</svg>`).join('')}</span>`;
+    const firstOpen = () => { const i = STAGES.findIndex((_, k) => !save.s[k]); return i < 0 ? 0 : i; };
+    const buildStages = () => { const n = firstOpen(); $('stages').innerHTML = STAGES.map((s, i) => `<button data-i="${i}" class="${i === n ? 'now' : ''}" aria-label="ステージ${i + 1} ${s.name}">${i + 1}${stars(save.s[i])}</button>`).join(''); for (const b of $('stages').children) b.onclick = () => { Snd.start(); Snd.tap(); open(+b.dataset.i); }; };
+    const RING = `<svg viewBox="0 0 42 42"><circle class="bg" cx="21" cy="21" r="20"/><circle class="tr" cx="21" cy="21" r="17"/><circle class="pr" cx="21" cy="21" r="17"/></svg>`;
+    const addMark = (o, home) => { const e = document.createElement('div'); e.className = 'mk ' + (home ? 'home' : 'dry'); e.innerHTML = RING + `<svg class="ic" viewBox="0 0 24 24">${home ? IC.house : o.type === 'lotus' ? IC.waters : IC.water}</svg>`; $('marks').append(e); marks.push({ o, e, home, pr: e.querySelector('.pr') }); };
+    const area = () => { // 島を おさめる 範囲
+      const W = innerWidth, H = innerHeight, m = 10, r = id => $(id).getBoundingClientRect();
+      if (mode === 'title') { const a = document.querySelector('.title > div').getBoundingClientRect(), b = document.querySelector('.panel').getBoundingClientRect(); R.cam.area = [m, a.bottom + 2, W - m, Math.max(a.bottom + 90, b.top - 14)]; }
+      else if (H < 520 && W > H) R.cam.area = [m, 62, W - m, H - 6]; else { const c = document.querySelector('.card'); R.cam.area = [m, r('goals').bottom + 22, W - m, (c ? innerHeight - c.offsetHeight - 18 : r('bottom').top) - 8]; }
+    };
+    const fit = () => { R.resize(q); area(); }; addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('cv'));
+
+    const load = st => { w.free = !!st.free; w.load(st); R.reset(); undo = []; stroke = false; pour = null; cursor = null; endT = 0; hint = hinted = false; $('bHint').classList.remove('on'); $('marks').innerHTML = ''; marks = []; if (mode !== 'title') { w.goals.forEach(g => addMark(g)); w.houses.forEach(h => addMark(h, true)); } $('result').hidden = true; $('result').innerHTML = ''; };
+    const open = i => {
+      mode = 'play'; si = i; const st = i < 0 ? SANDBOX : STAGES[i]; ff = false; $('bFF').classList.remove('on'); $('titleUI').hidden = true; $('play').hidden = false; $('bottom').hidden = false; load(st); $('bHint').hidden = i < 0; $('stName').textContent = st.name; buildTools(); setTool(st.tool || 'dig'); hud(true); tip(st.tip, 14);
+      R.cam.tyaw = Math.round(R.cam.tyaw / 6.28318) * 6.28318; R.cam.yaw = R.cam.tyaw + .35; R.cam.tpitch = innerHeight > innerWidth * 1.2 ? 1.08 : .84; R.cam.tzoom = 1; R.cam.pan = [0, 0]; fit();
+    };
+    const title = () => { mode = 'title'; $('titleUI').hidden = false; $('play').hidden = true; buildStages(); tip(''); load(STAGES[8]); demo = { q: STAGES[8].sol.map(s => s.slice()), t: 1.2, k: 0 }; R.cam.tpitch = .62; R.cam.tzoom = 1; R.cam.pan = [0, 0]; ff = false; fit(); };
+    let hudS = ''; const hud = f => {
+      const st = w.st, s = w.free ? `<span class="g">${svg('seed')}みどり ${Math.round(w.green * 100)}%</span>` : `<span class="g">${svg('flower')}${w.goals.filter(g => g.done).length}/${w.goals.length}</span>` + (w.houses.length ? `<span class="h ${w.houses.some(h => h.wet) ? 'ng' : ''}">${svg('house')}ぬらさない</span>` : `<span class="h ${hinted ? 'ng' : ''}">${svg('hint')}ヒントなし</span>`) + `<span class="s ${w.moved > st.par ? 'ng' : ''}">${svg('dig')}${Math.round(w.moved / 10)}/${st.par / 10}</span>`;
+      if (s !== hudS || f) { $('goals').innerHTML = hudS = s; } const fl = $('fill'); if (fl) fl.style.height = clamp(w.sand / 1500, 0, 1) * 100 + '%'; $('bUndo').style.opacity = undo.length ? 1 : .45;
+    };
+    const win = () => {
+      const a = [true, w.houses.length ? !w.houses.some(h => h.wet) : !hinted, w.moved <= w.st.par], old = save.s[si] || []; save.s[si] = a.map((v, i) => v || !!old[i]); keep(); const L = ['木が ぜんぶ さいた', w.houses.length ? '家を ぬらさなかった' : 'ヒントを みなかった', `すなを ${w.st.par / 10} より うごかさなかった`]; const last = si === STAGES.length - 1;
+      $('bottom').hidden = true; tip(''); $('result').innerHTML = `<div class="card"><h3>${last ? 'ぜんぶの しまに 花が さいた！' : a.every(Boolean) ? 'かんぺき！' : 'さいた！'}</h3><ul>${L.map((t, i) => `<li class="${a[i] ? 'y' : ''}"><svg viewBox="0 0 24 24">${IC.star}</svg>${t}</li>`).join('')}</ul><div class="row"><button class="big" id="rA">${svg('retry')}もういちど</button><button class="big go" id="rN">${last ? 'ステージへ' : 'つぎへ'}${svg('next')}</button></div></div>`;
+      $('result').hidden = false; $('rA').onclick = () => { Snd.tap(); open(si); }; $('rN').onclick = () => { Snd.tap(); last ? title() : open(si + 1); }; $('rN').focus({ preventScroll: true }); area();
+    };
+    const lose = o => { $('bottom').hidden = true; tip(''); Snd.fail(); $('result').innerHTML = `<div class="card"><h3>${w.houses.includes(o) ? '家に ようがんが とどいちゃった' : '木に ようがんが とどいちゃった'}</h3><p style="margin:0 0 16px;line-height:1.6;font-size:16px">水を かけて ひやすか、砂を もって 道を かえよう</p><div class="row"><button class="big go" id="rA">${svg('retry')}やりなおす</button></div></div>`; $('result').hidden = false; $('rA').onclick = () => { Snd.tap(); open(si); }; area(); };
+
+    // ---- ボタン ----
+    const on = (id, f) => $(id).onclick = () => { Snd.start(); Snd.tap(); f(); };
+    on('bList', title); on('bRetry', () => open(si)); on('bFree', () => open(-1)); on('bFF', () => { ff = !ff; $('bFF').classList.toggle('on', ff); $('bFF').setAttribute('aria-pressed', ff); }); on('bSnd', () => { save.mute = Snd.mute = !save.mute; keep(); sndIcon(); });
+    on('bUndo', () => { if (undo.length) { w.undo(undo.pop()); hud(true); } }); on('bHint', () => { hint = !hint; if (hint) hinted = true; $('bHint').classList.toggle('on', hint); if (hint) tip('ひかる 点を なぞってみよう', 5); hud(true); });
+    addEventListener('keydown', e => { if (mode !== 'play' || e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(), t = Object.keys(TOOLS)[+k - 1]; if (t && (w.free || +k < 3)) setTool(t); else if (k === 'z') $('bUndo').click(); else if (k === 'r') $('bRetry').click(); else if (k === 'f') $('bFF').click(); else if (k === 'arrowleft') R.cam.tyaw -= .3; else if (k === 'arrowright') R.cam.tyaw += .3; });
+
+    // ---- ゆび・マウス ----  1本＝どうぐ、2本＝まわす・ひろげる、島の外を ドラッグ＝まわす
+    const cv = $('cv'), pts = new Map(); let gest = null;
+    const cancel = () => { if (stroke) { const u = w.endStroke(); if (u) w.undo(u); stroke = false; } pour = null; cursor = null; };
+    const finish = () => { if (stroke) { const u = w.endStroke(); if (u && u.vol > .5) { undo.push(u); if (undo.length > 20) undo.shift(); } stroke = false; if (tool === 'pile' && w.sand < 1 && !w.free) tip('砂が ない！ どこかを ほって あつめよう', 4); } pour = null; cursor = null; };
+    const two = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('pointerdown', e => {
+      e.preventDefault(); Snd.start(); try { cv.setPointerCapture(e.pointerId); } catch (_) { } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { cancel(); gest = two(); return; } if (pts.size > 2) return;
+      const live = mode === 'play' && !endT, p = live && e.button === 0 && R.pick(w, e.clientX, e.clientY); if (!p) { gest = { orbit: true, x: e.clientX, y: e.clientY }; return; }
+      if (w.free && tool === 'seed') { if (w.goals.length < 12 && !w.goals.some(g => Math.hypot(g.x - p[0], g.z - p[1]) < 7)) { const g = { type: 'tree', x: clamp(Math.round(p[0]), 4, N - 5), z: clamp(Math.round(p[1]), 4, N - 5), c: w.goals.length % 4, p: 0, done: false, burnt: false }; w.goals.push(g); addMark(g); Snd.note(4, 0, .08, .5); } else tip('たねは 12こまで。すこし はなして うえよう', 3); return; }
+      cursor = { x: p[0], z: p[1], r: 4.3, a: 1, c: C2[tool] }; if (tool === 'dig' || tool === 'pile') { if (tool === 'pile' && w.sand < 1 && !w.free) { tip('砂が ない！ どこかを ほって あつめよう', 4); return; } w.beginStroke(tool, ...p); stroke = true; if (w.time > .5) tip(''); } else pour = p;
+    });
+    cv.addEventListener('pointermove', e => {
+      const o = pts.get(e.pointerId); if (!o) { if (mode === 'play' && !endT && e.pointerType === 'mouse') { const p = R.pick(w, e.clientX, e.clientY); cursor = p ? { x: p[0], z: p[1], r: 4.3, a: .6, c: C2[tool] } : null; } return; }
+      const lx = o.x, ly = o.y; o.x = e.clientX; o.y = e.clientY;
+      if (pts.size >= 2) { const n = two(); if (gest && !gest.orbit) { R.cam.tyaw -= (n.x - gest.x) * .006; let da = n.a - gest.a; if (da > 3.14) da -= 6.283; if (da < -3.14) da += 6.283; R.cam.tyaw += da; R.cam.tpitch = clamp(R.cam.tpitch + (n.y - gest.y) * .005, .35, 1.45); R.cam.tzoom = clamp(R.cam.tzoom * gest.d / Math.max(20, n.d), .4, 1.25); } gest = n; return; }
+      if (gest && gest.orbit) { R.cam.tyaw -= (e.clientX - lx) * .007; R.cam.tpitch = clamp(R.cam.tpitch + (e.clientY - ly) * .005, .35, 1.45); orbitIdle = 4; return; }
+      if (!cursor) return; const p = R.pick(w, e.clientX, e.clientY); if (!p) return; cursor.x = p[0]; cursor.z = p[1]; if (stroke) w.moveStroke(...p); else if (pour) pour = p;
+    });
+    const up = e => { if (!pts.delete(e.pointerId)) return; if (pts.size === 0) { finish(); gest = null; } else gest = pts.size > 1 ? two() : { orbit: true }; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { if (pts.size === 1) cancel(); up(e); }); cv.addEventListener('pointerleave', e => { if (!pts.size) cursor = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); R.cam.tzoom = clamp(R.cam.tzoom * Math.exp(e.deltaY * .0012), .4, 1.25); }, { passive: false });
+    document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('visibilitychange', () => Snd.sleep(document.hidden)); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
+
+    // ---- できごと → つぶと音 ----
+    const rnd = Math.random, burst = (n, f) => { for (let i = 0; i < n; i++) R.spawn(f(i)); };
+    const events = () => {
+      for (const e of w.events.splice(0)) {
+        if (e.k === 'steam') { steamN = Math.min(8, steamN + .5); if (rnd() < .5) R.spawn({ x: e.x, y: w.at(w.b, e.x, e.z) + .5, z: e.z, vx: rnd() * 2 - 1, vy: 5 + rnd() * 5, vz: rnd() * 2 - 1, drag: .8, s: 1.6, s1: 6.5, r: .95, gg: .96, b: 1, a: .42, life: 1.6 + rnd() }); }
+        if (e.k === 'bloom') {
+          const g = e.o, c = R.LEAF[g.c || 0][0], y = g.y || w.at(w.b, g.x, g.z), L = g.type === 'lotus'; if (mode === 'play') Snd.bloom(w.goals.indexOf(g)); burst(L ? 40 : 90, () => { const a = rnd() * 6.283, s = 3 + rnd() * 9; return { k: 1, x: g.x + Math.cos(a) * 3, y: y + (L ? 1 : 8 + rnd() * 6), z: g.z + Math.sin(a) * 3, vx: Math.cos(a) * s, vy: 6 + rnd() * 9, vz: Math.sin(a) * s, g: 7, drag: 1.1, s: .75 + rnd() * .5, r: L ? 1 : c[0], gg: L ? .6 : c[1], b: L ? .78 : c[2], a: 1, life: 2.4 + rnd() * 2 }; });
+          burst(26, () => ({ k: 2, x: g.x + rnd() * 16 - 8, y: y + rnd() * 17, z: g.z + rnd() * 16 - 8, vy: 1.5, s: 1.5 + rnd() * 2.4, r: 1, gg: .95, b: .7, a: -.9, life: .7 + rnd() * 1.2 })); const m = marks.find(m => m.o === g); if (m) m.e.classList.add('pop');
+        }
+        if (e.k === 'wet' && mode === 'play') { Snd.sad(); tip('家が ぬれちゃった！', 4); hud(true); }
+        if (e.k === 'burn') { const o = e.o; burst(40, () => ({ x: o.x + rnd() * 8 - 4, y: (o.y || 8) + rnd() * 9, z: o.z + rnd() * 8 - 4, vy: 5 + rnd() * 6, s: 2, s1: 6, r: .25, gg: .2, b: .2, a: .5, life: 1.5 + rnd() * 1.4 })); if (mode === 'play' && !w.free && !endT) { endT = 1e9; cancel(); setTimeout(() => { if (endT === 1e9 && mode === 'play') lose(o); }, 900); } if (w.free) { const i = w.goals.indexOf(o); if (i >= 0) { w.goals.splice(i, 1); const m = marks.findIndex(m => m.o === o); if (m >= 0) { marks[m].e.remove(); marks.splice(m, 1); } } } }
+      }
+    };
+    const ambient = dt => { // しぶき・泉・火口・水をあびる木・砂ぼこり
+      for (let k = 0; k < 34; k++) { const i = rnd() * N * N | 0; if (w.foam[i] > .35 && w.d[i] > .04 && rnd() < w.foam[i] * dt * 30) { const x = i % N, z = i / N | 0; R.spawn({ x, y: w.b[i] + w.d[i] + .1, z, vx: w.vx[i] * 2 + rnd() * 2 - 1, vy: 2.5 + rnd() * 3.5, vz: w.vz[i] * 2 + rnd() * 2 - 1, g: 13, s: .35 + rnd() * .45, r: .95, gg: 1, b: 1, a: .8, life: .6 }); } }
+      for (const s of w.springs) if (rnd() < dt * 26) { const a = rnd() * 6.283; R.spawn({ x: s.x, y: w.at(w.b, s.x, s.z) + 1.5, z: s.z, vx: Math.cos(a) * 1.8, vy: 5 + rnd() * 4, vz: Math.sin(a) * 1.8, g: 15, s: .5 + rnd() * .5, r: .85, gg: .97, b: 1, a: .85, life: .8 }); }
+      for (const s of w.vents) if (rnd() < dt * 9) R.spawn(rnd() < .6 ? { x: s.x + rnd() * 3 - 1.5, y: w.at(w.b, s.x, s.z) + 2, z: s.z, vx: 1.2, vy: 6 + rnd() * 3, g: -.4, s: 3, s1: 12, r: .22, gg: .17, b: .2, a: .32, life: 3.4 } : { x: s.x, y: w.at(w.b, s.x, s.z) + 2, z: s.z, vx: rnd() * 9 - 4.5, vy: 13 + rnd() * 9, vz: rnd() * 9 - 4.5, g: 20, s: .9, r: 3, gg: 1, b: .2, a: -.9, life: 1.3 });
+      for (const g of w.goals) { if (g.on && !g.done && rnd() < dt * 12) R.spawn({ k: 2, x: g.x + rnd() * 10 - 5, y: (g.y || 8) + rnd() * 9, z: g.z + rnd() * 10 - 5, vy: 4, s: 1.1 + rnd(), r: .6, gg: .95, b: 1, a: -.9, life: .9 }); if (g.done && g.type !== 'lotus' && rnd() < dt * 1.7) { const c = R.LEAF[g.c || 0][0]; R.spawn({ k: 1, x: g.x + rnd() * 13 - 6.5, y: (g.y || 8) + 8 + rnd() * 6, z: g.z + rnd() * 13 - 6.5, vx: 1.4, vy: -1.4, vz: .5, g: .25, s: .6, r: c[0], gg: c[1], b: c[2], a: 1, life: 5 }); } }
+      if (cursor && dugNow > 1 && rnd() < .7) { const x = cursor.x + rnd() * 6 - 3, z = cursor.z + rnd() * 6 - 3; R.spawn({ x, y: w.at(w.b, x, z) + .8, z, vx: rnd() * 5 - 2.5, vy: 3 + rnd() * 4, vz: rnd() * 5 - 2.5, g: 11, s: .8 + rnd() * .6, s1: 2, r: .82, gg: .62, b: .38, a: .6, life: .65 }); }
+    };
+    const hintDots = () => { const o = []; for (const [t, p] of w.st.sol) { let k = 0; for (let i = 0; i + 1 < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 3.2)); for (let j = 0; j < n; j++, k++) { const x = ax + (bx - ax) * j / n, z = az + (bz - az) * j / n, f = .5 + .5 * Math.sin(T * 6 - k * .55), c = t === 'dig' ? [1, 1, .86] : [1, .62, .2]; o.push([x, w.at(w.b, x, z) + w.at(w.d, x, z) + 1.3, z, 2.6 + f * 2.2, ...c, .95, 0, 0]); } } } return o; };
+
+    // ---- 毎フレーム ----
+    let last = 0, acc = 0, slow = 0, nf = 0, hudT = 0;
+    const step = (dt, sim = true) => {
+      T += dt; dugNow = 0; if (stroke) { w.brushed = 0; if (cursor) w.moveStroke(cursor.x, cursor.z); dugNow = w.brushed; } if (pour) { const [x, z] = pour; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const X = clamp(x + a | 0, 1, N - 2), Z = clamp(z + b | 0, 1, N - 2), i = Z * N + X; if (tool === 'water') w.d[i] += .11; else { w.lava = true; w.l[i] += .045; } } }
+      if (demo && mode === 'title') { demo.t -= dt; const s = demo.q[demo.k]; if (s && demo.t < 0) { const P = s[1]; if (!demo.on) { w.beginStroke(s[0], ...P[0]); demo.on = 1; demo.i = 1; demo.x = P[0][0]; demo.z = P[0][1]; } const [bx, bz] = P[demo.i], D = Math.hypot(bx - demo.x, bz - demo.z), m = Math.min(D, 46 * dt); demo.x += (bx - demo.x) / (D || 1) * m; demo.z += (bz - demo.z) / (D || 1) * m; w.moveStroke(demo.x, demo.z); if (D - m < .5 && ++demo.i >= P.length) { w.endStroke(); demo.k++; demo.on = 0; demo.t = 2; } } if ((orbitIdle -= dt) < 0) R.cam.tyaw += dt * .06; }
+      if (sim) { acc = Math.min(acc + dt * 60 * (ff ? 3 : 1), ff ? 9 : 4); while (acc >= 1) { w.tick(); acc--; } } events(); steamN *= Math.exp(-dt * 2); ambient(dt);
+      if (mode === 'play' && !w.free) { if (!endT && w.cleared) { endT = T + 2.3; cancel(); Snd.win(); hint = false; tip(''); R.cam.tpitch = .72; } if (endT && endT < 1e9) { R.cam.tyaw += dt * .09; if (T > endT && $('result').hidden) win(); } }
+      if ((hudT -= dt) < 0 && mode === 'play') { hudT = .2; hud(); }
+    };
+    const draw = dt => {
+      R.frame(w, dt, T, { cursor: cursor && { ...cursor }, dots: hint && mode === 'play' ? hintDots() : null, low: q < 1.4 }); const [W, H] = R.size;
+      for (const m of marks) { const o = m.o, y = (m.home ? (o.y || 8) + 15 : o.type === 'lotus' ? (o.sy || o.y || 8) + 9 : (o.y || 8) + 12 + (o.v || 0) * 9), p = R.project(o.x, y, o.z); m.e.style.transform = `translate(${clamp(p[0], 24, W - 24).toFixed(1)}px,${clamp(p[1] - (H > W ? 13 : 4), 24, H - 24).toFixed(1)}px)`; if (m.home) { if (m.w !== o.wetT > 0 || o.wet) { m.w = o.wetT > 0; } m.pr.style.strokeDashoffset = 107 * (1 - clamp(o.wet ? 1 : o.wetT / .8, 0, 1)); m.pr.style.stroke = '#e2542f'; } else { m.pr.style.strokeDashoffset = 107 * (1 - o.p); m.e.classList.toggle('dry', o.p < .02); } }
+      Snd.frame(w, dugNow, tool, steamN, true);
+    };
+    const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016), raw = t - last; last = t; step(dt); draw(dt); if (raw < 200) { slow += raw; if (++nf === 90) { const a = slow / 90; slow = nf = 0; if (a > 23 && q > 1) { q = Math.max(1, q - .35); R.resize(q); } } } }; // 重い端末では 自動で 解像度を おとす
+    buildStages(); title(); requestAnimationFrame(loop);
+    if (location.hash === '#test') window.__mizu = { // 自動テスト用の 入口
+      w, R, open, title, step, draw, get mode() { return mode; }, set tool(t) { setTool(t); }, hint(v) { hint = v; }, fit };
+  }
+}
+</script>
+</body>
+</html>
