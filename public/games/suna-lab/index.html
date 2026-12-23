@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>まぜまぜ すなラボ</title>
-<meta name="claude:search" content="性質のちがう砂をゆびでまいて混ぜ、新しい砂を発見するすなあそびゲーム。まぜまぜ すなラボ。7種類から始めて40種類のずかんを集める。粒がひとつずつ動く落ち物砂シミュレーション（パウダーゲーム、falling sand）。ふく・あつめる・まぜる・くだく・ゆらすで砂を動かせる。背景は ひる・よる・海の底・宇宙・まっくろなど10種類から選べる。">
+<meta name="claude:search" content="性質のちがう砂をゆびでまいて混ぜ、新しい砂を発見するすなあそびゲーム。まぜまぜ すなラボ。7種類から始めて40種類のずかんを集める。粒がひとつずつ動く落ち物砂シミュレーション（パウダーゲーム、falling sand）。ふく・あつめる・まぜる・くだく・ゆらすで砂を動かせる。「じっけん」ボタンで、花火や じしゃく、水の たびなど 17の おもしろい 組み合わせを お手本つきで 学べる。背景は ひる・よる・海の底・宇宙・まっくろなど10種類から選べる。">
 <style>
 :root { --ink: #3b2314; --wood: #d9a066; --wood2: #b9793f; --plank: #8a5428; --paper: #fff9ee; --hot: #d9482b; color-scheme: light; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -31,6 +31,19 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 #sky { position: absolute; right: 10px; top: 64px; max-height: calc(100% - 74px); overflow-y: auto; touch-action: pan-y; background: var(--paper); border-radius: 20px; padding: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(344px, calc(100% - 20px)); gap: 7px; box-shadow: 0 6px 0 rgba(59,35,20,.35); z-index: 3; }
 #sky button { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: center; text-align: left; font-size: 14px; line-height: 1.3; padding: 4px; border-radius: 14px; } #sky i { width: 62px; height: 44px; border-radius: 11px; display: block; background-size: cover; box-shadow: inset 0 0 0 1.5px rgba(59,35,20,.22); }
 #bDay { padding: 0 8px; } #bDay i { width: 38px; height: 30px; border-radius: 9px; background-size: cover; box-shadow: inset 0 0 0 1.5px rgba(59,35,20,.3); } #sky .on { background: var(--ink); color: #fff; }
+/* じっけん */
+#bExp { position: relative; } #bExp.dot::after { content: ""; position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 50%; background: var(--hot); border: 2px solid var(--paper); }
+.xp { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-bottom: 2px solid rgba(59,35,20,.13); align-items: center; text-align: left; width: 100%; }
+.xp h3 { margin: 0; font-size: 18px; line-height: 1.35; } .xp p { margin: 2px 0 0; font-size: 14px; line-height: 1.5; font-weight: 500; } .xp .mt { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 4px 6px; font-size: 12px; line-height: 1.4; }
+.xp .mt div { display: grid; justify-items: center; } .xp .mt canvas { width: 36px; height: 44px; } .xp .mt em { font-style: normal; font-size: 17px; line-height: 44px; margin-bottom: 17px; }
+.xp .go { width: 58px; height: 58px; border-radius: 50%; background: var(--hot); color: #fff; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(59,35,20,.35); } .xp.saw .go { background: #3f8a3a; } .xp:active .go { transform: translateY(3px); box-shadow: none; } .xp.un { color: #8d7966; }
+#cards.xl { gap: 0 32px; } #cards .ld { grid-column: 1 / -1; margin: 0; font-size: 14.5px; line-height: 1.6; font-weight: 500; }
+#dbar { position: absolute; inset: 0; z-index: 2; background: var(--wood); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+#dbar .st { flex: 1 0 auto; display: grid; align-content: center; gap: 4px; margin: 0 auto; padding: 0; list-style: none; width: min(100%, 560px); } #dbar li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; min-height: 40px; padding: 2px 10px 2px 6px; border-radius: 13px; font-size: 14.5px; line-height: 1.35; opacity: .62; } #dbar li canvas { width: 30px; height: 36px; } #dbar li i { display: grid; place-items: center; }
+#dbar li.on { background: var(--paper); opacity: 1; } #dbar li.ok { opacity: .9; }
+#dbar .bt { display: flex; gap: 8px; justify-content: center; } #dbar .bt .tl { height: 46px; flex: 0 1 auto; flex-direction: row; font-size: 14.5px; padding: 0 14px; gap: 6px; } #dbar .bt .hot { background: var(--hot); color: #fff; }
+#fact { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(460px, calc(100% - 20px)); background: var(--paper); border-radius: 20px; box-shadow: 0 6px 0 rgba(59,35,20,.35); padding: 11px 16px 13px; font-size: 14.5px; line-height: 1.55; font-weight: 500; z-index: 2; pointer-events: none; } #fact b { display: block; font-size: 18px; line-height: 1.35; } #fact small { display: block; font-size: 13px; font-weight: 700; color: var(--hot); }
+#dj { position: absolute; left: 0; top: 0; width: 44px; height: 54px; pointer-events: none; z-index: 1; filter: drop-shadow(0 3px 0 rgba(59,35,20,.3)); }
 /* たな */
 #shelf { background: var(--wood); border-top: 7px solid var(--wood2); padding: 0 0 env(safe-area-inset-bottom); position: relative; z-index: 1; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px 7px; padding: 9px 10px 8px; justify-content: center; }
@@ -53,7 +66,9 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 .cd h3 { margin: 0; font-size: 18px; } .cd p { margin: 3px 0 0; font-size: 14px; line-height: 1.55; font-weight: 500; } .cd .rc { font-weight: 700; color: #8a4a12; } .cd.un h3 { color: #a38f7d; }
 .err { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: var(--paper); line-height: 1.7; padding: 24px; z-index: 9; }
 @media (min-width: 760px) and (min-height: 560px) { .jars { grid-auto-columns: 74px; } .jar { height: 88px; } .jar canvas { width: 50px; height: 61px; } .jar span { font-size: 13px; } .tl { font-size: 15px; padding: 0 15px; } #hint { font-size: 17px; } }
-@media (max-height: 520px) { body { flex-direction: row; } #shelf { width: 268px; border-top: 0; border-left: 7px solid var(--wood2); overflow-y: auto; } .tools { flex-wrap: wrap; } .tl { height: 38px; min-width: 40px; padding: 0 8px; } .tl span { display: none; } .jars { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-columns: auto; overflow: visible; } .jar { touch-action: pan-y; } .jar span { font-size: 10.5px; padding: 0 2px; } #hint { top: 60px; font-size: 13px; } }
+@media (max-height: 520px) { #shelf.demo { overflow: hidden; } #dbar .bt { flex-wrap: wrap; } #dbar .bt .tl { height: 40px; font-size: 13px; padding: 0 10px; } #dbar .bt .tl span { display: inline; } #dbar li { min-height: 34px; font-size: 13px; } #fact { font-size: 13px; padding: 8px 14px; } body { flex-direction: row; } #shelf { width: 268px; border-top: 0; border-left: 7px solid var(--wood2); overflow-y: auto; } .tools { flex-wrap: wrap; } .tl { height: 38px; min-width: 40px; padding: 0 8px; } .tl span { display: none; } .jars { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-columns: auto; overflow: visible; } .jar { touch-action: pan-y; } .jar span { font-size: 10.5px; padding: 0 2px; } #hint { top: 60px; font-size: 13px; } }
+@media (max-width: 480px) { .top { gap: 6px; } .top .pill { padding: 0 10px; } .top #bDay { padding: 0 6px; } .top #bExp { flex-direction: column; gap: 0; justify-content: center; font-size: 11px; line-height: 1.2; padding: 0 7px; } #bExp svg { width: 22px; height: 22px; } }
+@media (max-width: 350px) { .top { gap: 4px; left: 6px; right: 6px; } .top .pill { padding: 0 6px; font-size: 14px; } }
 @media (max-width: 620px) and (min-height: 521px) { .tools { gap: 7px; padding: 8px 8px 6px; } .tools .gp { width: 100%; gap: 6px; } .tl { flex: 1 1 0; min-width: 0; height: 48px; padding: 0 2px; flex-direction: column; gap: 1px; font-size: 11.5px; line-height: 1.25; } .tl svg { width: 22px; height: 22px; } .tl .dot { margin: auto 0; } .jar { height: 74px; } }
 @media (prefers-reduced-motion: reduce) { #found { animation: none; } .jar canvas { transition: none; } }
 </style>
@@ -61,14 +76,17 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-actio
 <body>
 <div id="stage">
   <canvas id="cv" aria-label="すなあそびの はこ"></canvas>
-  <div class="top"><button class="pill" id="bBook" aria-label="ずかんを ひらく"></button><button class="pill" id="bHint" aria-label="つぎの ヒント"></button><span class="sp"></span><button class="pill" id="bDay" aria-label="けしきを えらぶ"></button><button class="pill" id="bSnd" aria-label="おと"></button></div>
+  <div class="top"><button class="pill" id="bBook" aria-label="ずかんを ひらく"></button><button class="pill" id="bHint" aria-label="つぎの ヒント"></button><button class="pill" id="bExp" aria-label="おもしろい くみあわせの じっけんを 見る"></button><span class="sp"></span><button class="pill" id="bDay" aria-label="けしきを えらぶ"></button><button class="pill" id="bSnd" aria-label="おと"></button></div>
   <div id="hint" class="off" role="status"></div>
   <div id="sky" hidden></div>
   <button id="found" hidden></button>
+  <canvas id="dj" hidden></canvas>
+  <div id="fact" role="status" hidden></div>
 </div>
 <div id="shelf">
   <div class="tools"><div class="gp" id="acts"></div><div class="gp"><button class="tl" id="tSize" aria-label="ふとさ"></button><button class="tl" id="tShake"></button><button class="tl" id="tFlip"></button><button class="tl" id="tUndo"></button><button class="tl" id="tClear"></button></div></div>
   <div class="jars" id="jars"></div>
+  <div id="dbar" hidden></div>
 </div>
 <div id="book" hidden><div class="bh"><h2 id="bkT"></h2><button class="pill" id="bkX" aria-label="とじる"></button></div><div id="cards"></div></div>
 <script>
@@ -323,6 +341,67 @@ const SCENES = [
   ['ひる', [1.03, .98, .92], 0, 0, 0], ['よる', [.36, .39, .60], 1, .25, 0], ['まっくろ', [1, 1, 1], .8, 1, 0], ['まっしろ', [1, 1, 1], 0, 0, 1], ['ゆうやけの うみ', [1.02, .80, .74], .3, 0, 0],
   ['うみの そこ', [.80, .90, .98], .4, .2, 0], ['ゆきやま', [.96, 1, 1.05], 0, 0, .7], ['もり', [.95, .99, .86], .1, 0, 0], ['うちゅう', [.84, .84, .98], .8, .7, 0], ['どうくつ', [.62, .60, .74], .9, .6, 0],
 ].map(([name, amb, n, k, w]) => ({ name, amb, n, k, w }));
+/* おもしろ じっけん
+   need: つかう すな  sky: けしき  set: さいしょの ようい  st: [まく すな, せつめい, 秒, 毎回の しごと(d, u)]
+   ざしきは まん中が x=0、ゆかが y=0。d.q で はこの 大きさに あわせる */
+const EXPS = (() => {
+  const { M } = Lab, { SAND, WATER, FIRE, SEED, ROCK, SNOW, BOLT, FLOWER, LAVA, HANABI, FLOAT, STAR, HOLE, IRON, MAGNET, SALT, SPRING, CLONE, COLD, ELEC, BOOM, IROMIZU } = M;
+  const sweep = (u, a, b, n = 1) => { const k = (u * n) % 2, v = k < 1 ? k : 2 - k; return a + (b - a) * v; };
+  const X = [];
+  const e = (id, name, need, what, fact, sky, set, st) => X.push({ id, name, need, what, fact, sky, set, st });
+  e('dome', 'ガラスの ピラミッド', [SAND, FIRE], 'すなの 山を とかして、すきとおった やねを 作ろう', 'ガラスの おもな ざいりょうは、本当に すな。とても 高い 熱で どろどろに とかして、ひやして 作るよ。', 0,
+    d => { d.floor(8, ROCK); }, [
+    [SAND, 'すなの 山を 作る', 4, (d, u) => { if (u < .7) d.pour(SAND, 0, 108, 6); }], [FIRE, '表面を ぜんぶ 火で とかすと ガラスに なる', 8, (d, u) => { if (u < .95) for (let k = 0; k < 9; k++) d.onto(FIRE, sweep(u + k / 9, -62, 62, 5), 4); }], [null, '中の すなを ぬくと… ガラスの ピラミッド！', 5, d => { d.sink(SAND, 9); d.sink(SAND, 12); }]]);
+  e('kaminari', 'すなに かくれた かみなり', [SAND, BOLT], 'かみなりの 通った あとが、すなの 中に のこっているよ', '本当に ある 石だよ。「せんでん岩」と いって、さばくや すなはまで 見つかる。中が 空っぽの くだに なっている ことが 多い。', 1,
+    d => d.floor(66, SAND), [
+    [BOLT, 'すなはまに かみなりを おとす', 5, (d, u) => { const n = 11, k = Math.min(n - 1, u * (n + 1) | 0); d.once('b' + k, true, () => d.pour(BOLT, -70 + k * 14, 60, 0)); d.at(BOLT, -70 + k * 14, 128); }], [null, 'まわりの すなを どかすと… かみなりの 形！', 4.5, (d, u) => { if (d.part(SAND) > .13) d.sink(SAND); }]]);
+  e('kinoko', 'やけあとの きのこ', [SEED, WATER, FIRE], 'くさが もえた あとから、あたらしい いのちが 生まれる', '本物の 森にも、火が もえた あとの 地面に はえる きのこが いる。「ツチクラゲ」という。火あそびは ぜったいに しないでね。', 7,
+    d => { d.floor(12, ROCK); d.fill(-74, 12, -70, 20, ROCK); d.fill(70, 12, 74, 20, ROCK); }, [
+    [SEED, 'たねを まく', 1.6, (d, u) => d.pour(SEED, sweep(u, -60, 60), 70, 5)], [WATER, '水を あげると くさが のびる', 5.5, (d, u) => { if (u < .62) d.pour(WATER, sweep(u, -58, 58, 7), 100, 2); }], [FIRE, 'くさが もえると すみに なる', 4.5, (d, u) => { if (u < .7) d.pour(FIRE, sweep(u, -62, 62, 5), 44, 5); }], [null, 'すみが くさに ふれて、きのこが はえた！', 3.5, () => { }]]);
+  e('tabi', '水の たび', [WATER, FIRE, SNOW], '水が 空へ のぼって、雨に なって かえってくる', '本物の 地球でも おなじ ことが おきている。海の 水が 太陽で あたためられて 空へ のぼり、ひえて くもに なり、雨に なって もどるよ。', 0,
+    d => { d.floor(10, ROCK); d.fill(-999, 10, 999, 34, WATER); }, [
+    [FIRE, '水を あたためると ゆげが のぼる', 5, (d, u) => d.onto(FIRE, sweep(u, -76, 76, 7), 7)], [SNOW, '空を ゆきで ひやすと くもに なる', 6, (d, u) => { d.onto(FIRE, sweep(u, -76, 76, 7), 7); d.pour(SNOW, sweep(u, -78, 78, 6), d.top - 30, 4); }], [null, 'くもから 雨が ふって、水が かえってきた！', 6, () => { }]]);
+  e('shima', '海に 生まれる しま', [LAVA, WATER], 'ようがんを 海に ながすと、りくちが できる', 'ハワイの 島も、海の そこの 火山から 出た ようがんが つもって できた。日本でも、海の 火山から あたらしい 島が 生まれた ことが あるよ。', 4,
+    d => { d.floor(8, SAND); d.fill(-999, 8, 999, 46, WATER); for (let k = 0; k < 34; k++) d.fill(-62 + k * 1.6, 8 + k, 62 - k * 1.6, 9 + k, ROCK); }, [
+    [LAVA, '海の 火山から ようがんが あふれる', 6, (d, u) => { if (u < .85) d.pour(LAVA, sweep(u, -8, 8, 8), 100, 3); }], [WATER, '水で ひやすと、黒く かたまる', 4.5, (d, u) => { d.stir(sweep(u, -34, 34, 7), 54 + Math.sin(u * 40) * 12, 16); if (u < .8) d.pour(WATER, sweep(u, -40, 40, 6), 122, 3); }], [null, '海の 上に、あたらしい しまが できた！', 2.5, () => { }]]);
+  e('iro', '3つの いろ砂', [IROMIZU, SAND], '色の ついた 水で、すなを そめわけよう', '花びらの 色の もとには、水に とけやすい ものが 多い。だから 花から 色水が 作れて、布や 紙も そめられるよ。', 0,
+    d => { d.floor(8, ROCK); for (const x of [-78, -28, 24, 74]) d.fill(x, 8, x + 4, 60, ROCK); }, [
+    [IROMIZU, '3つの 入れものに いろみずを 入れる', 4.5, (d, u) => { const k = Math.min(2, u * 3 | 0); d.w.hue = [0, 150, 85][k]; d.pour(IROMIZU, -51 + k * 51 + Math.sin(u * 60) * 12, 92, 4); }], [SAND, 'すなを いれると… そまった！', 6, (d, u) => { const k = Math.min(2, u * 3.6 | 0); if (u < .83) d.pour(SAND, -51 + k * 51 + Math.sin(u * 60) * 12, 96, 3); }], [null, '3色の いろ砂の できあがり！', 2.5, () => { }]]);
+  e('hotaru', 'ほたるの 夜', [SEED, WATER, STAR], 'くさむらに ほし砂を ふらせて、ほたるを よぼう', 'ほたるの 光は、なかまへの 合図。オスと メスが 光で よびあって いるよ。', 1,
+    d => { d.floor(12, ROCK); }, [
+    [SEED, 'たねを まく', 1.6, (d, u) => d.pour(SEED, sweep(u, -80, 80), 70, 6)], [WATER, '水を あげて くさむらを 作る', 5.5, (d, u) => { if (u < .7) d.pour(WATER, sweep(u, -78, 78, 7), 104, 3); }], [STAR, 'ほし砂を そっと ふらせる', 4, (d, u) => { if (u < .8) d.pour(STAR, sweep(u, -70, 70, 5), 62, 5); }], [null, 'ほたるが とびはじめた！', 5, () => { }]]);
+  e('hanabi', 'すなの 花火大会', [HANABI, FIRE], '夜空に 大きな 花を さかせよう', '本物の 花火は、光が 見えてから 少し あとで「ドーン」と きこえる。光の ほうが、音より ずっと 速いから。', 1,
+    d => { d.floor(8, ROCK); }, [
+    [HANABI, 'はなび砂を つもらせる', 3, (d, u) => d.pour(HANABI, sweep(u, -66, 66, 3), 80, 4)], [FIRE, '火を つけると…', 6.5, (d, u) => d.onto(FIRE, sweep(u, -60, 60, 3), 3)], [null, 'たーまやー！', 3, () => { }]]);
+  e('sakasa', 'さかさま すなはま', [FLOAT, SAND], '上に おちる すなと、下に おちる すな。ひっくりかえすと？', '上に おちる すなは つくりばなし。でも 水の 中なら、木や あわは 水より かるいから 上へ のぼるよ。', 0,
+    d => { }, [
+    [FLOAT, 'ふわふわ砂は てんじょうに つもる', 4, (d, u) => d.pour(FLOAT, sweep(u, -66, 66, 3), 60, 6)], [SAND, 'ふつうの すなは ゆかに つもる', 4, (d, u) => d.pour(SAND, sweep(u, -66, 66, 3), 96, 6)], [null, 'はこを さかさまに すると… 空中に うかぶ しま！', 5, (d, u) => d.once('f', u > .1, () => d.flip())]]);
+  e('hige', 'じしゃくの ひげ', [MAGNET, IRON], '見えない 力に さてつが あつまる', 'じしゃくの まわりには、見えない 力が はたらいている。本物の さてつで ためすと、力の 向きに そって もようが できるよ。', 3,
+    d => { d.floor(6, ROCK); }, [
+    [MAGNET, '空中に じしゃく石を おく', 2.4, (d, u) => { [[-50, 42], [0, 58], [50, 42]].forEach(([x, y], k) => { d.once('m' + k, u > .1 + k * .28, () => d.dab(MAGNET, x, y, 8)); if (u > k * .3) d.at(MAGNET, x, y + 26); }); }], [IRON, 'さてつを ふらせると すいつく！', 6, (d, u) => { if (u < .75) d.pour(IRON, sweep(u, -66, 66, 5), 146, 4); }], [null, 'じしゃくに ひげが はえた！', 2.5, () => { }]]);
+  e('yuki', 'ゆき ＋ しお ＝ ひえひえ', [SNOW, SALT], 'とけるのに、もっと つめたく なる ふしぎ', '氷に しおを まぜると、とけながら まわりの 熱を うばって、0度より ずっと つめたく なる。これで アイスクリームも 作れるよ。', 6,
+    d => { d.floor(8, ROCK); d.fill(-999, 8, 999, 62, SNOW); }, [
+    [SNOW, 'ゆきが たくさん つもっている', 2, (d, u) => d.pour(SNOW, sweep(u, -80, 80, 3), 130, 6)], [SALT, 'しおを まくと、ゆきが とけていく', 6, (d, u) => { if (u < .8) d.pour(SALT, sweep(u, -72, 72, 5), 120, 2); }], [null, 'とけた 水が、ひえて また こおった！', 5, () => { }]]);
+  e('hashi', 'こおりの 橋', [WATER, COLD, SAND], '水の 上を わたれる ように しよう', 'みずうみは 上から こおっていく。氷の 下は 水の ままだから、さかなは 冬でも 生きて いられるよ。', 6,
+    d => { d.floor(8, ROCK); d.fill(-999, 8, -62, 56, ROCK); d.fill(62, 8, 999, 56, ROCK); d.fill(-62, 8, 62, 50, WATER); }, [
+    [SAND, 'すなは 水に しずんでしまう', 3, (d, u) => { if (u < .5) d.pour(SAND, sweep(u, -30, 30, 2), 100, 4); }], [COLD, 'ひえひえ砂を 水に ふらせる', 4, (d, u) => { if (u < .85) d.pour(COLD, sweep(u, -58, 58, 6), 92, 4); }], [SAND, 'もういちど すなを のせると… しずまない！', 5, (d, u) => { if (u < .7) d.pour(SAND, sweep(u, -44, 44, 4), 110, 5); }]]);
+  e('denji', '電気で じしゃくを 作る', [IRON, ELEC], 'さてつに 電気を ながすと、すいつく 力が 生まれる', '本物は「電じしゃく」と いう。鉄に どう線を まいて 電気を ながすと、その間だけ じしゃくに なる。車を もちあげる クレーンにも つかわれているよ。', 9,
+    d => { d.floor(8, ROCK); d.fill(-30, 70, 30, 74, ROCK); d.fill(-34, 70, -30, 82, ROCK); d.fill(30, 70, 34, 82, ROCK); }, [
+    [IRON, 'おさらに さてつを のせる', 2.4, (d, u) => d.pour(IRON, sweep(u, -18, 18, 3), 116, 4)], [ELEC, 'ビリビリ砂を かける', 4.5, (d, u) => { if (u < .8) d.pour(ELEC, sweep(u, -22, 22, 5), 120, 4); }], [IRON, 'さてつを ふらせると… すいついた！', 6.5, (d, u) => { if (u < .8) d.pour(IRON, sweep(u, -62, 62, 5), 150, 5); }]]);
+  e('taki', 'わき水の 山', [SPRING, SEED], '水が ずっと わく 石で、みどりの 山を 作ろう', '山の 森の 土は、ふった 雨を ためて、少しずつ わき水や 川に 出してくれる。', 7,
+    d => { d.floor(8, ROCK); for (let k = 0; k < 5; k++) d.fill(-999, 8, -58 + k * 26, 92 - k * 18, ROCK); }, [
+    [SEED, 'だんだんの 山に たねを まく', 2.6, (d, u) => d.pour(SEED, -46 + u * 126, 116 - u * 62, 2)], [SPRING, '上に わき水石を おく', 2.4, (d, u) => { [[-74, 116, 7], [-22, 98, 6], [30, 62, 6]].forEach(([x, y, r], k) => { d.once('s' + k, u > .15 + k * .28, () => d.dab(SPRING, x, y, r)); if (u > k * .3) d.at(SPRING, x, y + 24); }); }], [null, '水が ながれて、山が みどりに なった！', 9, () => { }]]);
+  e('suikomi', 'なんでも すいこむ あな', [HOLE, SAND, WATER], 'すいこみ砂が まんぷくに なると、なにが おきる？', '本物の ブラックホールからは、光さえ 出てこられない。だから まっ黒に 見える。ほしを はきだすのは つくりばなしだよ。', 8,
+    d => { d.floor(18, SAND); }, [
+    [HOLE, '空中に すいこみ砂を おく', 1.8, (d, u) => { d.once('h', u > .4, () => d.pour(HOLE, 0, 70, 0)); d.at(HOLE, 0, 104); }], [SAND, 'すなを あげる', 4, (d, u) => d.pour(SAND, sweep(u, -46, 46, 3), 132, 6)], [WATER, '水も あげる', 9, (d, u) => { if (d.w.holes.length && !d.w.holes[0].end) d.pour((u * 14 | 0) % 2 ? SAND : WATER, sweep(u, -30, 30, 8), 128, 4); return u > .1 && !d.w.holes.length; }], [null, 'まんぷくに なって、ほしを はきだした！', 3, () => { }]]);
+  e('zutto', 'おわらない 花火', [CLONE, HANABI, LAVA], 'コピー石が、はなび砂を どんどん ふやす', 'コピー石は つくりばなし。本物の 花火で いちばん 大きい なかまは、空で 500メートル いじょうに ひらくよ。', 1,
+    d => { d.floor(8, ROCK); d.fill(-46, 8, -42, 26, ROCK); d.fill(42, 8, 46, 26, ROCK); }, [
+    [CLONE, '空中に コピー石を おく', 1.8, (d, u) => { d.once('c', u > .4, () => { d.dab(CLONE, -20, 54, 4); d.dab(CLONE, 20, 54, 4); }); d.at(CLONE, 0, 84); }], [HANABI, 'はなび砂を さわらせて おぼえさせる', 2.2, (d, u) => d.pour(HANABI, u < .5 ? -20 : 20, 84, 2)], [LAVA, '下に ようがんを ながすと…', 3, (d, u) => { if (u < .7) d.pour(LAVA, sweep(u, -36, 36, 3), 36, 4); }], [null, 'ずっと あがりつづける！', 7, () => { }]]);
+  e('horu', 'いわの 中の てつ', [ROCK, BOOM, FIRE, MAGNET], 'いわを くだいて、かくれた さてつを あつめよう', '鉄は、「鉄こう石」という 岩から とりだされる。火薬を つかうのは、しごとの 人だけ。まねしないでね。', 9,
+    d => { d.floor(10, ROCK); d.fill(-60, 10, 60, 64, ROCK); for (const x of [-34, 0, 34]) d.fill(x - 7, 30, x + 7, 64, 0); }, [
+    [BOOM, 'いわの あなに どっかん砂を つめる', 3.2, (d, u) => { const k = Math.min(2, u * 3 | 0); d.pour(BOOM, -34 + k * 34, 104, 3); }], [FIRE, '火を つけると… どっかん！', 4, (d, u) => { if (u > .12 && u < .6) d.onto(FIRE, [-34, 0, 34][Math.min(2, (u - .12) * 6.3 | 0)], 3); }], [MAGNET, 'じしゃく石を おくと、さてつだけ すいつく！', 6, (d, u) => { [[-34, 58], [0, 58], [34, 58]].forEach(([x, y], k) => { d.once('g' + k, u > .05 + k * .1, () => d.dab(MAGNET, x, y, 7)); if (u < .4 && u > k * .12) d.at(MAGNET, x, y + 26); }); }]]);
+  return X;
+})();
 /* Lucide アイコン（ISC License, https://lucide.dev） */
 const IC = {
   wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"></path><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"></path><path d="M9.8 4.4A2 2 0 1 1 11 8H2"></path>',
@@ -338,6 +417,8 @@ const IC = {
   flip: '<path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path>',
   trash: '<path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>',
   close: '<path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>',
+  flask: '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"></path><path d="M6.453 15h11.094"></path><path d="M8.5 2h7"></path>',
+  play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>', check: '<path d="M20 6 9 17l-5-5"></path>', again: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path>', eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle>', lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
   hint: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path>',
 };
 /* =====================================================================
@@ -526,16 +607,44 @@ const Snd = (() => {
     };
     const pick = t => { tool = t; for (const b of $('acts').children) { const on = b.dataset.a === String(t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } for (const b of $('jars').children) { const on = +b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (on) { b.classList.remove('new'); fresh.delete(t); } } };
     const shelf = () => { const sl = $('jars').scrollLeft; $('jars').innerHTML = ''; for (const d of ALL) if (have(d.t)) { const b = document.createElement('button'); b.className = 'jar' + (fresh.has(d.t) ? ' new' : ''); b.dataset.t = d.t; b.innerHTML = `<canvas></canvas><span>${d.name}</span>`; jar(b.firstChild, d); b.onclick = () => { Snd.start(); Snd.tap(); pick(d.t); }; $('jars').append(b); } $('jars').scrollLeft = sl; pick(tool); top(); };
-    const top = () => { $('bBook').innerHTML = svg('book') + `${count()}/${ALL.length}`; $('bHint').innerHTML = svg('hint'); $('bHint').hidden = count() === ALL.length; $('bDay').innerHTML = `<i style="background-image:url(${thumbs[save.bg]})"></i>`; $('bSnd').innerHTML = svg(save.mute ? 'mute' : 'snd'); };
+    const top = () => { $('bBook').innerHTML = svg('book') + `${count()}/${ALL.length}`; $('bHint').innerHTML = svg('hint'); $('bHint').hidden = count() === ALL.length; $('bExp').innerHTML = svg('flask') + '<span>じっけん</span>'; $('bExp').classList.toggle('dot', EXPS.filter(x => x.need.every(have)).length > (save.xs || 0)); $('bDay').innerHTML = `<i style="background-image:url(${thumbs[save.bg]})"></i>`; $('bSnd').innerHTML = svg(save.mute ? 'mute' : 'snd'); };
     const tip = (t, s = 6) => { $('hint').innerHTML = t; $('hint').classList.toggle('off', !t || showing > 0); clearTimeout(tip.h); if (t) tip.h = setTimeout(() => $('hint').classList.add('off'), s * 1000); };
     const parents = d => d.how.split(' ＋ ').map(n => ALL.find(e => e.name === n)), can = () => ALL.filter(d => !have(d.t) && parents(d).every(p => have(p.t)));
     const hint = () => { const c = can(); if (c.length) { hintI = (hintI + 1) % c.length; tip(c[hintI].hint, 7); } };
-    const book = () => { $('bkT').textContent = `ずかん ${count()}/${ALL.length}`; $('bkX').innerHTML = svg('close'); const c = can(); $('cards').innerHTML = ALL.map(d => have(d.t) ? `<div class="cd"><canvas data-t="${d.t}"></canvas><div><h3>${d.name}</h3>${d.how ? `<p class="rc">${d.how}</p>` : ''}<p>${d.does}</p><p>${d.fact}</p></div></div>` : `<div class="cd un"><canvas data-t="${d.t}" data-u="1"></canvas><div><h3>？？？</h3><p>${c.includes(d) ? d.hint : 'ほかの すなを 見つけると、ヒントが 出るよ'}</p></div></div>`).join(''); for (const e of $('cards').querySelectorAll('canvas')) jar(e, DATA[e.dataset.t], e.dataset.u); $('book').hidden = false; $('bkX').focus({ preventScroll: true }); };
+    const book = () => { $('bkT').textContent = `ずかん ${count()}/${ALL.length}`; $('bkX').innerHTML = svg('close'); const c = can(); $('cards').className = ''; $('cards').innerHTML = ALL.map(d => have(d.t) ? `<div class="cd"><canvas data-t="${d.t}"></canvas><div><h3>${d.name}</h3>${d.how ? `<p class="rc">${d.how}</p>` : ''}<p>${d.does}</p><p>${d.fact}</p></div></div>` : `<div class="cd un"><canvas data-t="${d.t}" data-u="1"></canvas><div><h3>？？？</h3><p>${c.includes(d) ? d.hint : 'ほかの すなを 見つけると、ヒントが 出るよ'}</p></div></div>`).join(''); for (const e of $('cards').querySelectorAll('canvas')) jar(e, DATA[e.dataset.t], e.dataset.u); $('book').hidden = false; $('bkX').focus({ preventScroll: true }); };
 
     // ---- はっけん ----
     const next = () => { if (showing > 0 || !queue.length) return; const d = queue.shift(); $('found').innerHTML = `<canvas></canvas><div><small>あたらしい すなを はっけん！</small><b>${d.name}</b><span>${d.how}。${d.does}</span></div>`; jar($('found').querySelector('canvas'), d); $('found').hidden = true; void $('found').offsetWidth; $('found').hidden = false; $('hint').classList.add('off'); showing = queue.length ? 2.4 : 4.6; Snd.found(); if (count() === ALL.length && !queue.length) { showing = 9; $('found').querySelector('small').textContent = 'ぜんぶ 見つけた！ すなはかせ だ！'; Snd.all(); } };
     const onFind = (t, x, y) => { const d = DATA[t]; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, v = 1.2 + Math.random() * 1.2; w.spark(x, y, Math.cos(a) * v, Math.sin(a) * v, 30 + Math.random() * 20, 34); } if (save.f.includes(d.k)) return; save.f.push(d.k); keep(); fresh.add(t); queue.push(d); shelf(); const b = [...$('jars').children].find(b => +b.dataset.t === t); if (b) $('jars').scrollTo({ left: b.offsetLeft - $('jars').clientWidth / 2, behavior: 'smooth' }); };
     const onEvent = (k, x, y, v) => { Snd.ev(k, v); if (k === 'boom') shake = [(Math.random() - .5) * 10, (Math.random() - .5) * 10, .12]; if (k === 'bolt') shake = [(Math.random() - .5) * 5, 3, .30]; if (k === 'burst') shake[2] = Math.max(shake[2], .04); };
+
+    // ---- じっけん ---- お手本は べつの はこ(World)で うごかす。あそんでいた はこは そのまま とっておく
+    let demo = null; save.x = Array.isArray(save.x) ? save.x : []; const ready = x => x.need.every(have), opened = () => EXPS.filter(ready).length, by = id => EXPS.find(x => x.id === id);
+    const view = i => { if (i !== env.z) { env.a = env.z; env.z = i; env.m = 0; } };
+    const exps = () => {
+      save.xs = opened(); keep(); top(); $('bkT').textContent = `じっけん ${save.x.length}/${EXPS.length}`; $('bkX').innerHTML = svg('close'); $('cards').className = 'xl';
+      const row = x => ready(x) ? `<button class="xp${save.x.includes(x.id) ? ' saw' : ''}" data-x="${x.id}" aria-label="${x.name}の お手本を みる"><div><h3>${x.name}</h3><p>${x.what}</p></div><span class="go">${svg(save.x.includes(x.id) ? 'check' : 'play')}</span><div class="mt">${x.need.map(t => `<div><canvas data-t="${t}"></canvas>${DATA[t].name}</div>`).join('<em>＋</em>')}</div></button>` : `<div class="xp un"><div><h3>？？？</h3><p>あと ${x.need.filter(t => !have(t)).length}つ すなを 見つけると ひらくよ</p></div>${svg('lock')}</div>`;
+      $('cards').innerHTML = '<p class="ld">おもしろい くみあわせの お手本だよ。見たら、じぶんの はこでも やってみよう。</p>' + [...EXPS.filter(ready), ...EXPS.filter(x => !ready(x))].map(row).join('');
+      for (const c of $('cards').querySelectorAll('canvas')) jar(c, DATA[c.dataset.t]); for (const b of $('cards').querySelectorAll('[data-x]')) b.onclick = () => { Snd.start(); Snd.tap(); play(b.dataset.x); }; $('cards').scrollTop = 0; $('book').hidden = false; $('bkX').focus({ preventScroll: true });
+    };
+    const play = id => {
+      const x = by(id), home = demo ? demo.home : w; if (!x) return; if (flip) { flip = 0; if (!demo) w.flip(); } for (const k of [...ptr.keys()]) drop(k);
+      const nw = new World(home.W, home.H); nw.found = new Set(ALL.map(d => d.t)); nw.onEvent = onEvent; w = nw; // お手本で できた すなは、ずかんに のらない
+      const { W, H } = w, q = Math.min(W / 184, H / 166), px = a => Math.round(W / 2 + a * q), py = b => Math.round(H - 1 - b * q), did = new Set();
+      const d = { w, q, top: H / q, cur: null, stir(a, b, R) { w.stir(px(a), py(b), Math.round(R * q)); }, wipe(t, b) { for (let i = 0; i < Math.max(0, py(b) + 1) * W; i++) if (w.T[i] === t) w.T[i] = 0; }, part(t) { let n = 0; for (const v of w.T) if (v === t) n++; return n / w.n; }, at(t, a, b) { d.cur = [t, px(a), py(b)]; }, pour(t, a, b, R) { w.pour(t, px(a), py(b), Math.round(R * q)); d.cur = [t, px(a), py(b)]; }, dab(t, a, b, R) { w.pour(t, px(a), py(b), Math.round(R * q)); }, once(k, ok, f) { if (ok && !did.has(k)) { did.add(k); f(); } },
+        fill(a0, b0, a1, b1, t) { for (let y = Math.max(0, py(b1) + 1); y <= Math.min(H - 1, py(b0)); y++) for (let X = Math.max(0, px(a0)); X < Math.min(W, px(a1)); X++) w.put(y * W + X, t); }, floor(h, t) { d.fill(-999, 0, 999, h, t); },
+        onto(t, a, R) { const X = Math.max(0, Math.min(W - 1, px(a))); let y = 0; while (y < H - 1 && Lab.airy[w.T[y * W + X]]) y++; w.pour(t, X, y - 1, Math.round(R * q)); d.cur = [t, X, y - 4]; }, // すなの 表面に あてる
+        sink(t, b = 0) { for (let X = 0; X < W; X++) for (let y = py(b); y > py(b) - 2; y--) if (w.T[y * W + X] === t && Math.random() < .55) w.T[y * W + X] = 0; }, shake() { w.shake(); shake = [9, -7, 0]; Snd.tap(); }, flip() { flip = .001; } };
+      demo = { x, home, d, i: -1, t: 0, end: false }; x.set(d); view(x.sky); showing = 0; $('found').hidden = true; $('hint').classList.add('off'); $('sky').hidden = true; $('book').hidden = true; $('fact').hidden = true; for (const e of [document.querySelector('.top'), document.querySelector('.tools'), $('jars')]) e.inert = true; document.querySelector('.top').style.visibility = 'hidden';
+      $('shelf').scrollTop = 0; $('shelf').classList.add('demo'); $('dbar').hidden = false; $('dbar').innerHTML = `<ol class="st">${x.st.map(s => `<li>${s[0] === null ? `<i>${svg('eye')}</i>` : `<canvas data-t="${s[0]}"></canvas>`}<span>${s[1]}</span></li>`).join('')}</ol><div class="bt"></div>`; for (const c of $('dbar').querySelectorAll('canvas')) jar(c, DATA[c.dataset.t]); bar(); go();
+    };
+    const bar = () => { const e = demo.end, b = $('dbar').querySelector('.bt'); b.innerHTML = (e ? `<button class="tl" data-k="again">${svg('again')}<span>もういちど</span></button><button class="tl" data-k="list">${svg('flask')}<span>ほかの</span></button><button class="tl hot" data-k="self"><span>じぶんで やる</span></button>` : `<button class="tl" data-k="quit">${svg('close')}<span>やめる</span></button>`); for (const k of b.children) k.onclick = () => { Snd.start(); Snd.tap(); const { x } = demo, a = k.dataset.k; if (a === 'again') play(x.id); else { quit(); if (a !== 'self') exps(); else { pick(x.need[0]); const j = [...$('jars').children].find(b => +b.dataset.t === x.need[0]); if (j) $('jars').scrollTo({ left: j.offsetLeft - $('jars').clientWidth / 2 }); tip(`${x.name}<br>${[...x.need.filter(t => !x.st.some(s => s[0] === t)), ...x.st.filter(s => s[0] !== null).map(s => s[0])].map(t => DATA[t].name).filter((n, i, a) => n !== a[i - 1]).join(' → ')}`, 14); } } }; };
+    const go = () => { demo.i++; demo.t = 0; demo.d.cur = null; [...$('dbar').querySelectorAll('li')].forEach((l, i) => { l.className = i === demo.i ? 'on' : i < demo.i ? 'ok' : ''; }); const x = demo.x; if (demo.i < x.st.length) return; demo.end = true; if (!save.x.includes(x.id)) { save.x.push(x.id); keep(); } $('fact').innerHTML = `<small>なるほど！</small><b>${x.name}</b>${x.fact}`; $('fact').hidden = false; Snd.found(); bar(); };
+    const tick = () => { // お手本を 1こま すすめる
+      demo.d.cur = null; if (!demo.end) { const s = demo.x.st[demo.i]; demo.t += sub / 180; const fin = s[3](demo.d, Math.min(1, demo.t / s[2])); if (fin === true || demo.t >= s[2]) go(); }
+    };
+    const hand = () => { const c = demo && demo.d.cur, j = $('dj'); if (!c) { j.hidden = true; return; } if (hand.t !== c[0]) { hand.t = c[0]; jar(j, DATA[c[0]]); } const r = $('stage'); j.hidden = false; j.style.transform = `translate(${c[1] / w.W * r.clientWidth - 22}px, ${Math.max(2, c[2] / w.H * r.clientHeight - 62)}px) rotate(${c[0] === M.BOLT || K[c[0]] === 4 || c[0] === M.HOLE ? 0 : 158}deg)`; };
+    const quit = () => { if (!demo) return; w = demo.home; demo = null; flip = 0; acc = 0; hand(); view(save.bg); for (const e of [document.querySelector('.top'), document.querySelector('.tools'), $('jars')]) e.inert = false; document.querySelector('.top').style.visibility = ''; $('dbar').hidden = true; $('fact').hidden = true; $('shelf').classList.remove('demo'); top(); };
 
     // ---- はこの 大きさ ----
     const scene = () => { // さいしょの けしき
@@ -544,7 +653,7 @@ const Snd = (() => {
       const R = Math.min(26, W * .15) | 0; for (let y = 0; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y * 1.25); if (d < R && d > R - 4) set(cx + x, by + y - 10, M.ROCK); else if (d <= R - 4 && y > 3) set(cx + x, by + y - 10, M.WATER); }
       for (let i = 0; i < 7; i++) set(W * (.12 + i * .05) | 0, H * .82 | 0, M.SEED);
     };
-    const fit = () => { const r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return; const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); const c = Math.max(2, Math.sqrt(r.width * r.height / 62000)), W = Math.max(60, Math.round(r.width / c)), H = Math.max(60, Math.round(r.height / c)); if (!w) { w = new World(W, H); w.onFind = onFind; w.onEvent = onEvent; scene(); } else { w.resize(W, H); undo = []; } };
+    const fit = () => { const r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return; const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); const c = Math.max(2, Math.sqrt(r.width * r.height / 62000)), W = Math.max(60, Math.round(r.width / c)), H = Math.max(60, Math.round(r.height / c)); if (!w) { w = new World(W, H); w.onFind = onFind; w.onEvent = onEvent; scene(); } else if (demo) { if (W === w.W && H === w.H) return; demo.home.resize(W, H); undo = []; play(demo.x.id); } else { w.resize(W, H); undo = []; } };
     new ResizeObserver(fit).observe($('stage')); fit();
 
     // ---- どうぐ ----
@@ -552,13 +661,13 @@ const Snd = (() => {
     const ACT = [['blow', 'wind', 'ふく', 'なぞった むきに ふきとばす。止めると まわりへ ドーン'], ['gather', 'magnet', 'あつめる', 'おしている あいだ すいつく。はなすと なげられる'], ['stir', 'stir', 'まぜる', 'ゆびの まわりで ぐるぐる まざる'], ['crush', 'hammer', 'くだく', 'かたい 岩や こおりを たたいて こなに する'], ['0', 'erase', 'けす', '']]; $('acts').innerHTML = ACT.map(a => `<button class="tl" data-a="${a[0]}" aria-label="${a[2]}">${svg(a[1])}<span>${a[2]}</span></button>`).join(''); [...$('acts').children].forEach((b, i) => b.onclick = () => { Snd.start(); Snd.tap(); const t = i === 4 ? 0 : ACT[i][0]; if (tool === t) { pick(lastSand); return; } if (typeof tool === 'number' && tool) lastSand = tool; pick(t); if (ACT[i][3] && !told.has(t)) { told.add(t); tip(ACT[i][3], 5); } }); $('tShake').innerHTML = svg('shake') + '<span>ゆらす</span>'; $('tShake').setAttribute('aria-label', 'はこを ゆらす'); $('tFlip').innerHTML = svg('flip') + '<span>さかさま</span>'; $('tUndo').innerHTML = svg('undo') + '<span>もどす</span>'; $('tClear').innerHTML = svg('trash') + '<span>からっぽ</span>'; $('tClear').setAttribute('aria-label', 'ぜんぶ けす'); $('tFlip').setAttribute('aria-label', 'はこを さかさまに する');
     const mark = () => { undo.push(w.snap()); if (undo.length > 8) undo.shift(); }, on = (i, f) => $(i).onclick = () => { Snd.start(); Snd.tap(); f(); };
     on('tShake', () => { if (flip || w.parts.length > 3500) return; mark(); w.shake(); shake = [9, -7, 0]; }); on('tSize', () => { size = SZ[(SZ.findIndex(s => s[0] === size) + 1) % 3][0]; sizeB(); }); on('tFlip', () => { if (!flip) { mark(); flip = .001; } }); on('tUndo', () => { if (undo.length) w.restore(undo.pop()); }); on('tClear', () => { mark(); w.clear(); });
-    on('bBook', book); on('bkX', () => { $('book').hidden = true; }); on('bHint', hint); on('bDay', () => { $('sky').hidden = !$('sky').hidden; }); const sky = () => { $('sky').innerHTML = SCENES.map((s, i) => `<button class="${i === save.bg ? 'on' : ''}" aria-pressed="${i === save.bg}"><i style="background-image:url(${thumbs[i]})"></i><span>${s.name}</span></button>`).join(''); [...$('sky').children].forEach((b, i) => b.onclick = () => { Snd.start(); Snd.tap(); setSky(i); $('sky').hidden = true; }); }, setSky = i => { if (i !== env.z) { env.a = env.z; env.z = i; env.m = 0; } save.bg = i; keep(); top(); sky(); }; on('bSnd', () => { save.mute = !save.mute; Snd.mute = save.mute; keep(); top(); }); on('found', () => { showing = 0; $('found').hidden = true; next(); });
-    addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if (k === 'escape') $('book').hidden = true; else if (k === 'z') $('tUndo').click(); else if (k === 'f') $('tFlip').click(); else if (k === 'e') $('acts').children[4].click(); else if (k === 's') $('tShake').click(); else if (k === 'n') setSky((save.bg + 1) % SCENES.length); });
+    on('bBook', book); on('bExp', exps); on('bkX', () => { $('book').hidden = true; }); on('bHint', hint); on('bDay', () => { $('sky').hidden = !$('sky').hidden; }); const sky = () => { $('sky').innerHTML = SCENES.map((s, i) => `<button class="${i === save.bg ? 'on' : ''}" aria-pressed="${i === save.bg}"><i style="background-image:url(${thumbs[i]})"></i><span>${s.name}</span></button>`).join(''); [...$('sky').children].forEach((b, i) => b.onclick = () => { Snd.start(); Snd.tap(); setSky(i); $('sky').hidden = true; }); }, setSky = i => { if (i !== env.z) { env.a = env.z; env.z = i; env.m = 0; } save.bg = i; keep(); top(); sky(); }; on('bSnd', () => { save.mute = !save.mute; Snd.mute = save.mute; keep(); top(); }); on('found', () => { showing = 0; $('found').hidden = true; next(); });
+    addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if (demo) { if (k === 'escape') { quit(); exps(); } return; } if (k === 'escape') $('book').hidden = true; else if (k === 'z') $('tUndo').click(); else if (k === 'f') $('tFlip').click(); else if (k === 'e') $('acts').children[4].click(); else if (k === 's') $('tShake').click(); else if (k === 'n') setSky((save.bg + 1) % SCENES.length); });
 
     // ---- ゆび（なんぼんでも） ----
     const drop = id => { const p = ptr.get(id); if (p) p.h.on = false; ptr.delete(id); };
     const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * w.W, (e.clientY - r.top) / r.height * w.H]; };
-    cv.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); Snd.start(); $('sky').hidden = true; try { cv.setPointerCapture(e.pointerId); } catch (_) { } if (!ptr.size) mark(); const [x, y] = at(e); ptr.set(e.pointerId, { x, y, px: x, py: y, n: 0, h: { x, y, on: true, n: 0 }, dx: 0, dy: 0 }); if (!seenHint) { seenHint = 1; tip(''); } hurry = 0; });
+    cv.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); Snd.start(); if (demo) return; $('sky').hidden = true; try { cv.setPointerCapture(e.pointerId); } catch (_) { } if (!ptr.size) mark(); const [x, y] = at(e); ptr.set(e.pointerId, { x, y, px: x, py: y, n: 0, h: { x, y, on: true, n: 0 }, dx: 0, dy: 0 }); if (!seenHint) { seenHint = 1; tip(''); } hurry = 0; });
     cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (p) [p.x, p.y] = at(e); }); for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, e => drop(e.pointerId)); cv.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('gesturestart', e => e.preventDefault());
     document.addEventListener('visibilitychange', () => { for (const k of [...ptr.keys()]) drop(k); Snd.sleep(document.hidden); }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
     const reach = () => 6 + size * 2.1 | 0;
@@ -569,13 +678,13 @@ const Snd = (() => {
     const pour = () => { for (const p of ptr.values()) { if (typeof tool === 'string') { act(p); continue; } if (p.h.n) p.h.on = false; if (tool === M.BOLT || tool === M.HOLE) { if (p.n++ % 16 === 0) w.pour(tool, p.x, p.y, 0); p.px = p.x; p.py = p.y; continue; } const d = Math.hypot(p.x - p.px, p.y - p.py), n = Math.max(1, Math.ceil(d / Math.max(2, size * .7))); for (let i = 1; i <= n; i++) w.pour(tool, p.px + (p.x - p.px) * i / n, p.py + (p.y - p.py) * i / n, size); p.px = p.x; p.py = p.y; } };
 
     let last = 0, fireN = 0, ft = 0, sub = 3, load = 0; // sub: 1フレームに 何歩 すすめるか。おもい時は へらす
-    const step = dt => { T += dt; env.m = Math.min(1, env.m + dt * 2.2); const S = SCENES[env.z], ek = env.m >= 1 ? 1 : Math.min(1, dt * 7); env.amb = env.amb.map((v, i) => v + (S.amb[i] - v) * ek); for (const k of ['n', 'k', 'w']) env[k] += (S[k] - env[k]) * ek; shake = shake.map((v, i) => i < 2 ? -v * Math.exp(-dt * 11) : v * Math.exp(-dt * 13)); if (flip) { flip += dt * 4.6; if (flip >= Math.PI) { flip = 0; w.flip(); } } else { acc = Math.min(acc + dt * 60, 3); while (acc >= 1) { if (ptr.size) pour(); for (let q = 0; q < sub; q++) w.step(); acc--; } } if (showing > 0 && (showing -= dt) <= 0) { $('found').hidden = true; } next(); if ((ft -= dt) < 0) { ft = .2; fireN = 0; for (let i = 0; i < w.n; i += 3) if (w.T[i] === M.FIRE || w.T[i] === M.LAVA) fireN++; } if ((hurry += dt) > 45 && can().length) { hurry = 0; hint(); } Snd.frame(tool, ptr.size > 0, fireN); };
+    const step = dt => { T += dt; env.m = Math.min(1, env.m + dt * 2.2); const S = SCENES[env.z], ek = env.m >= 1 ? 1 : Math.min(1, dt * 7); env.amb = env.amb.map((v, i) => v + (S.amb[i] - v) * ek); for (const k of ['n', 'k', 'w']) env[k] += (S[k] - env[k]) * ek; shake = shake.map((v, i) => i < 2 ? -v * Math.exp(-dt * 11) : v * Math.exp(-dt * 13)); if (flip) { flip += dt * 4.6; if (flip >= Math.PI) { flip = 0; w.flip(); } } else { acc = Math.min(acc + dt * 60, 3); while (acc >= 1) { if (demo) tick(); else if (ptr.size) pour(); for (let q = 0; q < sub; q++) w.step(); acc--; } } if (showing > 0 && (showing -= dt) <= 0) { $('found').hidden = true; } if (!demo) next(); hand(); if ((ft -= dt) < 0) { ft = .2; fireN = 0; for (let i = 0; i < w.n; i += 3) if (w.T[i] === M.FIRE || w.T[i] === M.LAVA) fireN++; } if (!demo && $('book').hidden && (hurry += dt) > 45 && can().length) { hurry = 0; hint(); } Snd.frame(demo ? demo.d.cur ? demo.d.cur[0] : 0 : tool, demo ? !!demo.d.cur : ptr.size > 0, fireN); };
     const KN = { blow: 1, gather: 2, stir: 3, crush: 4 }, draw = () => V.draw(w, T, env, flip, shake, typeof tool === 'string' ? [...ptr.values()].map(p => [p.x, p.y, reach() * (tool === 'crush' ? .62 : 1), KN[tool]]) : []);
     const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (!w) return; const t0 = performance.now(); step(dt); draw(); load += (performance.now() - t0 - load) * .03; if (load > 13 && sub > 2) sub = 2; else if (load < 6) sub = 3; };
     SCENES.forEach((s, i) => { const c = document.createElement('canvas'); V.thumb(i, c); thumbs.push(c.toDataURL('image/jpeg', .85)); }); sky();
     $('jars').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('jars').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     shelf(); tip('びんを えらんで、はこの 中を ゆびで なぞろう', 12); requestAnimationFrame(loop);
-    if (location.hash === '#test') window.__lab = { get w() { return w; }, step, draw, pick, V, save, hint, setSky }; // 自動テスト用の 入口
+    if (location.hash === '#test') window.__lab = { get w() { return w; }, get demo() { return demo; }, play, quit, exps, EXPS, set sub(v) { sub = v; }, step, draw, pick, V, save, hint, setSky }; // 自動テスト用の 入口
   }
 }
 </script>
