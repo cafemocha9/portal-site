@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>夕立のあと</title>
+<meta name="claude:search" content="一枚の夏のイラストの中へ入り、絵の続きを歩ける3Dの散歩作品。絵の外側はまだ鉛筆の下書きで、歩いたところから水彩の色が広がる。入道雲、濡れた一本道、海の灯台、ひまわり畑、鳥居、バス停。walk inside an anime illustration, coloring sketch world, exploration game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#f3eee2;color:#33394d;overflow:hidden;font:400 16px/1.7 "Klee One","Hiragino Maru Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-weight:600;color:inherit;border:0;background:#fbf8f0;min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 5px rgba(30,40,70,.28)}
+button:focus-visible{outline:3px solid #1e54b0;outline-offset:2px}button[aria-pressed=true]{background:#1e54b0;color:#fff}
+#mat{position:fixed;z-index:1;left:0;top:0;box-shadow:0 0 0 300vmax #f3eee2;pointer-events:none;outline:2px solid rgba(51,57,77,.35);outline-offset:-1px}
+#mat::after{content:"";position:absolute;inset:-15px;border:1px solid rgba(51,57,77,.28)}
+#door{position:fixed;z-index:2;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:2px;padding:0 22px calc(env(safe-area-inset-bottom) + 20px);text-align:center;transition:opacity .45s}
+h1{margin:0;font-weight:600;font-size:clamp(30px,8vw,42px);line-height:1.2}#door p{margin:0 0 10px;font-size:15px;line-height:1.55;text-wrap:balance}
+#go{background:#1e54b0;color:#fff;font-size:18px;min-height:50px;padding:0 34px}#row{display:flex;gap:12px;justify-content:center}#row button{min-height:50px}#sure p{text-wrap:balance}#sure footer{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}#yes{background:#1e54b0;color:#fff}@media (max-width:430px){#top{gap:6px}#top button{padding:0 11px;font-size:15px}}#go:disabled{background:#c9c6bb;color:#4c5162;box-shadow:none}
+#top{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;gap:8px;justify-content:flex-end}#top :first-child{margin-right:auto}
+#say{position:fixed;z-index:2;left:18px;right:18px;top:calc(env(safe-area-inset-top) + 76px);display:grid;justify-items:center;opacity:0;transition:opacity .6s;pointer-events:none;text-align:center}
+#say div{background:rgba(251,248,240,.93);padding:9px 22px 11px;border-radius:3px;box-shadow:0 2px 14px rgba(30,40,70,.22);max-width:26em;text-wrap:balance;font-size:15px;line-height:1.55}#say strong{display:block;font-size:24px;line-height:1.35;font-weight:600}
+#stick{position:fixed;z-index:2;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(251,248,240,.75);opacity:0;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(251,248,240,.8)}
+dialog{border:0;padding:14px;color:#33394d;background:#fbf8f0;border-radius:4px;width:min(430px,calc(100vw - 28px))}dialog::backdrop{background:rgba(40,50,80,.45)}dialog canvas{display:block;width:100%;border-radius:2px}
+dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}h2{margin:0;font-size:20px;font-weight:600}dialog p{margin:10px 2px 0;font-size:14px;line-height:1.6}
+[hidden]{display:none!important}.gone{opacity:0!important;pointer-events:none!important;visibility:hidden}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="夏の一本道の絵の中"></canvas><div id="mat"></div>
+<div id="door"><h1>夕立のあと</h1><p>絵の続きは、まだ下書きのままです。<br>歩いたところから、色が広がります。</p><div id="row"><button id="new" hidden>初めから</button><button id="go" disabled>準備しています</button></div></div>
+<div id="top" class="gone"><button id="map">彩り 0 / 5</button><button id="again">初めから</button><button id="pic" aria-pressed="false">元の絵</button><button id="snd" aria-pressed="false">音</button></div>
+<div id="say" role="status"><div></div></div><div id="stick" aria-hidden="true"><i></i></div>
+<dialog id="chart" aria-label="地図"><header><h2>絵の続きの地図</h2><button id="shut">とじる</button></header><canvas width="780" height="750"></canvas><p></p></dialog>
+<dialog id="sure" aria-labelledby="sureT"><h2 id="sureT">初めからにしますか？</h2><p>広げた色と、見つけた場所の記録が消えます。</p><footer><button id="no">やめる</button><button id="yes">初めから</button></footer></dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+<script>setTimeout(()=>{if(!window.__ready)document.getElementById('go').textContent='読み込みに時間がかかっています'},20000)</script>
+</body></html>

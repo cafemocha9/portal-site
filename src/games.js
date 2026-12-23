@@ -112,6 +112,8 @@ import {
   Tornado,
   TrainTrack,
   Waves,
+  Aperture,
+  CloudSunRain,
 } from 'lucide-react'
 
 /**
@@ -134,6 +136,7 @@ export const genres = [
   { id: 'relax', label: 'のんびり・つくる', icon: Sprout },
   { id: 'music', label: 'おと', icon: Music },
   { id: 'kowai', label: 'こわい', icon: Ghost },
+  { id: 'art', label: 'アート', icon: Palette },
   { id: 'trial', label: 'おためし', icon: FlaskConical },
 ]
 
@@ -281,6 +284,10 @@ export const games = [
   { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', noPhone: true },
   { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   { id: 'midnight-aquarium', genre: 'kowai', title: '深夜水槽', icon: FishSymbol, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html', kid: true },
+  // --- アート ---
+  { id: 'hikari-ido', genre: 'art', title: '光の井戸', icon: Aperture, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
+  { id: 'yudachi', genre: 'art', title: '夕立のあと', icon: CloudSunRain, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
+  { id: 'rosoku', genre: 'art', title: 'ローソクの火', icon: Flame, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   // --- おためし ---
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'roastery', genre: 'trial', title: '焙煎所経営シミュレーター', icon: Coffee, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
