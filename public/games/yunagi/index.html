@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>夕凪の港</title>
+<meta name="claude:search" content="油絵の世界を歩く3Dの散歩作品。家も海も空も、厚みのある筆あとでできている。絵の具の海の上を歩いて帆船や鐘楼の町へ渡り、灯りをともすたびに、夕凪の港が一筆ずつ夜へ塗り直される。walk inside an oil painting made of 3D brush strokes, harbour sunset to starry night.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#2d2733;color:#f4e9d6;overflow:hidden;font:400 16px/1.7 "Shippori Mincho","Hiragino Mincho ProN",serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-weight:600;color:#33293a;border:0;background:#f4e9d6;min-height:44px;padding:0 16px;border-radius:3px;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 6px rgba(20,12,24,.45)}
+button:focus-visible{outline:3px solid #ffca6b;outline-offset:2px}button[aria-pressed=true]{background:#f0a94a}[hidden]{display:none!important}
+#mat{position:fixed;z-index:1;left:0;top:0;box-shadow:0 0 0 300vmax #2d2733;pointer-events:none}
+#mat::before{content:"";position:absolute;inset:-20px;border:20px solid;border-image:linear-gradient(135deg,#e9c67c,#a87634 22%,#f0d596 38%,#8c5f2b 58%,#dcb364 76%,#7a5024) 20;box-shadow:0 14px 34px rgba(10,5,14,.6)}
+#mat::after{content:"";position:absolute;inset:-4px;border:4px solid #5b3b20;box-shadow:inset 0 2px 9px rgba(20,8,10,.65)}
+#door{position:fixed;z-index:2;left:0;right:0;bottom:0;display:grid;justify-items:center;gap:2px;padding:0 22px calc(env(safe-area-inset-bottom) + 20px);text-align:center;transition:opacity .45s}
+h1{margin:0;font-weight:600;font-size:clamp(30px,8vw,42px);line-height:1.25}#door p{margin:0 0 10px;font-size:15px;line-height:1.6;text-wrap:balance}
+#row{display:flex;gap:12px;justify-content:center}#row button{min-height:50px}#go{background:#f0a94a;font-size:18px;padding:0 32px}#go:disabled{background:#6b6170;color:#e6dccb;box-shadow:none}
+#top{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);display:flex;gap:8px;justify-content:flex-end}#top :first-child{margin-right:auto}
+@media (max-width:430px){#top{gap:6px}#top button{padding:0 11px;font-size:15px}}
+#say{position:fixed;z-index:2;left:18px;right:18px;top:calc(env(safe-area-inset-top) + 72px);display:grid;justify-items:center;opacity:0;transition:opacity .6s;pointer-events:none;text-align:center}
+#say div{background:rgba(45,39,51,.88);padding:9px 22px 11px;border-radius:3px;max-width:27em;text-wrap:balance;font-size:15px;line-height:1.6}#say strong{display:block;font-size:23px;line-height:1.35;font-weight:600;color:#ffd58a}
+#stick{position:fixed;z-index:2;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(244,233,214,.7);opacity:0;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(244,233,214,.75)}
+dialog{border:0;padding:18px;color:#33293a;background:#f4e9d6;border-radius:4px;width:min(400px,calc(100vw - 28px))}dialog::backdrop{background:rgba(24,16,30,.6)}h2{margin:0;font-size:20px;font-weight:600}dialog p{margin:10px 0 0;font-size:15px;line-height:1.6;text-wrap:balance}dialog button{background:#fffaf0}#yes{background:#f0a94a}
+dialog header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}footer{justify-content:flex-end;margin-top:16px}ul{list-style:none;margin:12px 0 0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #d8c8ac;font-size:15px}li b{font-weight:600;white-space:nowrap}li.on b{color:#a8500f}li span{text-align:right}
+.gone{opacity:0!important;pointer-events:none!important;visibility:hidden}@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="油絵の港の中"></canvas><div id="mat"></div>
+<div id="door"><h1>夕凪の港</h1><p>海も空も、厚い筆あとでできています。<br>灯りをともすと、絵が夜へ塗り直されます。</p><div id="row"><button id="new" hidden>初めから</button><button id="go" disabled>準備しています</button></div></div>
+<div id="top" class="gone"><button id="list">灯り 0 / 5</button><button id="again">初めから</button><button id="pic" aria-pressed="false">元の絵</button><button id="snd" aria-pressed="false">音</button></div>
+<div id="say" role="status"><div></div></div><div id="stick" aria-hidden="true"><i></i></div>
+<dialog id="book" aria-labelledby="bookT"><header><h2 id="bookT">港の灯り</h2><button id="shut">とじる</button></header><ul id="lights"></ul><footer id="hours" hidden><button id="eve">夕方に塗り直す</button><button id="night">夜に塗り直す</button></footer></dialog>
+<dialog id="sure" aria-labelledby="sureT"><h2 id="sureT">初めからにしますか？</h2><p>ともした灯りの記録が消え、夕方に戻ります。</p><footer><button id="no">やめる</button><button id="yes">初めから</button></footer></dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+<script>setTimeout(()=>{if(!window.__ready)document.getElementById('go').textContent='読み込みに時間がかかっています'},20000)</script>
+</body></html>
