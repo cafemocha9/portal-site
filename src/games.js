@@ -116,6 +116,7 @@ import {
   CloudSunRain,
   Sailboat,
   Camera,
+  Cog,
 } from 'lucide-react'
 
 /**
@@ -240,6 +241,7 @@ export const games = [
   { id: 'teacher', genre: 'manage', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html', kid: true },
   // --- パズル・なぞとき ---
   { id: 'iro-chigai', genre: 'puzzle', title: 'いろ ちがい さがし', icon: SwatchBook, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
+  { id: 'karakuri-kobo', genre: 'puzzle', title: 'からくり工房', icon: Cog, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'mizu-no-michi', genre: 'puzzle', title: 'みずのみち', icon: Droplets, color: 'bg-cyan-100', iconColor: 'text-cyan-700', type: 'html' },
   { id: 'mouse-rocket', genre: 'puzzle', title: 'Mouse Rocket', icon: Rat, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'ie-nannin', genre: 'puzzle', title: 'この家には なんにん？', icon: ScanSearch, color: 'bg-orange-200', iconColor: 'text-orange-800', type: 'html' },
