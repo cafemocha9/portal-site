@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>いきもの写真館</title>
-<meta name="claude:search" content="カートに乗って森・海・サバンナをめぐり、21種の動物の決定的瞬間を写真にとって図鑑をうめるゲーム。いきもの写真館。えさやふえで動物の特別なしぐさを引き出し、大きさ・まん中・顔の向きで採点される。">
+<title>いきものスナップ</title>
+<meta name="claude:search" content="カートに乗って森・海・サバンナをめぐり、21種の動物の決定的瞬間を写真にとって図鑑をうめるゲーム。いきものスナップ。えさやふえで動物の特別なしぐさを引き出し、大きさ・まん中・顔の向きで採点される。">
 <style>
 :root { --ink: #12343b; --paper: #ffffff; --page: #1f6f6b; --page2: #175a57; --yel: #ffcf33; --red: #ef4b3f; --soft: #e6f1ee; --line: rgba(18,52,59,.16); color-scheme: light; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -64,7 +64,7 @@ p, h1, h2, h3 { margin: 0; }
 </head>
 <body>
 <canvas id="cv" aria-label="3Dの けしき"></canvas>
-<div class="scr" id="home"><div class="top"><button class="bt ic" data-mute aria-label="おと"></button></div><h1>いきもの写真館</h1><p>カートに のって、とっておきの 一枚を とろう</p><div id="dock"></div></div>
+<div class="scr" id="home"><div class="top"><button class="bt ic" data-mute aria-label="おと"></button></div><h1>いきものスナップ</h1><p>カートに のって、とっておきの 一枚を とろう</p><div id="dock"></div></div>
 <div class="scr" id="play" hidden><div id="fr"><u></u><u></u><u></u><u></u><div id="rg"></div><div id="nm" hidden></div><div id="blk"></div></div><div class="top"><button class="bt ic" id="quit" aria-label="やめる"></button><div id="way"><i></i><b></b></div><div class="bt" id="film"></div><button class="bt ic" data-mute aria-label="おと"></button></div><button class="bt go" id="end" hidden></button><div id="say" role="status"></div><div id="pr"><canvas width="320" height="240"></canvas><b></b><em></em></div>
 <div id="ctl"><div id="zm"><span></span><input type="range" id="zr" min="0" max="100" value="0" aria-label="ズーム"><button class="bt" id="mv"></button></div><button class="bt tl" id="fd"></button><button id="sh" aria-label="シャッター"></button><button class="bt tl" id="ws"></button></div></div>
 <div class="scr" id="wait" hidden><span></span><div><i></i></div></div>
@@ -608,7 +608,7 @@ const Sfx = (() => {
    7. ゲーム
    ===================================================================== */
 const $ = s => document.querySelector(s), ic = (n, c = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${c ? ` class="${c}"` : ''}>${IC[n]}</svg>`, { ss, clamp } = Anim, SP = Zoo.SP, { wrap, END } = Life;
-const cv = $('#cv'); let V; try { V = View(cv); } catch (e) { console.error(e); } if (!V) { $('#home').innerHTML = '<h1>いきもの写真館</h1><p>この 画面では 3Dを 表示できません。ブラウザを あたらしくすると あそべます。</p>'; throw new Error('WebGL2 が つかえない'); }
+const cv = $('#cv'); let V; try { V = View(cv); } catch (e) { console.error(e); } if (!V) { $('#home').innerHTML = '<h1>いきものスナップ</h1><p>この 画面では 3Dを 表示できません。ブラウザを あたらしくすると あそべます。</p>'; throw new Error('WebGL2 が つかえない'); }
 const SKEY = 'ikimono-shashinkan-v1', Store = (() => { let d = { a: {}, best: {}, mute: 0 }; try { d = Object.assign(d, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { } return { d, save() { try { localStorage.setItem(SKEY, JSON.stringify(d)); return true; } catch (e) { return false; } } }; })();
 const stars = n => `<span class="st" role="img" aria-label="ほし ${n}">${[1, 2, 3].map(i => ic('star', i <= n ? 'on' : '')).join('')}</span>`, ICON = ['tree', 'fish', 'sun'], meshes = {}, mesh = id => meshes[id] = meshes[id] || Zoo.build(id);
 const FILM = 30, F0 = .92, F1 = .13; let mode = 'home', W = null, A = [], C = null, P = null, G = null, t = 0, last = 0, q = 2, slow = 0, low = false, ripe = [], pts = [], env = [], fry = [], fly = [], job = null, loading = null;
