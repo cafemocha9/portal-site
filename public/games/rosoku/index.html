@@ -16,7 +16,6 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 <style>
 #ui{position:fixed;inset:auto 0 0 0;padding:0 16px 22px;text-align:center;pointer-events:none;}
 #ui p{margin:0;font-size:14px;color:rgba(233,220,200,.62);letter-spacing:.02em}
-#ui small{display:block;margin-top:6px;font-size:13px;color:rgba(233,220,200,.38)}
 .ctl,#ui{transition:opacity .5s,visibility 0s}
 .idle .ctl,.idle #ui{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 #c{transition:opacity .45s}
@@ -40,7 +39,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 <nav id="perf" class="ctl" aria-label="描画"><button id="fps30" aria-pressed="false" title="毎秒30コマに抑えて、電池の減りと発熱を減らす">30fps</button></nav>
 <div id="dustc" class="ctl"><label for="dust">埃</label><input id="dust" type="range" min="0" max="100" step="1" value="100"><output for="dust" id="dustv">100%</output></div>
 <nav id="themes" class="ctl" aria-label="背景"><button data-k="west" aria-pressed="true">洋室</button><button data-k="mini" aria-pressed="false">ミニマル</button><button data-k="wa" aria-pressed="false">和風</button></nav>
-<div id="ui"><div id="tbox"><div id="left" hidden></div><nav id="timer" class="ctl" aria-label="燃え尽きるまでの時間"><button data-m="0" aria-pressed="true">なし</button><button data-m="5" aria-pressed="false">5分</button><button data-m="15" aria-pressed="false">15分</button><button data-m="25" aria-pressed="false">25分</button><button data-m="45" aria-pressed="false">45分</button><button data-m="60" aria-pressed="false">60分</button></nav></div><p id="hint">タップで吹き消す ・ ドラッグで風（強く何度も送ると消える）</p><small>試作版（光の表現は月影館 fire.js を流用）</small></div>
+<div id="ui"><div id="tbox"><div id="left" hidden></div><nav id="timer" class="ctl" aria-label="燃え尽きるまでの時間"><button data-m="0" aria-pressed="true">なし</button><button data-m="5" aria-pressed="false">5分</button><button data-m="15" aria-pressed="false">15分</button><button data-m="25" aria-pressed="false">25分</button><button data-m="45" aria-pressed="false">45分</button><button data-m="60" aria-pressed="false">60分</button></nav></div><p id="hint">タップで吹き消す ・ ドラッグで風（強く何度も送ると消える）</p></div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
