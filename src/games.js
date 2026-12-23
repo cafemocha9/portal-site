@@ -275,7 +275,7 @@ export const games = [
   // --- こわい ---
   { id: 'escape3d', genre: 'kowai', title: '冤罪脱獄', icon: KeyRound, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },
-  { id: 'tsukikage', genre: 'kowai', title: '月影館 第一夜', icon: MoonStar, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'html' },
+  { id: 'tsukikage', genre: 'kowai', title: '月影館', icon: MoonStar, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'html' },
   { id: 'derarenai-ie', genre: 'kowai', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', noPhone: true },

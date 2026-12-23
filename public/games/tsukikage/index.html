@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <meta name="theme-color" content="#050607" />
-  <title>月影館 — 第一夜 書斎</title>
-  <meta name="description" content="雨の夜、閉ざされた洋館の書斎から脱出する一人称の謎解きゲーム。" />
-  <script type="module" crossorigin src="./assets/index-BeYt86ph.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-VjJdeGIJ.css">
+  <title>月影館</title>
+  <meta name="description" content="雨の夜、閉ざされた洋館から脱出する一人称の謎解きゲーム。" />
+  <script type="module" crossorigin src="./assets/index-BLqU3JNZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DReTeHTd.css">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -25,7 +25,7 @@
     <div class="title-inner">
       <p class="eyebrow">TSUKIKAGE MANOR</p>
       <h1>月影館</h1>
-      <p class="sub">第一夜　書斎</p>
+      <p class="sub">雨夜の脱出譚</p>
       <nav class="menu">
         <button data-act="new">はじめから</button>
         <button data-act="continue" id="btnContinue">つづきから</button>
@@ -55,6 +55,17 @@
 
   <!-- パネル類 -->
   <div id="panels">
+    <section id="nights" class="panel">
+      <div class="card narrow">
+        <header><h2>夜を選ぶ</h2><button class="x" data-act="close" aria-label="閉じる">×</button></header>
+        <div class="nights">
+          <button data-act="night" data-night="1"><i class="moon m1"></i><b>第一夜</b><span>書斎</span><small>閉ざされた部屋から出る</small></button>
+          <button data-act="night" data-night="2"><i class="moon m2"></i><b>第二夜</b><span>回廊</span><small>大扉の、三つの月を満たす</small></button>
+        </div>
+        <p class="small">第二夜は、書斎を出た直後から始まります</p>
+      </div>
+    </section>
+
     <section id="pause" class="panel">
       <div class="card narrow">
         <h2>一時停止</h2>
@@ -166,16 +177,16 @@
   <div id="intro" class="screen"><p></p></div>
   <div id="clear" class="screen">
     <div class="clear-inner">
-      <p class="eyebrow">第一夜　書斎</p>
-      <h2>脱　出</h2>
+      <p class="eyebrow" id="clearEyebrow"></p>
+      <h2 id="clearHead"></h2>
       <div class="moonrank"><canvas id="rankMoon" width="160" height="160"></canvas><p id="rankName"></p></div>
       <dl>
         <dt>クリア時間</dt><dd id="clearTime"></dd>
         <dt>ヒント</dt><dd id="clearHints"></dd>
         <dt>読んだ記録</dt><dd id="clearNotes"></dd>
       </dl>
-      <p class="next">廊下の奥で、誰かが鍵束を鳴らした。<br />―― 第二夜「回廊」へ続く</p>
-      <nav class="menu"><button data-act="toTitle">タイトルへ</button></nav>
+      <p class="next" id="clearNext"></p>
+      <nav class="menu"><button data-act="nextNight" id="btnNext">第二夜へ進む</button><button data-act="toTitle">タイトルへ</button></nav>
     </div>
   </div>
   <div id="fade"></div>
