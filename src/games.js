@@ -290,6 +290,7 @@ export const games = [
   { id: 'yudachi', genre: 'art', title: '夕立のあと', icon: CloudSunRain, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
   { id: 'yunagi', genre: 'art', title: '夕凪の港', icon: Sailboat, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
   { id: 'rosoku', genre: 'art', title: 'ローソクの火', icon: Flame, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'mizu-no-niwa', genre: 'art', title: '水の庭', icon: Fish, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   // --- おためし ---
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'roastery', genre: 'trial', title: '焙煎所経営シミュレーター', icon: Coffee, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
