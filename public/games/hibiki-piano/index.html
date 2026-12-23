@@ -279,26 +279,28 @@ function releaseVoice(v,when,tau){
 const held={u:new Map(),p:new Map()};      // m -> voice currently held by a finger/key
 const pedalOn={u:false,p:false};
 const sustained={u:new Set(),p:new Set()};  // voices kept ringing by the pedal
-const lit=new Map();                         // m -> count of reasons the key is lit
+const lit=new Map();                         // m -> why the key is lit (bits: 1 = player, 2 = playback). Not a count, so a re-strike can never leave it lit
 function noteOn(m,vel,src='u',when){
   if(!ensureAudio())return;
   const prev=held[src].get(m);if(prev)releaseVoice(prev,when,.03);
   for(const v of sustained[src]) if(v.m===m){releaseVoice(v,when,.04);sustained[src].delete(v);}
   const v=makeVoice(m,vel,when);held[src].set(m,v);
-  if(src==='u'){light(m,1);recPush(1,m,vel);}
+  if(src==='u'){light(m,1,true);recPush(1,m,vel);}
 }
 function noteOff(m,src='u',when){
   const v=held[src].get(m);if(!v)return;held[src].delete(m);
   if(pedalOn[src])sustained[src].add(v);else releaseVoice(v,when);
-  if(src==='u'){light(m,-1);recPush(0,m,0);}
+  if(src==='u'){light(m,1,false);recPush(0,m,0);}
 }
 function setPedal(on,src='u',when){
   if(pedalOn[src]===on)return;pedalOn[src]=on;
   if(!on){for(const v of sustained[src])releaseVoice(v,when);sustained[src].clear();}
   if(src==='u'){$('#btnPedal').setAttribute('aria-pressed',String(on));recPush(on?2:3,0,0);}
 }
-function light(m,d){const n=(lit.get(m)||0)+d;if(n<=0)lit.delete(m);else lit.set(m,n);const el=KEYS.get(m);if(el)el.classList.toggle('on',n>0);chordDirty=true;miniDirty=true;}
-function releaseAllUser(){for(const m of [...held.u.keys()])noteOff(m,'u');for(const id of [...ptr.keys()])ptr.delete(id);}
+function light(m,bit,on){const n=on?(lit.get(m)||0)|bit:(lit.get(m)||0)&~bit;if(!n)lit.delete(m);else lit.set(m,n);const el=KEYS.get(m);if(el)el.classList.toggle('on',n>0);chordDirty=true;miniDirty=true;}
+function releaseAllUser(){ptr.clear();keyHeld.clear();for(const m of [...held.u.keys()])noteOff(m,'u');}
+// let a key up only when no finger, mouse or computer key is still on it
+function letGo(m){if(m==null)return;for(const p of ptr.values())if(p.m===m)return;for(const k of keyHeld.values())if(k===m)return;noteOff(m);}
 
 /* ---------------- keyboard ---------------- */
 const strip=$('#strip'),kwrap=$('#kwrap');
@@ -341,28 +343,37 @@ function buildKeys(){
   buildKeys.done=true;miniDirty=true;sizeMini();
 }
 // pointers: glissando across keys, velocity from where on the key you strike (nearer the front = louder)
-const ptr=new Map();
+const ptr=new Map(); // pointerId -> {m: key under it, t: pointerType}
 function keyAt(x,y){const el=document.elementFromPoint(x,y);const k=el&&el.closest('.k');return k&&strip.contains(k)?+k.dataset.m:null;}
 function velAt(m,y){const el=KEYS.get(m);if(!el)return .7;const r=el.getBoundingClientRect();return clamp(.28+.72*Math.pow(clamp((y-r.top)/r.height,0,1),.85),.2,1);}
-strip.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{strip.setPointerCapture(e.pointerId);}catch(_){}const m=keyAt(e.clientX,e.clientY);ptr.set(e.pointerId,m);if(m!=null)noteOn(m,velAt(m,e.clientY));});
-strip.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const m=keyAt(e.clientX,e.clientY),cur=ptr.get(e.pointerId);if(m===cur)return;
-  if(cur!=null&&![...ptr.entries()].some(([id,k])=>id!==e.pointerId&&k===cur))noteOff(cur);ptr.set(e.pointerId,m);if(m!=null&&!held.u.has(m))noteOn(m,velAt(m,e.clientY)*.85);});
-const ptrEnd=e=>{if(!ptr.has(e.pointerId))return;const cur=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(cur!=null&&![...ptr.values()].includes(cur))noteOff(cur);};
-strip.addEventListener('pointerup',ptrEnd);strip.addEventListener('pointercancel',ptrEnd);strip.addEventListener('lostpointercapture',ptrEnd);
+function ptrDrop(id){const p=ptr.get(id);if(!p)return;ptr.delete(id);letGo(p.m);}
+function dropTouches(keep){for(const [id,p] of [...ptr])if(p.t==='touch'&&id!==keep)ptrDrop(id);}
+strip.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();try{strip.setPointerCapture(e.pointerId);}catch(_){}
+  ptrDrop(e.pointerId);
+  const m=keyAt(e.clientX,e.clientY);ptr.set(e.pointerId,{m,t:e.pointerType});if(m!=null)noteOn(m,velAt(m,e.clientY));});
+strip.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;if(e.pointerType==='mouse'&&!e.buttons){ptrDrop(e.pointerId);return;}
+  const m=keyAt(e.clientX,e.clientY),cur=p.m;if(m===cur)return;
+  p.m=m;letGo(cur);if(m!=null&&!held.u.has(m))noteOn(m,velAt(m,e.clientY)*.85);});
+const ptrEnd=e=>ptrDrop(e.pointerId);
+strip.addEventListener('lostpointercapture',ptrEnd);for(const t of ['pointerup','pointercancel'])addEventListener(t,ptrEnd,true);
+for(const t of ['touchend','touchcancel'])addEventListener(t,e=>{if(!e.touches.length)dropTouches();},{capture:true,passive:true}); // last finger left the screen
+// only one finger is on the screen: any other touch we still remember lost its pointerup
+addEventListener('touchstart',e=>{if(e.touches.length===1)dropTouches([...ptr].filter(([,p])=>p.t==='touch').map(([id])=>id).pop());},{capture:true,passive:true});
 strip.addEventListener('contextmenu',e=>e.preventDefault());
 // computer keyboard
-const keyHeld=new Set();
+const keyHeld=new Map(); // code -> key it plays (kept from keydown, so an octave shift can't orphan it)
+function dropKeys(){const ms=[...keyHeld.values()];keyHeld.clear();ms.forEach(letGo);}
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(!$('#ov').hidden){if(e.code==='Escape')closeSet();return;}
-  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.metaKey||e.ctrlKey||e.altKey){if(e.metaKey)dropKeys();return;} // macOS sends no keyup for keys released while Cmd is down
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)setPedal(true);return;}
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();releaseAllUser();pcBase+=e.code==='ArrowLeft'?-12:12;clampPcBase();buildKeys();return;}
   const m=PCM.get(e.code);if(m==null)return;e.preventDefault();if(e.repeat||keyHeld.has(e.code))return;
-  const {lo,hi}=range();if(m<lo||m>hi)return;keyHeld.add(e.code);noteOn(m,.72);
+  const {lo,hi}=range();if(m<lo||m>hi)return;keyHeld.set(e.code,m);noteOn(m,.72);
 });
-addEventListener('keyup',e=>{if(e.code==='Space'){setPedal(false);return;}if(!keyHeld.has(e.code))return;keyHeld.delete(e.code);const m=PCM.get(e.code);if(m!=null&&![...keyHeld].some(c=>PCM.get(c)===m))noteOff(m);});
-addEventListener('blur',()=>{keyHeld.clear();releaseAllUser();setPedal(false);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){keyHeld.clear();releaseAllUser();setPedal(false);}});
+addEventListener('keyup',e=>{if(e.code==='Space'){setPedal(false);return;}if(!keyHeld.has(e.code))return;const m=keyHeld.get(e.code);keyHeld.delete(e.code);letGo(m);});
+addEventListener('blur',()=>{releaseAllUser();setPedal(false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAllUser();setPedal(false);}});
 $('#btnPedal').addEventListener('click',()=>{ensureAudio();setPedal(!pedalOn.u);});
 
 /* ---------------- mini map ---------------- */
@@ -450,13 +461,13 @@ function stopPlay(){
   if(!PB)return;clearInterval(PB.timer);
   for(const m of [...held.p.keys()])noteOff(m,'p');setPedal(false,'p');
   for(const v of voices)if(!v.released&&!([...held.u.values()].includes(v)))releaseVoice(v,AC.currentTime,.12);
-  for(const [m] of [...lit])if(PBLIT.has(m)){PBLIT.delete(m);light(m,-1);}
+  for(const [m] of [...lit])if(PBLIT.has(m)){PBLIT.delete(m);light(m,2,false);}
   PBLIT.clear();PB=null;renderTakes();
 }
 const PBLIT=new Set();
 function visTick(){
   if(!PB||!AC)return;const now=AC.currentTime;
-  while(PB.vis.length&&PB.vis[0][0]<=now){const [,ty,m]=PB.vis.shift();if(ty===1&&!PBLIT.has(m)){PBLIT.add(m);light(m,1);}if(ty===0&&PBLIT.has(m)){PBLIT.delete(m);light(m,-1);}}
+  while(PB.vis.length&&PB.vis[0][0]<=now){const [,ty,m]=PB.vis.shift();if(ty===1&&!PBLIT.has(m)){PBLIT.add(m);light(m,2,true);}if(ty===0&&PBLIT.has(m)){PBLIT.delete(m);light(m,2,false);}}
   const p=document.querySelector(`.take[data-id="${PB.tk.id}"] .prog i`);if(p)p.style.width=clamp((now-PB.t0)/PB.tk.dur*100,0,100)+'%';
 }
 /* takes list */
