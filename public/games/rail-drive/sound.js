@@ -1,6 +1,6 @@
 // Railway sounds are synthesized locally, including the wheel rhythm and passing train.
 function railwayAudio(ctx){
- const warning=new Audio('brake.wav')
+ const warning=new Audio('brake.mp3')
  const pa=new Audio()
  pa.volume=.93
  let melodyUntil=0
@@ -14,7 +14,7 @@ function railwayAudio(ctx){
  function announce(speaker,key,fallback){
   if(muted||!warning.paused)return
   pa.pause()
-  pa.src='announcements/'+speaker+'-'+key+'.wav'
+  pa.src='announcements/'+speaker+'-'+key+'.mp3'
   pa.play().catch(e=>{if(e.name!=='AbortError'&&warning.paused)speak(fallback)})
  }
  warning.preload='auto'
