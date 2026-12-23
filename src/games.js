@@ -50,6 +50,7 @@ import {
   DoorClosed,
   Droplets,
   TestTubes,
+  Dna,
   Flag,
   FlaskConical,
   Filter,
@@ -264,6 +265,7 @@ export const games = [
   // --- のんびり・つくる ---
   { id: 'oekaki', genre: 'relax', title: 'ゆめいろ おえかき', icon: Paintbrush, color: 'bg-pink-200', iconColor: 'text-pink-800', type: 'html' },
   { id: 'illust-shiritori', genre: 'relax', title: 'イラストしりとり', icon: Pencil, color: 'bg-yellow-300', iconColor: 'text-yellow-900', type: 'html' },
+  { id: 'ikimono-lab', genre: 'relax', title: 'あるけ！ いきもの研究所', icon: Dna, color: 'bg-lime-100', iconColor: 'text-lime-800', type: 'html' },
   { id: 'suna-lab', genre: 'relax', title: 'まぜまぜ すなラボ', icon: TestTubes, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'craftbox', genre: 'relax', title: 'CraftBox', icon: Pickaxe, color: 'bg-green-300', iconColor: 'text-green-900', type: 'html' },
   { id: 'kotori-niwa', genre: 'relax', title: 'ことりの庭', icon: Bird, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
