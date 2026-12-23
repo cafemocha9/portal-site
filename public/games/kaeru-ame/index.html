@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>雨と蛙</title>
+<meta name="claude:search" content="紫陽花の葉にとまる一匹のアマガエルを、なでたり、のどをくすぐったりして愛でる3Dのゲーム。雨と晴れを切り替えると、濡れた皮膚のつやと景色が変わり、見つけた「しぐさ」が十種類まで集まる。virtual pet, tree frog petting game, cozy nature toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1c3a2a;color:#fff;overflow:hidden;font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bar{position:fixed;z-index:2;left:calc(env(safe-area-inset-left) + 14px);right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 12px);display:flex;justify-content:space-between;gap:8px}
+.chip{background:rgba(18,34,30,.52);border-radius:22px}.chip[aria-pressed=true]{background:#fff;color:#33307a}
+#low{position:fixed;z-index:2;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:grid;justify-items:center;gap:12px;pointer-events:none}#low>*{pointer-events:auto}
+#sky{display:flex;background:rgba(18,34,30,.52);border-radius:26px;padding:4px}#sky button{border-radius:22px;min-width:88px;font-weight:700}#sky [aria-checked=true]{background:#fff;color:#33307a}
+#wet{display:flex;align-items:center;gap:10px;font-size:14px;text-shadow:0 1px 5px rgba(0,30,20,.8);pointer-events:none}#wet i{display:block;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}#wet b{display:block;height:100%;width:100%;background:#bfe6ff;transform-origin:left}
+#say{position:fixed;z-index:2;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 132px);text-align:center;font-size:16px;text-shadow:0 1px 8px rgba(0,30,20,.95),0 0 2px rgba(0,30,20,.8);opacity:0;transition:opacity .5s;pointer-events:none;text-wrap:balance}
+#say strong{display:block;font-size:22px;line-height:1.3}
+#open{position:fixed;inset:0;z-index:4;display:grid;align-content:end;justify-items:center;gap:6px;padding:24px 24px calc(env(safe-area-inset-bottom) + 40px);background:linear-gradient(transparent 45%,rgba(10,28,20,.82));text-align:center;transition:opacity .7s}
+h1{font-weight:700;font-size:clamp(38px,10vw,52px);line-height:1.1;margin:0}#open p{margin:0 0 14px;max-width:24em;text-wrap:balance}
+#go{background:#5b4fc4;border-radius:26px;min-height:52px;padding:0 38px;font-size:18px;font-weight:700}#go:disabled{background:rgba(255,255,255,.2)}
+dialog{border:0;padding:0;color:#23303a;background:#f4f8f5;border-radius:18px;width:min(420px,calc(100vw - 32px));max-height:min(640px,calc(100dvh - 60px));overflow:auto}dialog::backdrop{background:rgba(8,24,18,.55)}
+dialog header{position:sticky;top:0;background:#f4f8f5;display:flex;justify-content:space-between;align-items:center;padding:10px 8px 6px 22px}h2{margin:0;font-size:20px}dialog header button{color:#4a40ac;font-weight:700}
+ul{list-style:none;margin:0;padding:0 22px 20px}li{padding:11px 0;border-top:1px solid #d5e0d9}li b{display:block;font-size:17px}li span{font-size:14px;color:#4d5f68}li.no b{color:#7b8a90}
+.gone{opacity:0;pointer-events:none;visibility:hidden}
+@media (max-height:480px){#say{bottom:calc(env(safe-area-inset-bottom) + 84px)}#low{grid-auto-flow:column;align-items:center;justify-content:center;gap:22px}#open{padding-bottom:18px}h1{font-size:34px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="bar gone" id="top"><button class="chip" id="book">しぐさ 0 / 10</button><button class="chip" id="snd" aria-pressed="false">音</button></div>
+<div id="say" role="status"></div>
+<div id="low" class="gone"><div id="wet">うるおい<i><b></b></i></div><div id="sky" role="radiogroup" aria-label="天気"><button role="radio" id="rain" aria-checked="true">雨</button><button role="radio" id="sun" aria-checked="false">晴れ</button></div></div>
+<div id="open"><h1>雨と蛙</h1><p>葉の上のアマガエルを、そっと愛でる。<br>なでる場所と天気で、しぐさが変わります。</p><button id="go" disabled>準備しています</button></div>
+<dialog id="list" aria-label="しぐさ"><header><h2>見つけたしぐさ</h2><button id="shut">とじる</button></header><ul></ul></dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+<script>setTimeout(()=>{if(!window.__ready)document.getElementById('go').textContent='読み込みに時間がかかっています'},20000)</script>
+</body></html>

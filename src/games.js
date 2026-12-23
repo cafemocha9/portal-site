@@ -99,6 +99,7 @@ import {
   ScanSearch,
   Presentation,
   PencilRuler,
+  CloudRain,
   Anchor,
   Cat,
   Cloud,
@@ -263,6 +264,7 @@ export const games = [
   { id: 'suna-lab', genre: 'relax', title: 'まぜまぜ すなラボ', icon: TestTubes, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'craftbox', genre: 'relax', title: 'CraftBox', icon: Pickaxe, color: 'bg-green-300', iconColor: 'text-green-900', type: 'html' },
   { id: 'kotori-niwa', genre: 'relax', title: 'ことりの庭', icon: Bird, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
+  { id: 'kaeru-ame', genre: 'relax', title: 'カエルと雨', icon: CloudRain, color: 'bg-green-200', iconColor: 'text-green-900', type: 'html' },
   { id: 'yoru-hondana', genre: 'relax', title: 'よるの本棚', icon: Library, color: 'bg-emerald-100', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'todaimori', genre: 'relax', title: '灯台守さま', icon: Lighthouse, color: 'bg-indigo-100', iconColor: 'text-indigo-800', type: 'html' },
   // --- おと ---
