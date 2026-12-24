@@ -38,7 +38,12 @@ export default function GamePage() {
   }
 
   // HTMLもReactも、iframeの中で動かす（ゲームの画面サイズやスタイルが外に影響しない）
-  const src = game.type === 'html' ? `/games/${game.id}/index.html` : `/play.html?id=${game.id}`
+  // type: 'url' は、別に公開しているサイトをそのまま枠の中に表示する
+  const src = {
+    html: `/games/${game.id}/index.html`,
+    react: `/play.html?id=${game.id}`,
+    url: game.url,
+  }[game.type]
 
   return (
     <div className="flex h-full w-full flex-col">

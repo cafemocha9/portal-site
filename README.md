@@ -48,6 +48,17 @@ import { Balloon, Palette, Shapes } from 'lucide-react'
 { id: 'memory', genre: 'puzzle', title: 'しんけいすいじゃく', icon: Layers, color: 'bg-amber-300', iconColor: 'text-amber-800', type: 'html' },
 ```
 
+### C. 別のURLで公開しているゲーム
+
+別のリポジトリからVercelなどに公開したゲームは、ファイルを置かずに `type: 'url'` と `url` で追加します。
+
+```js
+{ id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://town-sim-ten.vercel.app' },
+```
+
+元のサイトを更新すると、こちらを触らなくても反映されます。元のサイトを消すと開けなくなります。
+相手のサイトが `X-Frame-Options` やCSPの `frame-ancestors` で埋め込みを禁止していると表示できません。
+
 ### スマホでは遊べないゲーム（noPhone）
 
 パソコンとタブレットで遊ぶゲームは、`src/games.js` の1行に `noPhone: true` を付けます。
