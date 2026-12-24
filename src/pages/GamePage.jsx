@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { House, Tablet } from 'lucide-react'
 import { canPlayHere, findGame } from '../games.js'
+import FavoriteButton from './FavoriteButton.jsx'
 
 export default function GamePage() {
   const { id } = useParams()
@@ -47,13 +48,14 @@ export default function GamePage() {
           to="/"
           onClick={back}
           aria-label="もどる"
-          className={`flex h-10 items-center gap-1 rounded-full px-4 font-bold active:scale-95 ${dark ? 'bg-neutral-800 text-white' : 'bg-amber-100 text-amber-700'}`}
+          className={`flex h-10 shrink-0 items-center gap-1 rounded-full px-4 font-bold active:scale-95 ${dark ? 'bg-neutral-800 text-white' : 'bg-amber-100 text-amber-700'}`}
         >
           <House size={22} strokeWidth={2.5} />
           もどる
         </Link>
-        <game.icon size={22} className={dark ? 'text-white' : (game.iconColor ?? 'text-slate-600')} />
+        <game.icon size={22} className={`shrink-0 ${dark ? 'text-white' : (game.iconColor ?? 'text-slate-600')}`} />
         <span className={`truncate font-bold ${dark ? 'text-white' : 'text-slate-700'}`}>{game.title}</span>
+        <FavoriteButton game={game} className="ml-auto shrink-0" offClass={dark ? 'text-neutral-300' : 'text-slate-500'} />
       </header>
 
       {!canPlayHere(game) && !forceOpen ? (
