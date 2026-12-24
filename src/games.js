@@ -300,6 +300,7 @@ export const games = [
   { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   { id: 'midnight-aquarium', genre: 'kowai', title: '深夜水槽', icon: FishSymbol, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html', kid: true },
   // --- アート ---
+  { id: 'nagi-piano', genre: 'art', title: '凪のピアノ', icon: Piano, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'hikari-ido', genre: 'art', title: '光の井戸', icon: Aperture, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'yudachi', genre: 'art', title: '夕立のあと', icon: CloudSunRain, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
   { id: 'yunagi', genre: 'art', title: '夕凪の港', icon: Sailboat, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
