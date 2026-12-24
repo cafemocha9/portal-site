@@ -119,6 +119,7 @@ import {
   Heart,
   Cog,
   Droplet,
+  Rabbit,
 } from 'lucide-react'
 
 /**
@@ -272,6 +273,7 @@ export const games = [
   { id: 'oekaki', genre: 'relax', title: 'ゆめいろ おえかき', icon: Paintbrush, color: 'bg-pink-200', iconColor: 'text-pink-800', type: 'html' },
   { id: 'illust-shiritori', genre: 'relax', title: 'イラストしりとり', icon: Pencil, color: 'bg-yellow-300', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'ikimono-snap', genre: 'relax', title: 'いきものスナップ', icon: Camera, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
+  { id: 'mazemaze-doubutsu', genre: 'relax', title: 'まぜまぜ どうぶつ', icon: Rabbit, color: 'bg-pink-200', iconColor: 'text-pink-900', type: 'html' },
   { id: 'suna-lab', genre: 'relax', title: 'まぜまぜ すなラボ', icon: TestTubes, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'slime-lab', genre: 'relax', title: 'まぜまぜ スライムラボ', icon: Droplet, color: 'bg-fuchsia-200', iconColor: 'text-fuchsia-900', type: 'html' },
   { id: 'craftbox', genre: 'relax', title: 'CraftBox', icon: Pickaxe, color: 'bg-green-300', iconColor: 'text-green-900', type: 'html' },
