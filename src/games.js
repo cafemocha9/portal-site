@@ -116,6 +116,7 @@ import {
   CloudSunRain,
   Sailboat,
   Camera,
+  Heart,
 } from 'lucide-react'
 
 /**
@@ -146,6 +147,7 @@ export const genres = [
  * 「こどもの作品」タブ（ジャンルとは別。kid: true のゲームだけを並べる）
  * kids-app リポジトリの、小学4年生が作ったゲーム
  */
+export const favoritesTab = { id: 'favorites', label: 'おきにいり', icon: Heart }
 export const kidsTab = { id: 'kids', label: 'こどもの作品', icon: PencilRuler }
 
 /**

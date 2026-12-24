@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Dices, Gamepad2, LayoutGrid, Tablet } from 'lucide-react'
-import { canPlayHere, games, genres, kidsTab } from '../games.js'
+import { Dices, Gamepad2, Heart, LayoutGrid, Tablet } from 'lucide-react'
+import { canPlayHere, favoritesTab, findGame, games, genres, kidsTab } from '../games.js'
+import { useFavorites } from '../lib/favorites.js'
+import FavoriteButton from './FavoriteButton.jsx'
 
 function GameCard({ g }) {
   return (
-    <li>
+    <li className="relative">
       <Link
         to={`/play/${g.id}`}
         className={`${g.color} relative flex aspect-square flex-col items-center justify-center gap-3 rounded-[2rem] px-2 text-center shadow-[0_6px_0_rgba(0,0,0,0.15)] transition active:translate-y-1 active:shadow-[0_2px_0_rgba(0,0,0,0.15)]`}
@@ -13,12 +15,13 @@ function GameCard({ g }) {
         <g.icon className={`h-14 w-14 sm:h-16 sm:w-16 ${g.iconColor ?? 'text-slate-700'}`} strokeWidth={2} />
         <span className="text-lg font-bold leading-tight text-slate-800 sm:text-xl">{g.title}</span>
         {g.noPhone && (
-          <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-slate-700">
+          <span className="absolute bottom-2 flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs font-bold text-slate-700">
             <Tablet size={14} strokeWidth={2.5} />
             PC・タブレット
           </span>
         )}
       </Link>
+      <FavoriteButton game={g} className="absolute top-1.5 right-1.5" />
     </li>
   )
 }
@@ -36,7 +39,7 @@ function Grid({ list }) {
 export default function Home() {
   // 選んだジャンルはURL（?g=race など）に残すので、ゲームから「もどる」と同じ表示に戻る
   const [params, setParams] = useSearchParams()
-  const tabIds = [kidsTab.id, ...genres.map((x) => x.id)]
+  const tabIds = [favoritesTab.id, kidsTab.id, ...genres.map((x) => x.id)]
   const current = tabIds.includes(params.get('g')) ? params.get('g') : 'all'
   const select = (id) => setParams(id === 'all' ? {} : { g: id }, { replace: true })
 
@@ -54,9 +57,13 @@ export default function Home() {
     navigate(`/play/${g.id}`)
   }
 
-  const tabs = [{ id: 'all', label: 'すべて', icon: LayoutGrid }, kidsTab, ...genres]
-  // こどもの作品タブは kid: true のゲーム、ほかのタブはそのジャンルのゲーム
-  const listFor = (id) => games.filter((g) => (id === kidsTab.id ? g.kid : g.genre === id))
+  const tabs = [{ id: 'all', label: 'すべて', icon: LayoutGrid }, favoritesTab, kidsTab, ...genres]
+  // おきにいりは付けた順（一覧から消えたゲームは飛ばす）、こどもの作品は kid: true、ほかはそのジャンルのゲーム
+  const favorites = useFavorites()
+  const listFor = (id) => {
+    if (id === favoritesTab.id) return favorites.map(findGame).filter(Boolean)
+    return games.filter((g) => (id === kidsTab.id ? g.kid : g.genre === id))
+  }
   const count = (id) => (id === 'all' ? games.length : listFor(id).length)
 
   return (
@@ -114,6 +121,15 @@ export default function Home() {
               </section>
             )
           })
+        ) : current === favoritesTab.id && count(current) === 0 ? (
+          <div className="mt-16 flex flex-col items-center gap-4 text-center text-lg font-bold leading-relaxed text-slate-600">
+            <Heart size={56} strokeWidth={2} className="text-rose-400" />
+            <p>
+              ハートを おすと、
+              <br />
+              ここに ゲームが ならぶよ。
+            </p>
+          </div>
         ) : (
           <div className="mt-6">
             <Grid list={listFor(current)} />
