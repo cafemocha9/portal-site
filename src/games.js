@@ -120,6 +120,7 @@ import {
   Cog,
   Droplet,
   Rabbit,
+  Stamp,
 } from 'lucide-react'
 
 /**
@@ -165,6 +166,7 @@ export const kidsTab = { id: 'kids', label: 'こどもの作品', icon: PencilRu
  */
 export const games = [
   // --- うらない ---
+  { id: 'omikuji-jinja', genre: 'uranai', title: 'おみくじ神社', icon: Stamp, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
   { id: 'omikuji-orange', genre: 'uranai', title: 'あさの おみくじ（オレンジ）', icon: Sun, color: 'bg-orange-100', iconColor: 'text-orange-600', type: 'html' },
   { id: 'omikuji-lavender', genre: 'uranai', title: 'あさの おみくじ（むらさき）', icon: Sun, color: 'bg-violet-100', iconColor: 'text-violet-600', type: 'html' },
   // --- レース・うんてん ---
