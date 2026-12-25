@@ -129,6 +129,7 @@ import {
   Drama,
   BadgeCheck,
   Ruler,
+  Eye,
 } from 'lucide-react'
 
 /**
@@ -220,6 +221,7 @@ export const games = [
   { id: 'megaton-breaker', genre: 'tap', title: 'メガトン・ブレイカー', icon: Hammer, color: 'bg-violet-100', iconColor: 'text-violet-800', type: 'html' },
   { id: 'breakwater', genre: 'tap', title: 'ブレイクウォーター', icon: Building2, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   // --- タイミング ---
+  { id: 'daruma-koronda', genre: 'timing', title: 'だるまさんが ころんだ', icon: Eye, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
   { id: 'fruit-catch', genre: 'timing', title: 'フルーツキャッチ', icon: Apple, color: 'bg-red-100', iconColor: 'text-red-700', type: 'html' },
   { id: 'patapata', genre: 'timing', title: 'ぱたぱた ひよこ', icon: Bird, color: 'bg-yellow-100', iconColor: 'text-yellow-700', type: 'html' },
   { id: 'stack-tower', genre: 'timing', title: 'つみあげタワー', icon: Layers, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
