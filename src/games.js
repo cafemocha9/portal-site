@@ -132,6 +132,7 @@ import {
   Eye,
   Puzzle,
   Dog,
+  CakeSlice,
 } from 'lucide-react'
 
 /**
@@ -243,6 +244,7 @@ export const games = [
   { id: 'night-ward', genre: 'adventure', title: '夜の動物病院', icon: PawPrint, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   { id: 'kaito-mike', genre: 'adventure', title: '怪盗ミケと月の宝石', icon: Cat, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html', kid: true },
   // --- さくせん ---
+  { id: 'cake-picnic', genre: 'strategy', title: 'ケーキを まもれ！', icon: CakeSlice, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
   { id: 'doubutsu-shingeki', genre: 'strategy', title: 'どうぶつ だいしんげき', icon: Squirrel, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'animal-defense', genre: 'strategy', title: 'どうぶつディフェンス', icon: PawPrint, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'orbit-defense', genre: 'strategy', title: '軌道防衛線', icon: Orbit, color: 'bg-violet-300', iconColor: 'text-violet-900', type: 'html' },
