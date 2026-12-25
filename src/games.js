@@ -128,6 +128,7 @@ import {
   Pizza,
   Drama,
   BadgeCheck,
+  Ruler,
 } from 'lucide-react'
 
 /**
@@ -245,6 +246,7 @@ export const games = [
   { id: 'breach', genre: 'strategy', title: 'BREACH', icon: Swords, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'react', component: lazy(() => import('./games/breach/Game.jsx')) },
   { id: 'bread-march', genre: 'strategy', title: 'パン工房の大行進', icon: Croissant, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html', kid: true },
   // --- おみせ・おせわ ---
+  { id: 'ookiku-naare', genre: 'manage', title: 'おおきく なあれ', icon: Ruler, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'akachan-osewa', genre: 'manage', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
   { id: 'chokichoki', genre: 'manage', title: 'チョキチョキびようしつ', icon: Scissors, color: 'bg-rose-100', iconColor: 'text-rose-800', type: 'html' },
   { id: 'pet-shop', genre: 'manage', title: 'わくわくペットショップ', icon: PawPrint, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
