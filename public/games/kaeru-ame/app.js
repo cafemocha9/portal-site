@@ -6,10 +6,22 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ------------------------------------------------------------------ load
-const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+// model.bin holds frog.json and sac.json losslessly packed by scripts/pack-kaeru-ame.py: gzip( header length, header JSON, delta + byte plane arrays )
+const unpack = async u => {
+  const q = await fetch(u); if (!q.ok) throw new Error(u + ' ' + q.status);
+  const b = await new Response(q.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h = new Uint32Array(b, 0, 1)[0];
+  const arr = ([o, n, w, st]) => {
+    const p = new Uint8Array(b, 4 + h + o, n); if (!st) return p.slice().buffer;
+    const a = new ({ 1: Uint8Array, 2: Uint16Array, 4: Uint32Array })[w](n / w), m = a.length / st;
+    for (let c = 0; c < st; c++) for (let i = 0, v = 0; i < m; i++) { let z = 0; for (let k = 0; k < w; k++) z |= p[(c * w + k) * m + i] << (8 * k); v = v + ((z >>> 1) ^ -(z & 1)) | 0; a[i * st + c] = v; }
+    return a.buffer;
+  };
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h)), (k, v) => v && v.$ ? arr(v.$) : v);
+};
+const typed = (b, T) => new T(b);
 const loader = new THREE.TextureLoader(), tex = (u, o = {}) => new Promise((ok, no) => loader.load(u, t => { t.colorSpace = THREE.NoColorSpace; if (o.wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (o.wrapS) t.wrapS = THREE.RepeatWrapping; t.minFilter = o.plain ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.generateMipmaps = !o.plain; t.anisotropy = o.aniso || 1; ok(t); }, undefined, no));
 let done = 0; const st = p => p.then(v => { $('go').textContent = `準備しています ${Math.round(++done / 12 * 100)}%`; return v; });
-const [data, sacD, SHs, envR, envS, bgR, bgS, leafC, leafN, grain, beads, iris] = await Promise.all([fetch('frog.json').then(r => r.json()), fetch('sac.json').then(r => r.json()), fetch('sh.json').then(r => r.json()), tex('env_rain.webp', { wrapS: 1 }), tex('env_sun.webp', { wrapS: 1 }), tex('bg_rain.webp', { wrapS: 1, plain: 1 }), tex('bg_sun.webp', { wrapS: 1, plain: 1 }), tex('leaf.webp', { aniso: 8 }), tex('leaf_n.webp', { aniso: 8 }), tex('grain.png', { wrap: 1, aniso: 4 }), tex('beads.png', { wrap: 1, aniso: 4 }), tex('iris.webp')].map(st)).catch(e => { $('go').textContent = '読み込めませんでした'; throw e; });
+const [{ frog: data, sac: sacD }, SHs, envR, envS, bgR, bgS, leafC, leafN, grain, beads, iris] = await Promise.all([unpack('model.bin'), fetch('sh.json').then(r => r.json()), tex('env_rain.webp', { wrapS: 1 }), tex('env_sun.webp', { wrapS: 1 }), tex('bg_rain.webp', { wrapS: 1, plain: 1 }), tex('bg_sun.webp', { wrapS: 1, plain: 1 }), tex('leaf.webp', { aniso: 8 }), tex('leaf_n.webp', { aniso: 8 }), tex('grain.webp', { wrap: 1, aniso: 4 }), tex('beads.webp', { wrap: 1, aniso: 4 }), tex('iris.webp')].map(st)).catch(e => { $('go').textContent = '読み込めませんでした'; throw e; });
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
 document.body.prepend(renderer.domElement); const canvas = renderer.domElement; canvas.setAttribute('aria-label', '紫陽花の葉の上のアマガエル');
@@ -50,9 +62,9 @@ float so(float nv, float ao, float r){ return clamp(pow(nv + ao, exp2(-16. * r -
 
 // ------------------------------------------------------------------ the frog
 const F = data.frog, frogU = { ...U, tG: { value: grain }, tB: { value: beads } };
-const fg = new THREE.BufferGeometry(); { const p = b64(F.pos, Int16Array); fg.setAttribute('position', new THREE.BufferAttribute(p, 3)); fg.setAttribute('nw', new THREE.BufferAttribute(b64(F.nor, Int8Array), 4)); fg.setAttribute('col', new THREE.BufferAttribute(b64(F.col, Uint8Array), 4, true)); fg.setAttribute('dat', new THREE.BufferAttribute(b64(F.dat, Uint8Array), 4, true)); fg.setIndex(new THREE.BufferAttribute(b64(F.idx, Uint32Array), 1));
+const fg = new THREE.BufferGeometry(); { const p = typed(F.pos, Int16Array); fg.setAttribute('position', new THREE.BufferAttribute(p, 3)); fg.setAttribute('nw', new THREE.BufferAttribute(typed(F.nor, Int8Array), 4)); fg.setAttribute('col', new THREE.BufferAttribute(typed(F.col, Uint8Array), 4, true)); fg.setAttribute('dat', new THREE.BufferAttribute(typed(F.dat, Uint8Array), 4, true)); fg.setIndex(new THREE.BufferAttribute(typed(F.idx, Uint32Array), 1));
   // where the skin of the throat goes when the singing sac is full: offset, normal, stretch and occlusion for the vertices that move
-  const I = b64(sacD.i, Uint32Array), d = b64(sacD.d, Int16Array), n = b64(sacD.n, Int8Array), o = b64(sacD.ao, Uint8Array), A = new Int16Array(F.n * 4), N = new Int8Array(fg.attributes.nw.array); for (let v = 0; v < F.n; v++) A[v * 4 + 3] = -1; for (let v = 0; v < F.n; v++) N[v * 4 + 3] = 0;
+  const I = typed(sacD.i, Uint32Array), d = typed(sacD.d, Int16Array), n = typed(sacD.n, Int8Array), o = typed(sacD.ao, Uint8Array), A = new Int16Array(F.n * 4), N = new Int8Array(fg.attributes.nw.array); for (let v = 0; v < F.n; v++) A[v * 4 + 3] = -1; for (let v = 0; v < F.n; v++) N[v * 4 + 3] = 0;
   I.forEach((v, k) => { for (let c = 0; c < 3; c++) { A[v * 4 + c] = d[k * 3 + c]; N[v * 4 + c] = n[k * 4 + c]; } A[v * 4 + 3] = o[k]; N[v * 4 + 3] = n[k * 4 + 3]; }); fg.setAttribute('fD', new THREE.BufferAttribute(A, 4)); fg.setAttribute('fN', new THREE.BufferAttribute(N, 4)); }
 const frog = new THREE.Mesh(fg, new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: frogU, // its triangles wind the other way
   vertexShader: DEFORM + `attribute vec4 nw, col, dat, fD, fN; varying vec3 vP, vN, vO, vM; centroid varying vec4 vC, vD; varying float vS, vF;
@@ -103,7 +115,7 @@ const ER = data.er, EYES = [1, -1].map(s => {
 
 // ------------------------------------------------------------------ the leaf
 const Lf = data.leaf, lg = new THREE.BufferGeometry(); { const n = Lf.nu * Lf.nv, uv = new Float32Array(n * 2), id = []; for (let i = 0; i < Lf.nu; i++) for (let j = 0; j < Lf.nv; j++) { uv[(i * Lf.nv + j) * 2] = i / (Lf.nu - 1); uv[(i * Lf.nv + j) * 2 + 1] = 1 - j / (Lf.nv - 1); if (i < Lf.nu - 1 && j < Lf.nv - 1) { const a = i * Lf.nv + j, b = a + Lf.nv; id.push(a, b, b + 1, a, b + 1, a + 1); } }
-  lg.setAttribute('position', new THREE.BufferAttribute(b64(Lf.pos, Int16Array), 3)); lg.setAttribute('ao', new THREE.BufferAttribute(b64(Lf.ao, Uint8Array), 1, true)); lg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); lg.setIndex(id); }
+  lg.setAttribute('position', new THREE.BufferAttribute(typed(Lf.pos, Int16Array), 3)); lg.setAttribute('ao', new THREE.BufferAttribute(typed(Lf.ao, Uint8Array), 1, true)); lg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); lg.setIndex(id); }
 const leaf = new THREE.Mesh(lg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, tC: { value: leafC }, tN: { value: leafN }, tB: { value: beads }, tG: { value: grain }, uLW: { value: 1 } },
   vertexShader: 'attribute float ao; varying vec3 vP; varying vec2 vU; varying float vA; void main(){ vP = position / 4000.; vU = uv; vA = ao; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
   fragmentShader: LIGHT + `uniform sampler2D tC, tN, tB, tG; uniform float uLW; varying vec3 vP; varying vec2 vU; varying float vA;
@@ -133,7 +145,7 @@ const leafDrop = { value: 1 }; {
 // four big beads to carry to the frog on a dry day
 const HOME = [[2.55, 2.35], [.30, 2.75], [-1.75, 2.75], [3.65, .95]], BEAD = HOME.map(([x, y], i) => { const un = { ...U, uP: { value: v3(x, y, 0) }, uR: { value: 0 }, uSq: { value: 1 } }; const g = new THREE.SphereGeometry(1, 40, 24).rotateX(Math.PI / 2);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: un, vertexShader: 'uniform vec3 uP; uniform float uR, uSq; varying vec3 vN, vP, vC, vG; varying float vK; void main(){ vec3 q = position; q.z *= mix(1., .72, uSq); vN = normalize(vec3(position.xy, position.z / mix(1., .72, uSq))); vG = vec3(0., 0., 1.); vC = mix(vec3(.10, .24, .10), vec3(.045, .17, .025), uSq); vK = step(.01, uR); vP = uP + q * uR; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }', fragmentShader: WATER })); m.frustumCulled = false; scene.add(m); return { i, un, home: v3(x, y, 0), p: v3(x, y, 0), r: 0, held: false, wait: i * .5, full: .23 + .03 * (i % 2) }; });
-const leafZ = (() => { const P = b64(Lf.pos, Int16Array); return (x, y) => { const u = clamp((x / 13 + .5) * (Lf.nu - 1), 0, Lf.nu - 1) | 0; let b = 0, d = 1e9; for (let j = 0; j < Lf.nv; j++) { const q = Math.abs(P[(u * Lf.nv + j) * 3 + 1] / 4000 - y); if (q < d) { d = q; b = P[(u * Lf.nv + j) * 3 + 2] / 4000; } } return b; }; })(); for (const b of BEAD) b.home.z = leafZ(b.home.x, b.home.y);
+const leafZ = (() => { const P = typed(Lf.pos, Int16Array); return (x, y) => { const u = clamp((x / 13 + .5) * (Lf.nu - 1), 0, Lf.nu - 1) | 0; let b = 0, d = 1e9; for (let j = 0; j < Lf.nv; j++) { const q = Math.abs(P[(u * Lf.nv + j) * 3 + 1] / 4000 - y); if (q < d) { d = q; b = P[(u * Lf.nv + j) * 3 + 2] / 4000; } } return b; }; })(); for (const b of BEAD) b.home.z = leafZ(b.home.x, b.home.y);
 
 // ------------------------------------------------------------------ air: rain, splashes, drifting light
 const rainK = { value: 1 }; {
@@ -200,7 +212,7 @@ function find(k) { const h = HABITS.find(h => h[0] === k); if (found.has(k)) ret
 
 // ------------------------------------------------------------------ the frog's mind
 const S = { sunny: 0, wet: 1, bliss: 0, tickle: 0, dent: 0, blink: -1, blinkIn: 2, sac: 0, notes: [], sulk: 0, pokes: 0, toes: 0, shake: 0, quiet: 0, love: 0, songIn: 0, songs: 0, watch: 0, look: v3(0, 0, 0), touch: null, still: 0, bask: 0, chin: 0, tip: false };
-const near = (p, q, r) => p.distanceTo(q) < r, ray = new THREE.Raycaster(), nd = new THREE.Vector2(), pk = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ side: THREE.BackSide })); { const q = b64(F.pick.pos, Int16Array), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] / 10000; pk.geometry.setAttribute('position', new THREE.BufferAttribute(p, 3)); pk.geometry.setIndex(new THREE.BufferAttribute(b64(F.pick.idx, F.pick.w === 2 ? Uint16Array : Uint32Array), 1)); pk.geometry.computeBoundingSphere(); pk.updateMatrixWorld(); }
+const near = (p, q, r) => p.distanceTo(q) < r, ray = new THREE.Raycaster(), nd = new THREE.Vector2(), pk = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ side: THREE.BackSide })); { const q = typed(F.pick.pos, Int16Array), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] / 10000; pk.geometry.setAttribute('position', new THREE.BufferAttribute(p, 3)); pk.geometry.setIndex(new THREE.BufferAttribute(typed(F.pick.idx, F.pick.w === 2 ? Uint16Array : Uint32Array), 1)); pk.geometry.computeBoundingSphere(); pk.updateMatrixWorld(); }
 const zone = p => { const ay = Math.abs(p.y); if (Math.hypot(p.x - data.eye[0], ay - data.eye[1], p.z - data.eye[2]) < .56) return 'eye'; if (((p.x - 1.24) / .85) ** 2 + (p.y / .80) ** 2 + ((p.z - 1.02) / .50) ** 2 < 1 && p.z < 1.46) return 'throat'; if (p.z < .34 && ay > .85) return 'toes'; if (p.x > .75 && p.z > 1.3) return 'head'; return 'back'; };
 const aimAt = e => { nd.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); ray.setFromCamera(nd, cam); };
 const hitFrog = () => { const h = ray.intersectObject(pk, false)[0]; return h ? { p: h.point, n: h.face.normal.clone().negate() } : null; };
