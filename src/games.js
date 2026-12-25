@@ -125,6 +125,7 @@ import {
   Bath,
   Rainbow,
   Squirrel,
+  Pizza,
 } from 'lucide-react'
 
 /**
@@ -247,6 +248,7 @@ export const games = [
   { id: 'sushi-shokunin', genre: 'manage', title: 'にぎって！すし職人', icon: Fish, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'belt-factory', genre: 'manage', title: 'ベルトコンベヤー こうじょう', icon: Factory, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'supermarket', genre: 'manage', title: 'スーパーマーケット経営記', icon: Store, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
+  { id: 'pizza-haitatsu', genre: 'manage', title: 'あつあつ ピザ はいたつ', icon: Pizza, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
   { id: 'wild-bun-diner', genre: 'manage', title: 'WILD BUN DINER', icon: Hamburger, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'pocket-factory', genre: 'manage', title: 'ポケット工場長', icon: Package, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html', kid: true },
   { id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://town-sim-ten.vercel.app' },
