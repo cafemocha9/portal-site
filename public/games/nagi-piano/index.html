@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>凪のピアノ</title>
-<meta name="claude:search" content="ピアノを中心にした環境音楽を自動で作り続ける生成音楽アプリ。長さの違うループが少しずつずれて重なり、同じ場面が繰り返されない。水面に浮かぶ灯りがひとつのループを表し、音が鳴るたびに波紋が広がって干渉する。水面に触れるとループが増え、灯りに触れると休む。朝・昼・夕・夜の4つの情景、響きや間の調整、おやすみタイマー付き。ジェネラティブミュージック、アンビエント、作業用・睡眠用BGM。">
+<meta name="claude:search" content="アンビエント音楽を自動で作り続ける生成音楽アプリ。弦、鐘、硝子、ピアノの録音素材と、低い持続音、波の音が、長さの違うループで少しずつずれて重なる。水面に浮かぶ灯りがひとつのループを表し、鳴るたびに波紋が広がる。水面に触れると音が増え、灯りに触れると休む。朝・昼・夕・夜の4つの情景、楽器ごとの音量、おやすみタイマー付き。ジェネラティブミュージック、作業用・睡眠用BGM。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
 <style>
@@ -28,7 +28,7 @@ header p{margin:8px 0 0;font-size:15px;max-width:32em}
 .lamp svg{display:block;width:64px;height:30px;margin:13px 0 0;overflow:visible}
 .lamp ellipse{fill:none;stroke:currentColor;stroke-width:1.5}
 .lamp .bg{opacity:.28}
-.lamp span{position:absolute;left:0;right:0;top:44px;font-size:13px;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+.lamp span{position:absolute;left:-16px;right:-16px;white-space:nowrap;top:44px;font-size:13px;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
 .lamp[aria-pressed=false]{opacity:.45}
 .lamp[aria-pressed=false] .bg{stroke-dasharray:3 4;opacity:.8}
 .lamp[aria-pressed=false] .arc{display:none}
@@ -37,7 +37,7 @@ header p{margin:8px 0 0;font-size:15px;max-width:32em}
   <canvas id="water" aria-hidden="true"></canvas>
   <header>
     <h1>凪のピアノ</h1>
-    <p id="status" aria-live="polite">水面に触れると灯りが増え、灯りに触れると休みます</p>
+    <p id="status" aria-live="polite">水面に触れると音が増えます。手前は打つ音、奥は伸びる音。灯りに触れると休みます</p>
   </header>
   <div id="lamps"></div>
 </main>
@@ -53,17 +53,14 @@ footer>div{max-width:880px;margin:auto}
 #moods button[aria-pressed=true]{opacity:1;border-color:var(--lamp)}
 #more{flex:none;font:500 15px/1 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;padding:0 6px;opacity:1}
 #more[aria-expanded=true]{border-color:currentColor}
-#sheet{padding-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+#sheet{padding-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 20px}
 #sheet[hidden]{display:none}
-#sheet label{display:block;font-size:14px}
-#sheet label b{font-weight:500;font-size:15px}
-#sheet label i{font-style:normal;float:right;opacity:.75;font-size:13px;line-height:23px}
-input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--lamp);cursor:pointer}
+#sheet label{display:block;font-size:15px}
+input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:var(--lamp);cursor:pointer}
 #acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 #acts>*{flex:1 1 100px;height:44px;border:1px solid color-mix(in srgb,var(--barink) 40%,transparent);border-radius:22px;background:var(--bar);padding:0 14px;cursor:pointer;font-size:15px;text-align:center}
 #acts select{font-size:16px}
 #sheet small{grid-column:1/-1;font-size:13px;opacity:.75;margin-top:6px}#sheet a{color:inherit}
-@media(min-width:760px){#sheet{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-height:560px){header p{display:none}}
 </style>
 <footer>
@@ -73,16 +70,21 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--lamp);curso
     <button id="more" aria-expanded="false" aria-controls="sheet">調整</button>
   </div>
   <div id="sheet" hidden>
-    <label for="space"><b>間</b><i>密 — 疎</i><input id="space" type="range" min="0" max="100"></label>
-    <label for="reverb"><b>響き</b><i>近い — 遠い</i><input id="reverb" type="range" min="0" max="100"></label>
-    <label for="pad"><b>背景の持続音</b><i>なし — 濃い</i><input id="pad" type="range" min="0" max="100"></label>
-    <label for="drift"><b>うつろい</b><i>不変 — 早い</i><input id="drift" type="range" min="0" max="100"></label>
+    <label for="strings">弦<input id="strings" type="range" min="0" max="100"></label>
+    <label for="glass">硝子<input id="glass" type="range" min="0" max="100"></label>
+    <label for="bell">鐘<input id="bell" type="range" min="0" max="100"></label>
+    <label for="piano">ピアノ<input id="piano" type="range" min="0" max="100"></label>
+    <label for="drone">低音<input id="drone" type="range" min="0" max="100"></label>
+    <label for="sea">波の音<input id="sea" type="range" min="0" max="100"></label>
+    <label for="space">間の広さ<input id="space" type="range" min="0" max="100"></label>
+    <label for="reverb">響きの深さ<input id="reverb" type="range" min="0" max="100"></label>
+    <label for="drift">変化の速さ<input id="drift" type="range" min="0" max="100"></label>
     <div id="acts">
       <button id="renew">作り直す</button>
       <button id="add">灯りを足す</button>
       <select id="timer" aria-label="おやすみタイマー"><option value="0">タイマーなし</option><option value="15">15分で終わる</option><option value="30">30分で終わる</option><option value="60">60分で終わる</option><option value="120">2時間で終わる</option></select>
     </div>
-    <small>ピアノ音源：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>（Alexander Holm、<a href="https://creativecommons.org/licenses/by/3.0/deed.ja">CC BY 3.0</a>）を音量調整・短縮・引き伸ばし・再圧縮</small>
+    <small>ピアノ音源：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>（Alexander Holm、<a href="https://creativecommons.org/licenses/by/3.0/deed.ja">CC BY 3.0</a>）を音量調整・短縮・再圧縮。弦・鐘・硝子・低音：<a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 CE</a>、<a href="https://github.com/sgossner/VCSL">VCSL</a>（Versilian Studios、CC0）</small>
   </div>
 </footer>
 
@@ -101,30 +103,44 @@ const MOODS={
 };
 const JP=['ハ','変ニ','ニ','変ホ','ホ','ヘ','嬰ヘ','ト','変イ','イ','変ロ','ロ'], EN=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 
+MOODS.asa.band='sssggvpp'; MOODS.hiru.band='ssggvvvp'; MOODS.yu.band='ssssgvpp'; MOODS.yoru.band='sssgggpp';
+// 楽器：名前・音量の鍵・水面の奥行き・周回の長さの倍率・灯りの色味・録音のある音高
+const INS={
+ s:{n:'弦',  k:'strings',y:[.41,.53],per:1.4, c:[1,.74,.66], lo:m=>43,      hi:m=>m.lo+21, at:[43,48,52,57,62,67,72,76]},
+ g:{n:'硝子',k:'glass',  y:[.53,.65],per:1.25,c:[.7,.95,1],  lo:m=>m.lo+6,  hi:m=>m.hi+3,  at:[57,64,67,74,81,88]},
+ v:{n:'鐘',  k:'bell',   y:[.65,.77],per:1.1, c:[1,.88,.6],  lo:m=>m.lo+9,  hi:m=>m.hi+4,  at:[53,60,64,67,71,74,77,81,88]},
+ p:{n:'ピアノ',k:'piano',y:[.77,.89],per:1,   c:[1,1,1],     lo:m=>m.lo-8,  hi:m=>m.hi-5,  at:[]}
+};
+const LAY=['strings','glass','bell','piano','drone','sea'], TUNE=[...LAY,'space','reverb','drift'];
+
 /* ---------- 状態 ---------- */
 const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-const S={mood:dark?'yoru':'asa',space:45,reverb:55,pad:35,drift:45};
-let loops=[],fifth=0,playing=false,ac=null,G=null,uid=0,startT=0,moveT=0,pads=[],events=[],ripples=[],endAt=0,tick=0,quiet=0;
+const S={mood:dark?'yoru':'asa',strings:62,glass:58,bell:50,piano:52,drone:50,sea:38,space:45,reverb:60,drift:45};
+let loops=[],fifth=0,playing=false,ac=null,G=null,uid=0,startT=0,moveT=0,droneT=1e9,seaT=1e9,events=[],ripples=[],endAt=0,tick=0,quiet=0;
 const M=()=>MOODS[S.mood], root=()=>((M().home+fifth*7)%12+12)%12, inSet=m=>M().set.includes(((m-root())%12+12)%12);
 const snap=m=>{for(let d=0;d<4;d++){if(inSet(m-d))return m-d;if(inSet(m+d))return m+d}return m};
 const perScale=()=>mix(.55,1.9,(S.space/100)**1.2);
 
-/* ---------- ピアノ：録音素材（短3度おき・弱と中弱の2層）を必要な分だけ読み込む ---------- */
+/* ---------- ピアノ：録音素材と各楽器を必要な分だけ読み込む ---------- */
 // CENT=元の調律のずれ(セント)。半分だけ補正し、実物の揺らぎを残す
-const CENT=[-8,-12,-11,-5,-6,-5,-2,-6,1,-1,0,-3,1,4,3,2,8,6,10,15,10,24], PADS=[48,54,60,66], KEEP=26;
+const CENT=[-8,-12,-11,-5,-6,-5,-2,-6,1,-1,0,-3,1,4,3,2,8,6,10,15,10,24], KEEP=26;
 const bank=new Map(), raw=new Map(), asked=new Set(); let failed=0, heard=false;
 const dec=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,32000);
 async function want(k){
   if(bank.has(k)||asked.has(k))return; asked.add(k);
   try{
-    if(!raw.has(k)){const q=await fetch('piano/'+k+'.mp3'); if(!q.ok)throw 0; raw.set(k,await q.arrayBuffer())}
+    if(!raw.has(k)){const q=await fetch((/^\d/.test(k)?'piano/':'amb/')+k+'.mp3'); if(!q.ok)throw 0; raw.set(k,await q.arrayBuffer())}
     const b=await new Promise((y,n)=>{const z=dec.decodeAudioData(raw.get(k).slice(0),y,n); if(z&&z.catch)z.catch(n)}); bank.set(k,b); failed=0;
-    if(bank.size>KEEP){const used=new Set(loops.flatMap(l=>l.notes.map(n=>n.s))); for(const o of bank.keys()){if(bank.size<=KEEP)break; if(o!==k&&o[0]!=='p'&&!used.has(o))bank.delete(o)}}
+    if(bank.size>KEEP){const used=new Set(loops.flatMap(l=>l.notes.map(n=>n.s))); for(const o of bank.keys()){if(bank.size<=KEEP)break; if(o!==k&&o[0]!=='d'&&!used.has(o))bank.delete(o)}}
   }catch(e){failed++; if(failed>5)say()}
   asked.delete(k);
 }
-// 同じ音でも、隣の鍵盤の録音を移調して使うことがある＝毎回わずかに違う音色になる
-function fit(n){const c=[]; for(let q=33;q<=96;q+=3){const d=Math.abs(q-n.m); if(d<=1)c.push(q,q); else if(d===2)c.push(q)} n.s=(c.length?pick(c):clamp(n.m,33,96))+(n.v+rr(-.08,.08)>.58?'b':'a'); want(n.s)}
+// 同じ音でも、隣の音の録音を移調して使うことがある＝毎回わずかに違う音色になる
+function fit(n,ins){
+  if(ins==='p'){const c=[]; for(let q=33;q<=96;q+=3){const d=Math.abs(q-n.m); if(d<=1)c.push(q,q); else if(d===2)c.push(q)} n.q=c.length?pick(c):clamp(n.m,33,96); n.s=n.q+(n.v+rr(-.08,.08)>.58?'b':'a')}
+  else {const a=[...INS[ins].at].sort((x,y)=>Math.abs(x-n.m)-Math.abs(y-n.m)); n.q=Math.abs(a[1]-n.m)<=3&&R()<.35?a[1]:a[0]; n.s=ins+n.q}
+  want(n.s);
+}
 
 /* ---------- 音の経路：残響・テープ遅延・ゆらぎ ---------- */
 function graph(ctx){
@@ -137,66 +153,90 @@ function graph(ctx){
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0,z=0,e=0;for(let i=0;i<n;i++){const t=i/ctx.sampleRate,k=.035+.42*Math.exp(-t*1.9);y+=k*(R()*2-1-y);z+=k*(y-z);d[i]=z*Math.exp(-t*.95)*Math.min(1,(t/.11)**1.5)*(1-i/n)/Math.sqrt(k);e+=d[i]*d[i]} const s=1/Math.sqrt(e);for(let i=0;i<n;i++)d[i]*=s}
   const cv=ctx.createConvolver(); cv.normalize=false; cv.buffer=ir; const pre=ctx.createDelay(.2); pre.delayTime.value=.035; bus.connect(pre); pre.connect(cv); cv.connect(wet);
   // テープの長い遅延：弱く、暗くなりながら戻る
-  const dl=ctx.createDelay(6), lp=ctx.createBiquadFilter(), fb=g(.42), ds=g(.24); dl.delayTime.value=3.7; lp.frequency.value=1100; bus.connect(ds); ds.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(pre); lp.connect(g(.4,hp));
+  const dl=ctx.createDelay(6), lp=ctx.createBiquadFilter(), fb=g(.52), ds=g(.26); dl.delayTime.value=3.7; lp.frequency.value=1100; bus.connect(ds); ds.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(pre); lp.connect(g(.4,hp));
   const wow=ctx.createOscillator(), wd=g(.0011); wow.frequency.value=.17; wow.connect(wd); wow.start(); const fl=ctx.createOscillator(), fd=g(.00025); fl.frequency.value=.83; fl.connect(fd); fl.start(); const wm=g(1); wd.connect(wm); fd.connect(wm);
-  const pb=g(1,bus);
-  const x={ctx,out,bus,dry,wet,wow:wm,pad:pb}; tune(x,0); return x;
+  const L={}; LAY.forEach(k=>L[k]=g(0,k==='sea'?hp:bus)); L.sea.connect(g(.18,pre));
+  // 波：帯域を絞ったノイズの、寄せて返す音量と明るさ
+  const nn=ctx.sampleRate*13|0, nb=ctx.createBuffer(2,nn,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=nb.getChannelData(c); let a=0,b=0,e=0; for(let i=0;i<nn;i++){const w=R()*2-1; a=.997*a+.03*w; b=.96*b+.06*w; e=.6*e+.12*w; d[i]=a+b+e} const f=ctx.sampleRate>>1; for(let i=0;i<f;i++){const q=i/f; d[i]=d[i]*Math.sqrt(q)+d[nn-f+i]*Math.sqrt(1-q)}}
+  const sea=(rate,f,v)=>{const s=ctx.createBufferSource(),l=ctx.createBiquadFilter(),h=ctx.createBiquadFilter(),q=g(v,L.sea); s.buffer=nb; s.loop=true; s.loopEnd=12.5; s.playbackRate.value=rate; l.frequency.value=f; l.Q.value=.1; h.type='highpass'; h.frequency.value=f>400?240:60; s.connect(l); l.connect(h); h.connect(q); s.start(0,rr(0,9)); return {l,q}};
+  sea(.8,300,.16);
+  const x={ctx,out,bus,dry,wet,wow:wm,L,surf:[sea(1,500,0),sea(.91,500,0)],si:0}; tune(x,0); return x;
 }
-function tune(x,t=.6){const w=S.reverb/100, set=(p,v)=>t?p.setTargetAtTime(v,x.ctx.currentTime,t):p.value=v; set(x.dry.gain,mix(1.05,.6,w)); set(x.wet.gain,mix(.05,.4,w)); set(x.pad.gain,(S.pad/100)**1.5*1.15)}
-function strike(x,n,t,pan){
-  const b=bank.get(n.s); if(!b)return false; bank.delete(n.s); bank.set(n.s,b);
-  const q=parseInt(n.s), v=n.v, c=x.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();
-  s.buffer=b; s.playbackRate.value=2**((n.m-q-(CENT[(q-33)/3]*.5+rr(-1.5,1.5))/100)/12); x.wow.connect(s.playbackRate); f.frequency.value=M().tone*(1+v*3); f.Q.value=.2; g.gain.value=v**1.7*1.15; p.pan.value=pan*.6;
-  s.connect(f);f.connect(g);g.connect(p);p.connect(x.bus); s.start(t); s.onended=()=>{try{x.wow.disconnect(s.playbackRate)}catch(e){} p.disconnect()}; return true;
+function tune(x,t=.6){const w=S.reverb/100, set=(p,v)=>t?p.setTargetAtTime(v,x.ctx.currentTime,t):p.value=v; set(x.dry.gain,mix(1.05,.6,w)); set(x.wet.gain,mix(.05,.4,w)); LAY.forEach(k=>set(x.L[k].gain,(S[k]/100)**1.6*2))}
+function voice(x,key,rate,t,pan,to){
+  const b=bank.get(key); if(!b)return null; bank.delete(key); bank.set(key,b);
+  const c=x.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();
+  s.buffer=b; s.playbackRate.value=rate; x.wow.connect(s.playbackRate); f.Q.value=.2; p.pan.value=pan; s.connect(f); f.connect(g); g.connect(p); p.connect(to);
+  s.onended=()=>{try{x.wow.disconnect(s.playbackRate)}catch(e){} p.disconnect()}; return {s,f:f.frequency,g:g.gain};
 }
-// 背景の持続音も、同じピアノの録音を引き伸ばしたもの
-function breath(x,m,t){
-  const q=PADS.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a), u=bank.get('p'+q); if(!u){want('p'+q);return}
-  const c=x.ctx,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter(),a=rr(6,9),h=rr(1,3),r=rr(8,11);
-  s.buffer=u; s.playbackRate.value=2**((m-q)/12); f.Q.value=.2; f.frequency.setValueAtTime(350,t); f.frequency.linearRampToValueAtTime(1500,t+a+h*.5); f.frequency.linearRampToValueAtTime(320,t+a+h+r);
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.34,t+a); g.gain.setValueAtTime(.34,t+a+h); g.gain.linearRampToValueAtTime(0,t+a+h+r);
-  s.connect(f); f.connect(g); g.connect(x.pad); s.start(t,rr(0,.8)); s.stop(t+a+h+r+.1); s.onended=()=>g.disconnect();
+// ゆっくり膨らんで消える音。弦と低音は、継ぎ目なく引き伸ばした録音をループさせる
+function swell(o,t,a,h,r,v,lo,hi,loop){
+  o.g.setValueAtTime(0,t); o.g.linearRampToValueAtTime(v*.55,t+a*.6); o.g.linearRampToValueAtTime(v,t+a); o.g.linearRampToValueAtTime(v*.9,t+a+h); o.g.linearRampToValueAtTime(v*.3,t+a+h+r*.5); o.g.linearRampToValueAtTime(0,t+a+h+r);
+  o.f.setValueAtTime(lo,t); o.f.linearRampToValueAtTime(hi,t+a+h*.5); o.f.linearRampToValueAtTime(lo,t+a+h+r);
+  if(loop){o.s.loop=true; o.s.loopStart=.2; o.s.loopEnd=.2+loop; o.s.start(t,rr(.2,loop))} else o.s.start(t); o.s.stop(t+a+h+r+.05);
+}
+function strike(x,l,n,t){
+  const i=l.ins, k=M().tone, cent=i==='p'?CENT[(n.q-33)/3]*.5:0, o=voice(x,n.s,2**((n.m-n.q-(cent+rr(-2,2))/100)/12),t,(l.u-.5)*(i==='s'?.9:.7),x.L[INS[i].k]); if(!o)return;
+  if(i==='s')swell(o,t,n.e[0],n.e[1],n.e[2],n.v*.85,420,k*.95,8.1);
+  else if(i==='g')swell(o,t,n.e[0],n.e[1],n.e[2],n.v*.85,800,k*1.05);
+  else {o.f.value=k*(1+n.v*(i==='p'?3:2)); o.g.value=i==='p'?n.v**1.7*1.05:n.v**1.5*1.25; o.s.start(t)}
+}
+function hum(x,t){ // 底に流れる根音と、その上の五度かオクターブ
+  const m=33+(root()+3)%12, q=m<39?36:42, a=rr(7,10),h=rr(6,12),r=rr(10,14), o=voice(x,'d'+q,2**((m-q)/12),t,rr(-.2,.2),x.L.drone);
+  if(o)swell(o,t,a,h,r,.5,160,620,10.85); else want('d'+q);
+  const u=snap(m+pick([12,12,19,19,24])), z=INS.s.at.reduce((b,c)=>Math.abs(c-u)<Math.abs(b-u)?c:b), w=voice(x,'s'+z,2**((u-z)/12),t+3,rr(-.5,.5),x.L.drone); if(w)swell(w,t+3,a,h,r,.2,260,800,8.1); else want('s'+z);
+  return a+h+r*.45;
+}
+function surf(x,t){
+  const w=x.surf[x.si^=1],a=rr(3,5.5),r=rr(5,9),v=rr(.1,.34),f=rr(1500,3200);
+  w.q.gain.setValueAtTime(0,t); w.q.gain.linearRampToValueAtTime(v*.35,t+a*.6); w.q.gain.linearRampToValueAtTime(v,t+a); w.q.gain.linearRampToValueAtTime(v*.35,t+a+r*.35); w.q.gain.linearRampToValueAtTime(0,t+a+r);
+  w.l.frequency.setValueAtTime(420,t); w.l.frequency.linearRampToValueAtTime(f,t+a+.4); w.l.frequency.linearRampToValueAtTime(420,t+a+r); return a+r*rr(.55,1.1);
 }
 
 /* ---------- 作曲：長さの違うループと、ゆっくり動く調 ---------- */
 function choose(lo,hi,self){
   let best=lo; for(let i=0;i<24;i++){const m=snap(Math.round(rr(lo,hi))); best=m; if(!loops.some(l=>l!==self&&l.notes.some(n=>Math.abs(n.m-m)===1||n.m===m)))break} return best;
 }
-function phrase(role,at){
-  const k=M(); if(role==='bass')return [{m:at??choose(...k.bass),dt:0,v:rr(.5,.66)}];
-  if(role==='high')return [{m:at??choose(k.hi-6,k.hi+5),dt:0,v:rr(.36,.5)}];
-  const m=at??choose(k.lo,k.hi-7), c=pick([1,1,2,2,3,4]), a=[{m,dt:0,v:rr(.5,.76)}]; let p=m,t=0; const dir=R()<.5?-1:1;
-  for(let i=1;i<c;i++){let q=snap(p+(R()<.75?dir:-dir)*pick([2,3,4,5,7])); if(q===p)q=snap(p+dir*4); p=clamp(q,k.lo-3,k.hi+2); if(!inSet(p))p=snap(p); t+=pick([.8,1.2,1.7,2.4]); a.push({m:p,dt:t,v:rr(.4,.66)})}
-  return a;
+const env=i=>i==='s'?[rr(3.5,6),rr(2,6),rr(6,9)]:[rr(1,2.6),rr(1.5,3),rr(4,6)];
+function phrase(ins,at){
+  const k=M(), I=INS[ins], lo=I.lo(k), hi=Math.min(90,I.hi(k)), m=at??choose(lo,hi), a=[{m,dt:0,v:rr(.46,.7)}]; let p=m,t=0;
+  if(ins==='s'){if(R()<.45)a.push({m:snap(m+pick([5,7,7,9,12])),dt:rr(0,2.5),v:rr(.34,.5)})}
+  else if(ins==='g'){if(R()<.35)a.push({m:snap(m+pick([-5,5,7])),dt:rr(2.5,4.5),v:rr(.36,.55)})}
+  else {const c=pick(ins==='p'?[1,1,2,2,3]:[1,1,2,3]), dir=R()<.5?-1:1; for(let i=1;i<c;i++){let q=snap(p+(R()<.75?dir:-dir)*pick([2,3,4,5,7])); if(q===p)q=snap(p+dir*4); p=snap(clamp(q,lo-2,hi+2)); t+=pick(ins==='p'?[1.2,1.8,2.6]:[.7,1.1,1.6]); a.push({m:p,dt:t,v:rr(.36,.58)})}}
+  if(ins==='s'||ins==='g')a.forEach(n=>n.e=env(ins)); return a;
 }
-function place(m){ // 低い音ほど左、互いに離して置く
-  const k=M(), w=clamp((m-k.bass[0])/(k.hi+5-k.bass[0]),0,1); let b=null,bd=-1; const asp=stage.clientWidth/stage.clientHeight||.7;
-  for(let i=0;i<60;i++){const u=clamp(mix(.13,.87,w)+rr(-.34,.34),.12,.88),v=rr(.44,.87); let d=9; for(const l of loops)d=Math.min(d,Math.hypot((l.u-u)*asp,(l.v-v)*1.25)); d-=Math.abs(u-mix(.13,.87,w))*.12; if(d>bd){bd=d;b=[u,v]}} return b;
+function place(m,ins){ // 左右は音の高さ、奥行きは楽器。互いに離して置く
+  const w=clamp((m-43)/45,0,1), [y0,y1]=INS[ins].y, asp=stage.clientWidth/stage.clientHeight||.7; let b=null,bd=-1e9;
+  for(let i=0;i<70;i++){const u=clamp(mix(.12,.88,w)+rr(-.42,.42),.12,.88),v=rr(y0,y1); let d=.5; for(const l of loops)d=Math.min(d,Math.hypot((l.u-u)*asp,(l.v-v)*1.3)); d-=Math.abs(u-mix(.12,.88,w))*.07; if(d>bd){bd=d;b=[u,v]}} return b;
 }
-function make(role,o={}){
-  const [a,b]=M().per, l={id:++uid,role,notes:phrase(role,o.m),per:role==='bass'?rr(b*.75,b*1.15):rr(a,b),on:true,next:1e9,last:0,ph:R(),glow:0};
-  [l.u,l.v]=o.u!=null?[o.u,o.v]:place(l.notes[0].m); loops.push(l); l.notes.forEach(fit); lampOf(l); return l;
+function make(ins,o={}){
+  const [a,b]=M().per, l={id:++uid,ins,notes:phrase(ins,o.m),per:rr(a,b)*INS[ins].per,on:true,next:1e9,last:0,ph:R(),glow:0};
+  [l.u,l.v]=o.u!=null?[o.u,o.v]:place(l.notes[0].m,ins); loops.push(l); l.notes.forEach(n=>fit(n,ins)); lampOf(l); return l;
 }
 function compose(){
-  loops.forEach(l=>l.el.remove()); loops=[]; fifth=0; ['bass','mid','mid','mid','mid','mid','high'].forEach(r=>make(r));
-  pads=[19,27.3,34.6].map(p=>({per:p,next:1e9})); if(playing)arm(G.ctx.currentTime+1.2);
+  loops.forEach(l=>l.el.remove()); loops=[]; fifth=0; [...M().band].forEach(i=>make(i)); if(playing)arm(G.ctx.currentTime+1.2);
 }
-function arm(t){ const o=[...loops].sort((a,b)=>(a.role!=='mid')-(b.role!=='mid')); o.forEach((l,i)=>{const p=l.per*perScale(); l.next=t+(i?i*rr(1.6,3.4):0); l.last=l.next-p}); pads.forEach((p,i)=>p.next=t+2+i*rr(5,9)); plan(t) }
+function arm(t){
+  const o=[...loops].sort((a,b)=>'sgpv'.indexOf(a.ins)-'sgpv'.indexOf(b.ins)); const seen={}; // 伸びる音から始め、打つ音は後から入る
+  o.forEach(l=>{const c=seen[l.ins]=(seen[l.ins]||0)+1, p=l.per*perScale(); l.next=t+{s:0,g:3,p:5,v:8}[l.ins]+(c-1)*rr(5,9); l.last=l.next-p}); droneT=t; seaT=t+.5; plan(t);
+}
 function plan(t){ const d=S.drift/100; moveT=d<.02?1e12:t+mix(300,45,d**.7)*rr(.75,1.3) }
-function evolve(l){ // 次の周回の前に、一音だけ書き換える
-  const d=S.drift/100, k=M(); if(R()<d*.42){const i=R()*l.notes.length|0; if(l.role!=='mid')l.notes=phrase(l.role); else if(R()<.25)l.notes=phrase('mid'); else l.notes[i].m=clamp(snap(l.notes[i].m+pick([-5,-4,-2,2,3,5])),k.lo-3,k.hi+3)}
-  l.notes.forEach(n=>{n.m=snap(n.m);n.v=clamp(n.v+rr(-.05,.05),.34,.78);fit(n)}); name(l);
+function evolve(l){ // 次の周回の前に、一部だけ書き換える
+  const d=S.drift/100, I=INS[l.ins], k=M();
+  if(R()<d*.45){if(R()<.4||l.notes.length<2)l.notes=phrase(l.ins); else {const n=pick(l.notes); n.m=clamp(snap(n.m+pick([-5,-4,-2,2,3,5])),I.lo(k)-3,Math.min(91,I.hi(k)+3))}}
+  l.notes.forEach(n=>{n.m=snap(n.m); n.v=clamp(n.v+rr(-.05,.05),.32,.74); if(n.e)n.e=env(l.ins); fit(n,l.ins)}); name(l);
 }
 function advance(x,now,until){
   if(now>moveT){fifth+=fifth>=2?-1:fifth<=-2?1:pick([-1,1]); plan(now); say()}
   for(const l of loops) while(l.next<until){
     if(l.next<now-.05){l.next=now+.1}
     if(!l.notes.every(n=>bank.has(n.s))){l.notes.forEach(n=>want(n.s)); l.next=Math.max(l.next,now)+.4; continue}
-    if(l.on)l.notes.forEach(n=>{const t=l.next+n.dt+rr(0,.05); strike(x,n,t,(l.u-.5)*1.1); events.push({t,l,a:n.v})});
+    if(l.on)l.notes.forEach(n=>{const t=l.next+n.dt+rr(0,.05); strike(x,l,n,t); if(S[INS[l.ins].k]<1)return; if(n.e)[0,.5,1].forEach(j=>events.push({t:t+j*(n.e[0]+n.e[1]),l,a:n.v*(.55-.15*j),e:j?null:{t,e:n.e,v:n.v}})); else events.push({t,l,a:n.v})});
     if(!heard){heard=true;say()}
     l.last=l.next; l.next+=l.per*perScale()*rr(.985,1.015); evolve(l);
   }
-  for(const p of pads) while(p.next<until){if(S.pad>1){const r=root(),s=pick([0,7,M().set[1],M().set[2],7]);let m=48+((r+s)%12);if(R()<.3)m+=12;breath(x,m,Math.max(p.next,now))} p.next=Math.max(p.next,now)+p.per*rr(.95,1.05)}
+  droneT=Math.max(droneT,now); while(droneT<until)droneT+=hum(x,droneT); seaT=Math.max(seaT,now); while(seaT<until)seaT+=surf(x,seaT);
 }
 
 /* ---------- 再生 ---------- */
@@ -205,7 +245,7 @@ async function start(){
   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'}); G=graph(ac)}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{await ac.resume()}catch(e){}
-  const t=ac.currentTime; G.out.gain.cancelScheduledValues(t); G.out.gain.setValueAtTime(G.out.gain.value,t); G.out.gain.linearRampToValueAtTime(1.35,t+.8);
+  const t=ac.currentTime; G.out.gain.cancelScheduledValues(t); G.out.gain.setValueAtTime(G.out.gain.value,t); G.out.gain.linearRampToValueAtTime(1.05,t+.8);
   events=[]; startT=t; arm(t+.25); setTimer(); advance(G,t,t+3); clearInterval(tick); tick=setInterval(beat,700); say();
 }
 function beat(){ if(!playing)return; const t=ac.currentTime; if(endAt&&t>endAt){stop(20);return} advance(G,t,t+3.5) }
@@ -220,7 +260,7 @@ function setTimer(){const m=+$('timer').value; endAt=m&&playing?ac.currentTime+m
 /* ---------- 画面 ---------- */
 const stage=$('stage'), HZ=.3, K=1.45, NS='http://www.w3.org/2000/svg';
 const world=(u,v)=>{const a=stage.clientWidth/stage.clientHeight,z=1/((v-HZ)*K);return[(u-.5)*a*K*z,z]};
-function name(l){const s=Math.round(l.per*perScale()); l.lab.textContent=l.on?s+'秒':'休み'; l.el.setAttribute('aria-label',l.notes.map(n=>EN[n.m%12]+(Math.floor(n.m/12)-1)).join('・')+'、'+s+'秒ごと'); l.el.setAttribute('aria-pressed',l.on)}
+function name(l){const s=Math.round(l.per*perScale()); l.lab.textContent=INS[l.ins].n+(l.on?' '+s+'秒':' 休み'); l.el.setAttribute('aria-label',INS[l.ins].n+'、'+l.notes.map(n=>EN[n.m%12]+(Math.floor(n.m/12)-1)).join('・')+'、'+s+'秒ごと'); l.el.setAttribute('aria-pressed',l.on)}
 function lampOf(l){
   const b=l.el=document.createElement('button'); b.className='lamp'; b.style.left=l.u*100+'%'; b.style.top=l.v*100+'%';
   b.innerHTML='<svg viewBox="0 0 64 30" aria-hidden="true"><ellipse class="bg" cx="32" cy="15" rx="22" ry="9"/><ellipse class="arc" pathLength="100" stroke-dasharray="0 100" cx="32" cy="15" rx="22" ry="9"/></svg><span></span>';
@@ -230,11 +270,11 @@ function lampOf(l){
 function now1(l){const t=ac.currentTime; l.next=t+.03; l.last=t; advance(G,t,t+3.5)}
 async function drop(u,v){
   while(loops.length>=12){const i=Math.max(0,loops.findIndex(l=>!l.on)); loops[i].el.remove(); loops.splice(i,1)}
-  const k=M(), m=snap(Math.round(mix(k.bass[0]+4,k.hi+3,u))), l=make(m<k.lo-1?'bass':m>k.hi-5?'high':'mid',{m,u:clamp(u,.08,.92),v:clamp(v,HZ+.08,.92)});
+  const k=M(), ins=Object.keys(INS).find(i=>v<INS[i].y[1])||'p', I=INS[ins], m=snap(Math.round(mix(I.lo(k),Math.min(90,I.hi(k)),clamp(u,0,1)))), l=make(ins,{m,u:clamp(u,.08,.92),v:clamp(v,HZ+.08,.92)});
   if(playing)now1(l); else {await start(); now1(l)}
 }
 stage.onclick=e=>{const r=stage.getBoundingClientRect(),v=(e.clientY-r.top)/r.height; if(v>HZ+.03)drop((e.clientX-r.left)/r.width,v)};
-function say(){ $('status').textContent=failed>5&&!heard?'ピアノの録音を読み込めませんでした。通信を確認して開き直してください':playing&&!heard?'ピアノの録音を読み込んでいます':playing?`いまの響きは${JP[root()]}${/調/.test(M().kind)?'':'・'}${M().kind}`:'水面に触れると灯りが増え、灯りに触れると休みます' }
+function say(){ $('status').textContent=failed>5&&!heard?'音の素材を読み込めませんでした。通信を確認して開き直してください':playing&&!heard?'音の素材を読み込んでいます':playing?`いまの響きは${JP[root()]}${/調/.test(M().kind)?'':'・'}${M().kind}`:'水面に触れると音が増えます。手前は打つ音、奥は伸びる音。灯りに触れると休みます' }
 function ui(){ $('icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l14 8-14 8z'); $('play').setAttribute('aria-label',playing?'停止':'再生') }
 function paint(){const k=M(),s=document.documentElement.style; s.setProperty('--ink',k.ink); s.setProperty('--bar',k.bar); s.setProperty('--barink',k.bi); s.setProperty('--lamp',k.lamp); s.setProperty('--deep',k.deep); document.querySelectorAll('#moods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mood))}
 const save=()=>{try{localStorage.setItem('nagi',JSON.stringify(S))}catch(e){}};
@@ -242,11 +282,11 @@ $('moods').innerHTML=Object.entries(MOODS).map(([k,m])=>`<button data-m="${k}">$
 $('moods').onclick=e=>{const k=e.target.dataset.m; if(!k||k===S.mood)return; S.mood=k; paint(); save(); compose(); say()};
 $('play').onclick=()=>playing?stop():start();
 $('more').onclick=()=>{const o=$('sheet').hidden; $('sheet').hidden=!o; $('more').setAttribute('aria-expanded',o)};
-['space','reverb','pad','drift'].forEach(i=>$(i).oninput=e=>{S[i]=+e.target.value; save(); if(G)tune(G); if(i==='space')loops.forEach(l=>{name(l); if(playing){const t=ac.currentTime,n=l.last+l.per*perScale(); if(l.next>t+4)l.next=Math.max(n,t+3.6+R()*3)}}); if(i==='drift'&&playing)plan(ac.currentTime)});
-$('renew').onclick=()=>{compose();say()}; $('add').onclick=()=>{const m=choose(M().lo,M().hi); drop(...place(m))}; $('timer').onchange=setTimer;
+TUNE.forEach(i=>$(i).oninput=e=>{S[i]=+e.target.value; save(); if(G)tune(G); if(i==='space')loops.forEach(l=>{name(l); if(playing){const t=ac.currentTime,n=l.last+l.per*perScale(); if(l.next>t+4)l.next=Math.max(n,t+3.6+R()*3)}}); if(i==='drift'&&playing)plan(ac.currentTime)});
+$('renew').onclick=()=>{compose();say()}; $('add').onclick=()=>{const i=pick('sgvp'.split('')),m=choose(INS[i].lo(M()),INS[i].hi(M())); drop(...place(m,i))}; $('timer').onchange=setTimer;
 
 /* ---------- 水面：波紋の高さを足し合わせて法線を求め、空と灯りを反射 ---------- */
-const FS=`precision highp float;uniform vec2 res;uniform float T,hz;uniform vec3 zen,hor,deep,sun,lamp;uniform vec4 rp[20];uniform vec3 lt[12];
+const FS=`precision highp float;uniform vec2 res;uniform float T,hz;uniform vec3 zen,hor,deep,sun;uniform vec4 rp[20];uniform vec3 lt[12],lc[12];
 vec3 sky(vec3 d){float e=max(d.y,0.)/length(d.xz);vec3 c=mix(hor,zen,smoothstep(0.,.55,e));float s=length(vec2(d.x/d.z*.8+.0,e-.05));return c+sun*(1.-c)*min(1.,.42*exp(-s*s*16.)+.62*exp(-s*s*170.));}
 void main(){vec2 u=gl_FragCoord.xy/res;float K=1.45,y=(1.-hz-u.y)*K,x=(u.x-.5)*res.x/res.y*K;vec3 rd=normalize(vec3(x,-y,1.)),c;
 if(y<=.0015){c=sky(vec3(rd.x,abs(rd.y),rd.z));}else{
@@ -256,25 +296,25 @@ for(int i=0;i<20;i++){if(rp[i].w<=0.)continue;vec2 d=p-rp[i].xy;float r=length(d
 g*=far;vec3 n=normalize(vec3(-g.x,1.,-g.y)),r=reflect(rd,n);r.y=abs(r.y);
 float f=.16+.84*pow(1.-max(dot(-rd,n),0.),2.6);c=mix(deep,sky(r),f);
 vec3 P=vec3(p.x,0.,p.y);
-for(int i=0;i<12;i++){if(lt[i].z<=0.)continue;vec3 v=vec3(lt[i].x,.07,lt[i].y)-P;float b=dot(v,r),d=length(v-r*b),s=.024*lt[i].y;c+=smoothstep(0.,.22*lt[i].y,b)*lamp*lt[i].z*(.75*exp(-d*d/(s*s*1.6))+.16*exp(-d/(s*2.6)));}
+for(int i=0;i<12;i++){if(lt[i].z<=0.)continue;vec3 v=vec3(lt[i].x,.07,lt[i].y)-P;float b=dot(v,r),d=length(v-r*b),s=.024*lt[i].y;c+=smoothstep(0.,.22*lt[i].y,b)*lc[i]*lt[i].z*(.75*exp(-d*d/(s*s*1.6))+.16*exp(-d/(s*2.6)));}
 }
-vec3 o=vec3(0.,1.,0.);for(int i=0;i<12;i++){if(lt[i].z<=0.)continue;vec3 v=vec3(lt[i].x,.07,lt[i].y)-o;float d=length(v-rd*dot(v,rd)),s=.0105*lt[i].y;c+=lamp*lt[i].z*(1.3*exp(-d*d/(s*s))+.2*exp(-d/(s*3.2)));}
+vec3 o=vec3(0.,1.,0.);for(int i=0;i<12;i++){if(lt[i].z<=0.)continue;vec3 v=vec3(lt[i].x,.07,lt[i].y)-o;float d=length(v-rd*dot(v,rd)),s=.0105*lt[i].y;c+=lc[i]*lt[i].z*(1.3*exp(-d*d/(s*s))+.2*exp(-d/(s*3.2)));}
 c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.;gl_FragColor=vec4(c,1.);}`;
 const cvs=$('water'), gl=cvs.getContext('webgl',{antialias:false,alpha:false}); let U=null;
-function glInit(){ if(!gl)return; const p=gl.createProgram(); [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([t,s])=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)){cvs.hidden=true;return} gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p,0,'a'); gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0); U=n=>gl.getUniformLocation(p,n); const o={}; ['res','T','hz','zen','hor','deep','sun','lamp','rp','lt'].forEach(n=>o[n]=U(n)); U=o }
+function glInit(){ if(!gl)return; const p=gl.createProgram(); [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([t,s])=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)){cvs.hidden=true;return} gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p,0,'a'); gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0); U=n=>gl.getUniformLocation(p,n); const o={}; ['res','T','hz','zen','hor','deep','sun','rp','lt','lc'].forEach(n=>o[n]=U(n)); U=o }
 cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();U=null}); cvs.addEventListener('webglcontextrestored',glInit);
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255), pal={}; let q=1, slow=0, lastF=0;
-const rp=new Float32Array(80), lt=new Float32Array(36);
+const rp=new Float32Array(80), lt=new Float32Array(36), lc=new Float32Array(36);
 function frame(ms){
   requestAnimationFrame(frame); const s=ms/1000, dt=Math.min(.1,s-lastF); lastF=s; const t=ac?ac.currentTime:0;
-  if(playing){events=events.filter(e=>{if(e.t>t)return true; if(loops.includes(e.l)&&e.l.on){e.l.glow=Math.min(1.4,e.l.glow+e.a*1.5); const [x,z]=world(e.l.u,e.l.v); if(!calm)ripples.push({x,z,s,a:e.a}); if(ripples.length>20)ripples.shift()} return false})}
+  if(playing){events=events.filter(e=>{if(e.t>t)return true; if(loops.includes(e.l)&&e.l.on){if(e.e)e.l.env=e.e; else if(!e.l.notes[0].e)e.l.glow=Math.min(1.4,e.l.glow+e.a*1.5); const [x,z]=world(e.l.u,e.l.v); if(!calm)ripples.push({x,z,s,a:e.a}); if(ripples.length>20)ripples.shift()} return false})}
   ripples=ripples.filter(r=>s-r.s<15);
-  for(const l of loops){l.glow*=Math.exp(-dt*.75); l.lit=mix(l.lit??0,l.on?.34:.05,1-Math.exp(-dt*2)); const ph=playing?clamp((t-l.last)/(l.next-l.last),0,1):l.ph; const d=(ph*100).toFixed(1); if(d!==l.d)l.arc.setAttribute('stroke-dasharray',(l.d=d)+' 100')}
+  for(const l of loops){l.glow*=Math.exp(-dt*.75); if(l.env){const q=t-l.env.t,[a,h,z]=l.env.e; const w=playing&&l.on?q<a?q/a:q<a+h?1:1-(q-a-h)/z:0; if(w<=0&&q>a)l.env=null; l.glow=mix(l.glow,Math.max(0,w)*l.env?.v*1.5||0,1-Math.exp(-dt*3))} l.lit=mix(l.lit??0,l.on?.34:.05,1-Math.exp(-dt*2)); const ph=playing?clamp((t-l.last)/(l.next-l.last),0,1):l.ph; const d=(ph*100).toFixed(1); if(d!==l.d)l.arc.setAttribute('stroke-dasharray',(l.d=d)+' 100')}
   if(!U||cvs.hidden)return;
   if(dt>.034)slow++; else slow=Math.max(0,slow-.3); if(slow>50&&q>.45){q*=.8;slow=0}
   const dpr=Math.min(devicePixelRatio||1,1.5)*q, W=Math.round(stage.clientWidth*dpr), H=Math.round(stage.clientHeight*dpr); if(!W||!H)return; if(cvs.width!==W||cvs.height!==H){cvs.width=W;cvs.height=H} gl.viewport(0,0,W,H);
-  const k=M(), e=1-Math.exp(-dt*.9); ['zen','hor','deep','sun','lamp'].forEach(n=>{const c=rgb(k[n]); pal[n]=pal[n]?pal[n].map((v,i)=>mix(v,c[i],e)):c; gl.uniform3fv(U[n],pal[n])});
-  rp.fill(0); ripples.forEach((r,i)=>rp.set([r.x,r.z,s-r.s,r.a*.42],i*4)); lt.fill(0); loops.forEach((l,i)=>{const [x,z]=world(l.u,l.v); lt.set([x,z,l.lit+l.glow*.8],i*3)});
+  const k=M(), e=1-Math.exp(-dt*.9); ['zen','hor','deep','sun','lamp'].forEach(n=>{const c=rgb(k[n]); pal[n]=pal[n]?pal[n].map((v,i)=>mix(v,c[i],e)):c; if(U[n])gl.uniform3fv(U[n],pal[n])});
+  rp.fill(0); ripples.forEach((r,i)=>rp.set([r.x,r.z,s-r.s,r.a*.42],i*4)); lt.fill(0); loops.forEach((l,i)=>{const [x,z]=world(l.u,l.v); lt.set([x,z,l.lit+l.glow*.8],i*3); lc.set(pal.lamp.map((v,j)=>v*INS[l.ins].c[j]),i*3)}); gl.uniform3fv(U.lc,lc);
   gl.uniform4fv(U.rp,rp); gl.uniform3fv(U.lt,lt); gl.uniform2f(U.res,W,H); gl.uniform1f(U.T,calm?0:s%6000); gl.uniform1f(U.hz,HZ); gl.drawArrays(gl.TRIANGLES,0,3);
 }
 
@@ -283,11 +323,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing&&
 /* ---------- 起動 ---------- */
 function boot(d){
   let v=null; try{v=JSON.parse(localStorage.getItem('nagi'))}catch(e){} v={...v,...(d&&d.S)};
-  if(MOODS[v.mood])S.mood=v.mood; ['space','reverb','pad','drift'].forEach(i=>{if(Number.isFinite(v[i]))S[i]=clamp(v[i],0,100); $(i).value=S[i]});
-  paint(); compose(); PADS.forEach(p=>want('p'+p)); glInit(); requestAnimationFrame(frame);
+  if(MOODS[v.mood])S.mood=v.mood; TUNE.forEach(i=>{if(Number.isFinite(v[i]))S[i]=clamp(v[i],0,100); $(i).value=S[i]});
+  paint(); compose(); ['d36','d42'].forEach(want); glInit(); requestAnimationFrame(frame);
 }
 const hot=window.claude?.hot; hot?.snapshot?.(()=>({S}));
-self.nagi={S,graph,advance,arm,compose,bank,want,PADS,get loops(){return loops}};
+self.nagi={S,graph,advance,arm,compose,bank,want,get loops(){return loops}};
 if(hot?.ready)hot.ready(boot); else boot(hot?.data);
 }
 </script>
