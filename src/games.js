@@ -134,6 +134,8 @@ import {
   Dog,
   CakeSlice,
   AudioLines,
+  Bone,
+  Egg,
 } from 'lucide-react'
 
 /**
@@ -253,6 +255,7 @@ export const games = [
   { id: 'breach', genre: 'strategy', title: 'BREACH', icon: Swords, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'react', component: lazy(() => import('./games/breach/Game.jsx')) },
   { id: 'bread-march', genre: 'strategy', title: 'パン工房の大行進', icon: Croissant, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html', kid: true },
   // --- おみせ・おせわ ---
+  { id: 'sudachi-14', genre: 'manage', title: '巣立ちまで14日', icon: Egg, color: 'bg-green-200', iconColor: 'text-green-900', type: 'html' },
   { id: 'ookiku-naare', genre: 'manage', title: 'おおきく なあれ', icon: Ruler, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'akachan-osewa', genre: 'manage', title: 'あかちゃんおせわ', icon: Baby, color: 'bg-pink-100', iconColor: 'text-pink-800', type: 'html' },
   { id: 'chokichoki', genre: 'manage', title: 'チョキチョキびようしつ', icon: Scissors, color: 'bg-rose-100', iconColor: 'text-rose-800', type: 'html' },
@@ -296,6 +299,7 @@ export const games = [
   { id: 'rekishi-tanken', genre: 'learn', title: '日本の歴史たんけん', icon: ScrollText, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'soccer-kihon', genre: 'learn', title: 'サッカーのきほん', icon: Goal, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   // --- のんびり・つくる ---
+  { id: 'inu-sanpo', genre: 'relax', title: 'いぬと さんぽみち', icon: Bone, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'oekaki', genre: 'relax', title: 'ゆめいろ おえかき', icon: Paintbrush, color: 'bg-pink-200', iconColor: 'text-pink-800', type: 'html' },
   { id: 'illust-shiritori', genre: 'relax', title: 'イラストしりとり', icon: Pencil, color: 'bg-yellow-300', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'ikimono-snap', genre: 'relax', title: 'いきものスナップ', icon: Camera, color: 'bg-teal-100', iconColor: 'text-teal-800', type: 'html' },
