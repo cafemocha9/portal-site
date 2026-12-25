@@ -131,6 +131,7 @@ import {
   Ruler,
   Eye,
   Puzzle,
+  Dog,
 } from 'lucide-react'
 
 /**
@@ -263,6 +264,7 @@ export const games = [
   { id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://town-sim-ten.vercel.app' },
   { id: 'teacher', genre: 'manage', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html', kid: true },
   // --- パズル・なぞとき ---
+  { id: 'mamotte-wanko', genre: 'puzzle', title: 'まもって！ わんこ', icon: Dog, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'iro-chigai', genre: 'puzzle', title: 'いろ ちがい さがし', icon: SwatchBook, color: 'bg-orange-100', iconColor: 'text-orange-800', type: 'html' },
   { id: 'karakuri-kobo', genre: 'puzzle', title: 'からくり工房', icon: Cog, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'mizu-no-michi', genre: 'puzzle', title: 'みずのみち', icon: Droplets, color: 'bg-cyan-100', iconColor: 'text-cyan-700', type: 'html' },
