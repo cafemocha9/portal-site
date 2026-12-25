@@ -136,6 +136,7 @@ import {
   AudioLines,
   Bone,
   Egg,
+  Banana,
 } from 'lucide-react'
 
 /**
@@ -192,6 +193,7 @@ export const games = [
   { id: 'densha-untenshi', genre: 'race', title: 'でんしゃ うんてんし', icon: TrainFront, color: 'bg-blue-100', iconColor: 'text-blue-800', type: 'html' },
   { id: 'rail-drive', genre: 'race', title: 'Rail Drive（3D電車運転）', icon: TrainTrack, color: 'bg-blue-200', iconColor: 'text-blue-900', type: 'html', kid: true },
   // --- とぶ・はしる ---
+  { id: 'shippo-zaru', genre: 'action', title: 'びよーん！ しっぽザル', icon: Banana, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'popo-adventure', genre: 'action', title: 'ポポの だいぼうけん', icon: Sprout, color: 'bg-emerald-200', iconColor: 'text-emerald-800', type: 'html' },
   { id: 'peta-stamp', genre: 'action', title: 'ペタの スタンプラリー', icon: BadgeCheck, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
   { id: 'sumimaru', genre: 'action', title: 'すみまる絵巻', icon: Scroll, color: 'bg-stone-200', iconColor: 'text-stone-900', type: 'html' },
