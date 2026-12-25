@@ -133,6 +133,7 @@ import {
   Puzzle,
   Dog,
   CakeSlice,
+  AudioLines,
 } from 'lucide-react'
 
 /**
@@ -308,6 +309,7 @@ export const games = [
   { id: 'yoru-hondana', genre: 'relax', title: 'よるの本棚', icon: Library, color: 'bg-emerald-100', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'todaimori', genre: 'relax', title: '灯台守さま', icon: Lighthouse, color: 'bg-indigo-100', iconColor: 'text-indigo-800', type: 'html' },
   // --- おと ---
+  { id: 'oto-machi', genre: 'music', title: 'おとの まち 100', icon: AudioLines, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'hibiki-piano', genre: 'music', title: 'ひびきピアノ', icon: Piano, color: 'bg-indigo-100', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'hazumu-rhythm', genre: 'music', title: 'はずむリズム', icon: Drum, color: 'bg-pink-200', iconColor: 'text-pink-900', type: 'html' },
   { id: 'neon-hop', genre: 'music', title: 'NEON HOP', icon: Music, color: 'bg-pink-300', iconColor: 'text-pink-900', type: 'html' },
