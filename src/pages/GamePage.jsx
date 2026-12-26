@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { House, Tablet } from 'lucide-react'
+import { House, Tablet, TriangleAlert } from 'lucide-react'
 import { canPlayHere, findGame } from '../games.js'
 import FavoriteButton from './FavoriteButton.jsx'
 
@@ -10,9 +10,11 @@ export default function GamePage() {
   const location = useLocation()
   const navigate = useNavigate()
   // 「こわい」のゲームは、上のバーとまわり（スマホの上下のすき間）を黒にする
-  const dark = game?.genre === 'kowai'
+  const dark = game?.genre === 'kowai' || game?.adult
   // パソコン・タブレット向けのゲームをスマホで開いたときは、読み込む前に案内を出す
   const [forceOpen, setForceOpen] = useState(false)
+  // 子供向けではないゲーム（adult）は、開くたびに確認し、「はい」を押すまで読み込まない
+  const [adultOk, setAdultOk] = useState(false)
 
   useEffect(() => {
     if (!dark) return
@@ -63,7 +65,31 @@ export default function GamePage() {
         <FavoriteButton game={game} className="ml-auto shrink-0" offClass={dark ? 'text-neutral-300' : 'text-slate-500'} />
       </header>
 
-      {!canPlayHere(game) && !forceOpen ? (
+      {game.adult && !adultOk ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 bg-black px-6 text-center text-white">
+          <TriangleAlert size={56} strokeWidth={2} className="text-red-500" />
+          <p className="text-xl font-bold leading-relaxed">
+            これは子供向けではありませんが
+            <br />
+            プレイしますか？
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => setAdultOk(true)}
+              className="flex h-12 min-w-32 items-center justify-center rounded-full bg-red-800 px-6 font-bold text-white active:scale-95"
+            >
+              はい
+            </button>
+            <Link
+              to="/"
+              onClick={back}
+              className="flex h-12 min-w-32 items-center justify-center rounded-full bg-neutral-800 px-6 font-bold text-white active:scale-95"
+            >
+              いいえ
+            </Link>
+          </div>
+        </div>
+      ) : !canPlayHere(game) && !forceOpen ? (
         <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-5 px-6 text-center ${dark ? 'bg-black text-white' : 'text-slate-700'}`}>
           <Tablet size={56} strokeWidth={2} />
           <p className="text-xl font-bold leading-relaxed">

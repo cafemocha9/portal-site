@@ -48,6 +48,7 @@ import {
   Earth,
   Disc3,
   DoorClosed,
+  DoorOpen,
   Droplets,
   TestTubes,
   Flag,
@@ -182,6 +183,7 @@ export const kidsTab = { id: 'kids', label: 'こどもの作品', icon: PencilRu
  * icon:  Lucideのアイコン（https://lucide.dev/icons/ で探して上で import する）
  * color: カードの背景色、iconColor: アイコンの色（Tailwindのクラス）
  * kid:   true にすると「こどもの作品」タブにも並ぶ（ジャンルはそのまま）
+ * adult: true にすると、開く前に「子供向けではありません」の確認を出す（はいを押すまで読み込まない）
  */
 export const games = [
   // --- うらない ---
@@ -346,6 +348,7 @@ export const games = [
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'roastery', genre: 'trial', title: '焙煎所経営シミュレーター', icon: Coffee, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'dripper-sim', genre: 'trial', title: 'ドリッパー抽出シミュレーター', icon: Filter, color: 'bg-amber-100', iconColor: 'text-amber-900', type: 'html' },
+  { id: 'shimewasure', genre: 'trial', title: 'しめ忘れ', icon: DoorOpen, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', adult: true },
 ]
 
 export const findGame = (id) => games.find((g) => g.id === id)
