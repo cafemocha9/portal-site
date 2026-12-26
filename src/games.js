@@ -138,6 +138,7 @@ import {
   Egg,
   Banana,
   BellRing,
+  EyeOff,
 } from 'lucide-react'
 
 /**
@@ -322,6 +323,7 @@ export const games = [
   { id: 'neon-hop', genre: 'music', title: 'NEON HOP', icon: Music, color: 'bg-pink-300', iconColor: 'text-pink-900', type: 'html' },
   { id: 'tech-house-loop', genre: 'music', title: 'Tech House Loop', icon: Disc3, color: 'bg-zinc-300', iconColor: 'text-zinc-800', type: 'html' },
   // --- こわい ---
+  { id: 'kaerimichi', genre: 'kowai', title: 'ふりむいては いけない 帰り道', icon: EyeOff, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'shirokubi-ryokan', genre: 'kowai', title: 'しろくび旅館', icon: BellRing, color: 'bg-red-100', iconColor: 'text-red-900', type: 'html' },
   { id: 'escape3d', genre: 'kowai', title: '冤罪脱獄', icon: KeyRound, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },
