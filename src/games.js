@@ -141,6 +141,10 @@ import {
   BellRing,
   EyeOff,
   Leaf,
+  Bug,
+  FerrisWheel,
+  VenetianMask,
+  Mountain,
 } from 'lucide-react'
 
 /**
@@ -205,6 +209,7 @@ export const games = [
   { id: 'teppen-pickel', genre: 'action', title: 'てっぺんピッケル', icon: MountainSnow, color: 'bg-cyan-100', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'soranobori', genre: 'action', title: 'そらのぼり', icon: CloudSun, color: 'bg-sky-200', iconColor: 'text-sky-800', type: 'html' },
   { id: 'korokoro', genre: 'action', title: 'コロコロ大玉', icon: CircleDashed, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'html' },
+  { id: 'korogane', genre: 'action', title: 'コロガネ', icon: Bug, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'nigekiri-city', genre: 'action', title: 'にげきれシティ', icon: Siren, color: 'bg-violet-200', iconColor: 'text-violet-900', type: 'html' },
   { id: 'run-off', genre: 'action', title: 'RUN OFF', icon: Timer, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
   { id: 'momo-sky', genre: 'action', title: 'モモの空島ジャンプ', icon: Cloud, color: 'bg-pink-100', iconColor: 'text-pink-700', type: 'html', kid: true },
@@ -251,6 +256,7 @@ export const games = [
   { id: 'hikari-meikyu', genre: 'adventure', title: 'ひかりの迷宮', icon: Sparkles, color: 'bg-amber-100', iconColor: 'text-amber-700', type: 'html' },
   { id: 'hikari-shinso', genre: 'adventure', title: 'ひかりの迷宮 深層', icon: Gem, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   { id: '99days', genre: 'adventure', title: '森の灯り', icon: Flame, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'daidara', genre: 'adventure', title: 'だいだらの島', icon: Mountain, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'night-ward', genre: 'adventure', title: '夜の動物病院', icon: PawPrint, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   { id: 'kaito-mike', genre: 'adventure', title: '怪盗ミケと月の宝石', icon: Cat, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html', kid: true },
   // --- さくせん ---
@@ -328,6 +334,8 @@ export const games = [
   { id: 'tech-house-loop', genre: 'music', title: 'Tech House Loop', icon: Disc3, color: 'bg-zinc-300', iconColor: 'text-zinc-800', type: 'html' },
   // --- こわい ---
   { id: 'kaerimichi', genre: 'kowai', title: 'ふりむいては いけない 帰り道', icon: EyeOff, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
+  { id: 'niji-park', genre: 'kowai', title: 'しーっ！にじパーク', icon: FerrisWheel, color: 'bg-fuchsia-200', iconColor: 'text-fuchsia-900', type: 'html' },
+  { id: 'tokoyo', genre: 'kowai', title: 'とこよ', icon: VenetianMask, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
   { id: 'shirokubi-ryokan', genre: 'kowai', title: 'しろくび旅館', icon: BellRing, color: 'bg-red-100', iconColor: 'text-red-900', type: 'html' },
   { id: 'escape3d', genre: 'kowai', title: '冤罪脱獄', icon: KeyRound, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },
