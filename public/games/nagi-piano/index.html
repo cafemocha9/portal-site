@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
 <style>
-:root{--ink:#e6efe9;--bar:#030d13;--barink:#e6efe9;--lamp:#f6e7c1;--deep:#0b2a33;color-scheme:dark}
+:root{--sh:transparent;--ink:#e6efe9;--bar:#030d13;--barink:#e6efe9;--lamp:#f6e7c1;--deep:#0b2a33;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bar);color:var(--barink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background-color 3s}
@@ -21,7 +21,7 @@ button,select,input{font:inherit;color:inherit}
 <style>
 #stage{position:relative;flex:1 1 0;min-height:260px;overflow:hidden;background:linear-gradient(var(--deep),var(--bar));cursor:pointer;touch-action:manipulation}
 #water{position:absolute;inset:0;width:100%;height:100%;display:block}
-header{position:absolute;inset:0 0 auto;padding:clamp(16px,3vw,32px) clamp(18px,4vw,44px);color:var(--ink);pointer-events:none;transition:color 3s}
+header{position:absolute;inset:0 0 auto;padding:clamp(16px,3vw,32px) clamp(18px,4vw,44px);color:var(--ink);pointer-events:none;transition:color 3s;text-shadow:0 0 3px var(--sh),0 0 10px var(--sh),0 0 18px var(--sh)}
 h1{margin:0;font:600 clamp(30px,5vw,46px)/1.1 "Shippori Mincho","Hiragino Mincho ProN",serif}
 header p{margin:8px 0 0;font-size:15px;max-width:32em}
 .lamp{position:absolute;width:64px;height:56px;margin:-28px 0 0 -32px;padding:0;border:0;background:none;color:var(--barink);text-shadow:0 0 5px var(--deep),0 0 2px var(--deep);cursor:pointer;border-radius:50%;transition:opacity .8s,color 3s}
@@ -54,14 +54,15 @@ footer>div{max-width:880px;margin:auto}
 #more{flex:none;font:500 15px/1 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;padding:0 6px;opacity:1}
 #more[aria-expanded=true]{border-color:currentColor}
 #sheet{padding-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 20px}
+#sheet{max-height:max(140px,calc(100vh - 366px));overflow-y:auto}
 #sheet[hidden]{display:none}
 #sheet label{display:block;font-size:15px}
 input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:var(--lamp);cursor:pointer}
 #acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-#acts>*{flex:1 1 100px;height:44px;border:1px solid color-mix(in srgb,var(--barink) 40%,transparent);border-radius:22px;background:var(--bar);padding:0 14px;cursor:pointer;font-size:15px;text-align:center}
+#acts>*{flex:1 1 100px;height:44px;border:1px solid color-mix(in srgb,var(--barink) 40%,transparent);border-radius:22px;background:var(--bar);padding:0 8px;cursor:pointer;font-size:15px;text-align:center;white-space:nowrap}
 #acts select{font-size:16px}
 #sheet small{grid-column:1/-1;font-size:13px;opacity:.75;margin-top:6px}#sheet a{color:inherit}
-@media(max-height:560px){header p{display:none}}
+@media(max-height:560px){header p{display:none}#stage{min-height:120px}#sheet{max-height:max(110px,calc(100vh - 226px))}}
 </style>
 <footer>
   <div id="main">
@@ -82,7 +83,7 @@ input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:var
     <div id="acts">
       <button id="renew">作り直す</button>
       <button id="add">灯りを足す</button>
-      <select id="timer" aria-label="おやすみタイマー"><option value="0">タイマーなし</option><option value="15">15分で終わる</option><option value="30">30分で終わる</option><option value="60">60分で終わる</option><option value="120">2時間で終わる</option></select>
+      <select id="timer" aria-label="おやすみタイマー"><option value="0">タイマー</option><option value="15">15分</option><option value="30">30分</option><option value="60">60分</option><option value="120">2時間</option></select>
     </div>
     <small>ピアノ音源：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>（Alexander Holm、<a href="https://creativecommons.org/licenses/by/3.0/deed.ja">CC BY 3.0</a>）を音量調整・短縮・再圧縮。弦・鐘・硝子・低音：<a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 CE</a>、<a href="https://github.com/sgossner/VCSL">VCSL</a>（Versilian Studios、CC0）</small>
   </div>
@@ -97,8 +98,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // set=根音からの半音数, home=根音(0=C), lo/hi=音域, tone=フェルトの柔らかさ(Hz), per=ループ長(秒)
 const MOODS={
  asa :{n:'朝',set:[0,2,4,7,9,11],   home:1, kind:'長調',    lo:53,hi:84,bass:[37,49],tone:2600,per:[13,31],zen:'#8db3bd',hor:'#f5d5c3',deep:'#2f5f68',sun:'#ffe9cf',ink:'#10272d',bar:'#123039',bi:'#f6ebe1',lamp:'#ffdfb8'},
- hiru:{n:'昼',set:[0,2,4,6,7,9,11], home:5, kind:'リディア',lo:56,hi:88,bass:[41,53],tone:3400,per:[11,27],zen:'#4c9ab5',hor:'#e3f3ea',deep:'#0c5568',sun:'#ffffff',ink:'#04242e',bar:'#063545',bi:'#eef8f5',lamp:'#fdf3c4'},
- yu  :{n:'夕',set:[0,2,3,5,7,9,10], home:2, kind:'ドリア',  lo:50,hi:81,bass:[36,48],tone:2200,per:[14,33],zen:'#6e3345',hor:'#f39a5c',deep:'#31141f',sun:'#ffd79a',ink:'#fff2e2',bar:'#240f18',bi:'#fff0e2',lamp:'#ffc27a'},
+ hiru:{n:'昼',set:[0,2,4,6,7,9,11], home:5, kind:'リディアン',lo:56,hi:88,bass:[41,53],tone:3400,per:[11,27],zen:'#4c9ab5',hor:'#e3f3ea',deep:'#0c5568',sun:'#ffffff',ink:'#04242e',bar:'#063545',bi:'#eef8f5',lamp:'#fdf3c4'},
+ yu  :{n:'夕',set:[0,2,3,5,7,9,10], home:2, kind:'ドリアン',lo:50,hi:81,bass:[36,48],tone:2200,per:[14,33],zen:'#6e3345',hor:'#f39a5c',deep:'#31141f',sun:'#ffd79a',ink:'#fff2e2',bar:'#240f18',bi:'#fff0e2',lamp:'#ffc27a'},
  yoru:{n:'夜',set:[0,2,3,5,7,10],   home:6, kind:'短調',    lo:47,hi:78,bass:[33,45],tone:1700,per:[17,41],zen:'#071821',hor:'#2d5c62',deep:'#030f15',sun:'#dfeee2',ink:'#e8f1ea',bar:'#030d13',bi:'#e6efe9',lamp:'#f6e7c1'}
 };
 const JP=['ハ','変ニ','ニ','変ホ','ホ','ヘ','嬰ヘ','ト','変イ','イ','変ロ','ロ'], EN=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
@@ -276,7 +277,7 @@ async function drop(u,v){
 stage.onclick=e=>{const r=stage.getBoundingClientRect(),v=(e.clientY-r.top)/r.height; if(v>HZ+.03)drop((e.clientX-r.left)/r.width,v)};
 function say(){ $('status').textContent=failed>5&&!heard?'音の素材を読み込めませんでした。通信を確認して開き直してください':playing&&!heard?'音の素材を読み込んでいます':playing?`いまの響きは${JP[root()]}${/調/.test(M().kind)?'':'・'}${M().kind}`:'水面に触れると音が増えます。手前は打つ音、奥は伸びる音。灯りに触れると休みます' }
 function ui(){ $('icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l14 8-14 8z'); $('play').setAttribute('aria-label',playing?'停止':'再生') }
-function paint(){const k=M(),s=document.documentElement.style; s.setProperty('--ink',k.ink); s.setProperty('--bar',k.bar); s.setProperty('--barink',k.bi); s.setProperty('--lamp',k.lamp); s.setProperty('--deep',k.deep); document.querySelectorAll('#moods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mood))}
+function paint(){const k=M(),s=document.documentElement.style; s.setProperty('--ink',k.ink); s.setProperty('--sh',/^yu|yoru/.test(S.mood)?k.deep:'transparent'); s.setProperty('--bar',k.bar); s.setProperty('--barink',k.bi); s.setProperty('--lamp',k.lamp); s.setProperty('--deep',k.deep); document.querySelectorAll('#moods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mood))}
 const save=()=>{try{localStorage.setItem('nagi',JSON.stringify(S))}catch(e){}};
 $('moods').innerHTML=Object.entries(MOODS).map(([k,m])=>`<button data-m="${k}">${m.n}</button>`).join('');
 $('moods').onclick=e=>{const k=e.target.dataset.m; if(!k||k===S.mood)return; S.mood=k; paint(); save(); compose(); say()};
