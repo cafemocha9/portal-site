@@ -140,6 +140,7 @@ import {
   BellRing,
   EyeOff,
   Leaf,
+  BedSingle,
 } from 'lucide-react'
 
 /**
@@ -335,6 +336,7 @@ export const games = [
   { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', noPhone: true },
   { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   { id: 'midnight-aquarium', genre: 'kowai', title: '深夜水槽', icon: FishSymbol, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html', kid: true },
+  { id: 'kanashibari', genre: 'kowai', title: '金縛り（おとな向け）', icon: BedSingle, color: 'bg-red-200', iconColor: 'text-red-950', type: 'html' },
   // --- アート ---
   { id: 'nagi-piano', genre: 'art', title: '凪のピアノ', icon: Piano, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'hikari-ido', genre: 'art', title: '光の井戸', icon: Aperture, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
