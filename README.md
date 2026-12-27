@@ -100,7 +100,7 @@ localStorageで代替するため、コードを書き換えずに動きます�
 
 1. このフォルダをGitHubのリポジトリにpush
 2. Vercelで「Add New → Project」からリポジトリを選択（設定は自動でViteと判定されます）
-3. 以降は `git push` するたびに自動で再デプロイ
+3. 以降は `main` にpushするたびに自動で再デプロイ（ほかのブランチは `vercel.json` で止めてあります）
 
 `vercel.json` で、`/play/xxx` を直接開いても404にならないよう設定済みです。
 
