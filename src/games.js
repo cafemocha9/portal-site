@@ -147,6 +147,7 @@ import {
   Mountain,
   Donut,
   BedSingle,
+  Frame,
 } from 'lucide-react'
 
 /**
@@ -359,6 +360,7 @@ export const games = [
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'roastery', genre: 'trial', title: '焙煎所経営シミュレーター', icon: Coffee, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'dripper-sim', genre: 'trial', title: 'ドリッパー抽出シミュレーター', icon: Filter, color: 'bg-amber-100', iconColor: 'text-amber-900', type: 'html' },
+  { id: 'waratte', genre: 'trial', title: '笑って（おとな向け）', icon: Frame, color: 'bg-red-200', iconColor: 'text-red-950', type: 'html', adult: true },
   { id: 'kanashibari', genre: 'trial', title: '金縛り（おとな向け）', icon: BedSingle, color: 'bg-red-200', iconColor: 'text-red-950', type: 'html', adult: true },
   { id: 'shimewasure', genre: 'trial', title: 'しめ忘れ', icon: DoorOpen, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', adult: true },
 ]
