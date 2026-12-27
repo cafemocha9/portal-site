@@ -284,7 +284,7 @@ export const games = [
   { id: 'pizza-haitatsu', genre: 'manage', title: 'あつあつ ピザ はいたつ', icon: Pizza, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html' },
   { id: 'wild-bun-diner', genre: 'manage', title: 'WILD BUN DINER', icon: Hamburger, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'pocket-factory', genre: 'manage', title: 'ポケット工場長', icon: Package, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html', kid: true },
-  { id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://town-sim-ten.vercel.app' },
+  { id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   { id: 'teacher', genre: 'manage', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html', kid: true },
   // --- パズル・なぞとき ---
   { id: 'mamotte-wanko', genre: 'puzzle', title: 'まもって！ わんこ', icon: Dog, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },

@@ -53,11 +53,16 @@ import { Balloon, Palette, Shapes } from 'lucide-react'
 別のリポジトリからVercelなどに公開したゲームは、ファイルを置かずに `type: 'url'` と `url` で追加します。
 
 ```js
-{ id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://town-sim-ten.vercel.app' },
+{ id: 'my-game', genre: 'manage', title: 'ゲームの名前', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://example.vercel.app' },
 ```
 
 元のサイトを更新すると、こちらを触らなくても反映されます。元のサイトを消すと開けなくなります。
 相手のサイトが `X-Frame-Options` やCSPの `frame-ancestors` で埋め込みを禁止していると表示できません。
+
+### 湯けむり仮説（town-sim）を更新するとき
+
+元のコードは `town-sim` リポジトリにあります。その `*.js`・`*.json`・`*.txt`・`*.webp`・`index.html` を `public/games/town-sim/` に上書きし、
+`index.html` の importmap の three を `./vendor/three.module.min.js` に直します（three.jsは `vendor/` に同梱しています）。
 
 ### スマホでは遊べないゲーム（noPhone）
 
