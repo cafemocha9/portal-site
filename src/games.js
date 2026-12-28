@@ -147,6 +147,7 @@ import {
   Mountain,
   Donut,
   BedSingle,
+  Snowflake,
 } from 'lucide-react'
 
 /**
@@ -308,6 +309,7 @@ export const games = [
   { id: 'chess-dojo', genre: 'board', title: 'チェス作戦道場', icon: ChessKnight, color: 'bg-stone-300', iconColor: 'text-stone-800', type: 'html' },
   // --- がくしゅう ---
   { id: 'block-lab', genre: 'learn', title: 'うごけ！ ブロックラボ', icon: Puzzle, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html' },
+  { id: 'yukimaru', genre: 'learn', title: 'ゆきまるのクイズ教室', icon: Snowflake, color: 'bg-sky-200', iconColor: 'text-sky-900', type: 'html' },
   { id: 'tashihiki-quest', genre: 'learn', title: '足し引きクエスト', icon: Calculator, color: 'bg-sky-100', iconColor: 'text-sky-800', type: 'html' },
   { id: 'todofuken', genre: 'learn', title: '都道府県クイズ', icon: MapPinned, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   { id: 'flag-quiz', genre: 'learn', title: '国旗クイズ', icon: Earth, color: 'bg-blue-200', iconColor: 'text-blue-900', type: 'html' },
