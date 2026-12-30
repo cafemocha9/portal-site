@@ -148,6 +148,10 @@ import {
   Donut,
   BedSingle,
   Snowflake,
+  Sofa,
+  Sword,
+  Frame,
+  ToyBrick,
 } from 'lucide-react'
 
 /**
@@ -214,6 +218,7 @@ export const games = [
   { id: 'soranobori', genre: 'action', title: 'そらのぼり', icon: CloudSun, color: 'bg-sky-200', iconColor: 'text-sky-800', type: 'html' },
   { id: 'korokoro', genre: 'action', title: 'コロコロ大玉', icon: CircleDashed, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'html' },
   { id: 'korogane', genre: 'action', title: 'コロガネ', icon: Bug, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
+  { id: 'korogane-room', genre: 'action', title: 'コロガネ 窓辺の部屋', icon: Sofa, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'nigekiri-city', genre: 'action', title: 'にげきれシティ', icon: Siren, color: 'bg-violet-200', iconColor: 'text-violet-900', type: 'html' },
   { id: 'run-off', genre: 'action', title: 'RUN OFF', icon: Timer, color: 'bg-orange-300', iconColor: 'text-orange-900', type: 'html' },
   { id: 'momo-sky', genre: 'action', title: 'モモの空島ジャンプ', icon: Cloud, color: 'bg-pink-100', iconColor: 'text-pink-700', type: 'html', kid: true },
@@ -268,6 +273,7 @@ export const games = [
   { id: 'cake-picnic', genre: 'strategy', title: 'ケーキを まもれ！', icon: CakeSlice, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
   { id: 'doubutsu-shingeki', genre: 'strategy', title: 'どうぶつ だいしんげき', icon: Squirrel, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'animal-defense', genre: 'strategy', title: 'どうぶつディフェンス', icon: PawPrint, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'kirikan', genre: 'strategy', title: '霧冠戦記', icon: Sword, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'orbit-defense', genre: 'strategy', title: '軌道防衛線', icon: Orbit, color: 'bg-violet-300', iconColor: 'text-violet-900', type: 'html' },
   { id: 'rojo-3d', genre: 'strategy', title: '籠城戦 3D', icon: Castle, color: 'bg-amber-300', iconColor: 'text-amber-900', type: 'html' },
   { id: 'breach', genre: 'strategy', title: 'BREACH', icon: Swords, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'react', component: lazy(() => import('./games/breach/Game.jsx')) },
@@ -342,6 +348,8 @@ export const games = [
   { id: 'kaerimichi', genre: 'kowai', title: 'ふりむいては いけない 帰り道', icon: EyeOff, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'niji-park', genre: 'kowai', title: 'しーっ！にじパーク', icon: FerrisWheel, color: 'bg-fuchsia-200', iconColor: 'text-fuchsia-900', type: 'html' },
   { id: 'tokoyo', genre: 'kowai', title: 'とこよ', icon: VenetianMask, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
+  { id: 'waratte', genre: 'kowai', title: '笑って', icon: Frame, color: 'bg-stone-200', iconColor: 'text-stone-900', type: 'html' },
+  { id: 'mouiikai', genre: 'kowai', title: 'もういいかい', icon: ToyBrick, color: 'bg-slate-200', iconColor: 'text-slate-900', type: 'html' },
   { id: 'shirokubi-ryokan', genre: 'kowai', title: 'しろくび旅館', icon: BellRing, color: 'bg-red-100', iconColor: 'text-red-900', type: 'html' },
   { id: 'escape3d', genre: 'kowai', title: '冤罪脱獄', icon: KeyRound, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },

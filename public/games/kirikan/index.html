@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>霧冠戦記</title>
+<meta name="claude:search" content="ドット絵のキャラクターが立体の戦場で戦う、見下ろし2.5Dのタクティカルロールプレイングゲーム。高低差と背後からの攻撃、素早さで決まる行動順、6つのジョブと技の組み合わせで、全6章の物語を進める。敵をタップするだけで移動から攻撃まで進む。isometric tactical RPG, turn-based strategy, pixel art, SRPG, シミュレーションRPG。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Yuji+Syuku&display=swap">
+<link rel="stylesheet" href="./src/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<canvas id="gl" aria-label="戦場"></canvas><div id="labels" aria-hidden="true"></div>
+<div id="hud" hidden><div id="order" aria-label="行動の順番"></div><div id="tools"><button id="rl" aria-label="左に回す">↺</button><button id="rr" aria-label="右に回す">↻</button><button id="au" aria-pressed="false">おまかせ</button><button id="sp">1倍</button><button id="mn">メニュー</button></div></div>
+<div id="tip" role="status"></div><div id="ban"></div>
+<div id="bot" hidden></div>
+<div id="talk" hidden><img id="tf" alt=""><div><b id="tn"></b><p id="tt"></p></div><button id="tk">とばす</button></div>
+<main id="page"><div id="pin"><h1>霧冠戦記</h1><p>霧に覆われた国で、六人が旅をする。</p><button disabled>準備しています</button></div></main>
+<script src="./src/data.js"></script><script src="./src/battle.js"></script><script src="./src/sprites.js"></script><script src="./src/sound.js"></script>
+<script type="module" src="./src/ui.js"></script></body></html>
