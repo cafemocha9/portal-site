@@ -152,6 +152,7 @@ import {
   Sword,
   Frame,
   ToyBrick,
+  ChessRook,
 } from 'lucide-react'
 
 /**
@@ -274,6 +275,7 @@ export const games = [
   { id: 'doubutsu-shingeki', genre: 'strategy', title: 'どうぶつ だいしんげき', icon: Squirrel, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'animal-defense', genre: 'strategy', title: 'どうぶつディフェンス', icon: PawPrint, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'kirikan', genre: 'strategy', title: '霧冠戦記', icon: Sword, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
+  { id: 'tower-defense', genre: 'strategy', title: '倒しきれ五色の神', icon: ChessRook, color: 'bg-red-200', iconColor: 'text-red-900', type: 'html', kid: true },
   { id: 'orbit-defense', genre: 'strategy', title: '軌道防衛線', icon: Orbit, color: 'bg-violet-300', iconColor: 'text-violet-900', type: 'html' },
   { id: 'rojo-3d', genre: 'strategy', title: '籠城戦 3D', icon: Castle, color: 'bg-amber-300', iconColor: 'text-amber-900', type: 'html' },
   { id: 'breach', genre: 'strategy', title: 'BREACH', icon: Swords, color: 'bg-rose-300', iconColor: 'text-rose-900', type: 'react', component: lazy(() => import('./games/breach/Game.jsx')) },
