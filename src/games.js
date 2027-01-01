@@ -156,6 +156,7 @@ import {
   Feather,
   ShowerHead,
   RollerCoaster,
+  PlaneTakeoff,
 } from 'lucide-react'
 
 /**
@@ -365,6 +366,7 @@ export const games = [
   { id: 'derarenai-ie', genre: 'kowai', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'saishu-junkai', genre: 'kowai', title: '最終巡回', icon: Flashlight, color: 'bg-zinc-300', iconColor: 'text-zinc-900', type: 'html', noPhone: true },
+  { id: 'last-flight', genre: 'kowai', title: '最終便', icon: PlaneTakeoff, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'url', url: 'https://last-flight-airport.vercel.app' },
   { id: 'yoake-kaesanai', genre: 'kowai', title: '夜明けまで、帰さない', icon: Sunrise, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html' },
   { id: 'midnight-aquarium', genre: 'kowai', title: '深夜水槽', icon: FishSymbol, color: 'bg-cyan-200', iconColor: 'text-cyan-900', type: 'html', kid: true },
   // --- アート ---
