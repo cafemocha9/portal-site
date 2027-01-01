@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>カラスの空</title>
+<meta name="claude:search" content="カラスになって山・川・里・海・都市を自由に飛び回る3Dフライトゲーム。光りものを拾って巣に飾り、鳴き声で仲間を集める。朝・夕焼け・宵の空を選べる。three.js製、スマホとPC対応。Open-world crow flying game, bird simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff8ec;--night:#14151c;--fire:#e2512a;--gold:#f3c667}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#c98a5c;color:var(--ink);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#view,#view canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+body::after{content:"";position:fixed;inset:0;background:var(--night);opacity:0;transition:opacity .25s;pointer-events:none}body.fade::after{opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-mode="title">
+<div id="view"></div>
+<style>
+#title{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 28px) 28px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;justify-content:space-between;transition:opacity .6s;z-index:3;pointer-events:none}#title>*{pointer-events:auto}#title.off{opacity:0}
+h1{font:400 clamp(58px,17vmin,128px)/1.06 "Yuji Syuku",serif;margin:0;writing-mode:vertical-rl;letter-spacing:.02em;text-shadow:0 2px 24px #0007;align-self:flex-start}
+.start{display:grid;gap:14px;width:min(360px,100%)}.start p{margin:0;text-shadow:0 1px 8px #000a}
+.times{display:flex;gap:8px}.times button{flex:1;height:46px;border-radius:23px;background:#14151c99}.times [aria-pressed=true]{background:var(--ink);color:var(--night);font-weight:700}
+#go{height:60px;border-radius:30px;background:var(--fire);font-weight:700;font-size:20px}
+#load{display:grid;gap:8px}#load b{height:4px;border-radius:2px;background:#fff4;overflow:hidden}#load i{display:block;height:100%;background:var(--ink);transform:scaleX(.03);transform-origin:0 0;transition:transform .2s}
+</style>
+<section id="title"><h1>カラスの空</h1><div class="start"><p>山も川も街も、ぜんぶあなたの縄張り。</p><div class="times"><button data-t="朝">朝</button><button data-t="夕焼け">夕焼け</button><button data-t="宵">宵</button></div><div id="load"><span>空を用意しています</span><b><i></i></b></div><button id="go" hidden>飛び立つ</button></div></section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .5s;text-shadow:0 1px 6px #000b}[data-mode=title] #hud{opacity:0;visibility:hidden}#hud button{pointer-events:auto}
+.top{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;display:flex;gap:18px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}.top div{display:flex;gap:7px;align-items:center}.top small{font-size:13px;font-weight:500}.top .r{margin-left:auto;font-weight:500;font-size:14px;gap:12px;white-space:nowrap}
+#bMenu{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#14151c80}
+.mk{position:absolute;left:0;top:0;display:grid;justify-items:center;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;will-change:transform}.mk svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--c);color:var(--night);stroke-width:2.4}
+#toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);width:max-content;max-width:calc(100vw - 48px);text-align:center;display:grid;opacity:0;transition:.4s}#toast.on{opacity:1;transform:translate(-50%,0)}#toast strong{font:400 32px/1.3 "Yuji Syuku",serif}
+.acts{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 24px);width:190px;height:194px}.acts button{position:absolute;border-radius:50%;width:70px;height:70px;background:#14151c8c;display:grid;place-content:center;justify-items:center;font-size:13px;font-weight:700;line-height:1.3;touch-action:none}.acts button:active{background:var(--ink);color:var(--night);text-shadow:none}
+.acts #bFlap{right:0;bottom:0;width:100px;height:100px;background:#e2512ad9;font-size:15px}#bDive{right:112px;bottom:0}#bCaw{right:102px;bottom:82px}#bPerch{right:12px;bottom:112px;opacity:.35;transition:opacity .2s}.can #bPerch{opacity:1;background:var(--gold)!important;color:var(--night);text-shadow:none}[data-mode=perch] #bDive{display:none}
+#stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #fff6;opacity:0;transition:opacity .2s}#stick.on{opacity:1}#stick i{position:absolute;inset:34px;border-radius:50%;background:#fffc}
+.keys{position:absolute;left:18px;bottom:20px;font-size:13px;margin:0;display:none}@media(hover:hover) and (pointer:fine){.keys{display:block}}
+#menu{position:absolute;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));height:max-content;max-height:calc(100vh - 32px);overflow:auto;background:var(--night);border-radius:22px;padding:22px;display:grid;gap:12px;pointer-events:auto;text-shadow:none;z-index:2;touch-action:pan-y}#menu h2{margin:0;font:400 28px/1.2 "Yuji Syuku",serif}#menu .row{display:flex;justify-content:space-between;align-items:center;min-height:48px;width:100%;padding:0 16px;border-radius:14px;background:#272935}#menu .row::after{content:"オフ";color:#b9b6b0}#menu .row[aria-pressed=true]::after{content:"オン";color:var(--gold)}#menu .times button{background:#272935}#menu .times [aria-pressed=true]{background:var(--ink)}#menu p{margin:0;font-size:14px;color:#cfcac0}#mHome,#mClose{height:50px;border-radius:25px;background:#272935;font-weight:700}#mClose{background:var(--fire)}
+@media(max-height:460px){.acts{transform:scale(.86);transform-origin:100% 100%}#toast{top:16%}}
+</style>
+<div id="hud">
+<div class="mk" id="kS" style="--c:#f3c667"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg><span></span></div>
+<div class="mk" id="kF" style="--c:#9fd0e6"><svg viewBox="0 0 24 24"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/></svg><span></span></div>
+<div class="mk" id="kN" style="--c:#fff8ec"><svg viewBox="0 0 24 24"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span></span></div>
+<div class="top"><div aria-label="巣にかざった光りもの"><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20"/></svg><span id="nS"></span><small id="nC"></small></div><div aria-label="仲間"><svg viewBox="0 0 24 24"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/></svg><span id="nF"></span></div><div class="r"><span id="alt"></span><span id="spd"></span><button id="bMenu" aria-label="メニュー" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
+<div id="toast" role="status"></div><div id="stick"><i></i></div>
+<p class="keys">矢印 / WASD 向き　Space はばたく　Shift 急降下　E とまる　C 鳴く　M メニュー</p>
+<div class="acts"><button id="bPerch"><span>とまる</span></button><button id="bCaw">鳴く</button><button id="bDive">急降下</button><button id="bFlap">はばたく</button></div>
+<div id="menu" hidden><h2>ひと休み</h2><div class="times"><button data-t="朝">朝</button><button data-t="夕焼け">夕焼け</button><button data-t="宵">宵</button></div><button class="row" id="mSnd">音</button><button class="row" id="mInv">上下の操作を逆にする</button><p>見つけた名所 <span id="done"></span></p><button id="mHome">巣へもどる</button><button id="mClose">つづける</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>

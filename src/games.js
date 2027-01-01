@@ -153,6 +153,7 @@ import {
   Frame,
   ToyBrick,
   ChessRook,
+  Feather,
 } from 'lucide-react'
 
 /**
@@ -218,6 +219,7 @@ export const games = [
   { id: 'teppen-pickel', genre: 'action', title: 'てっぺんピッケル', icon: MountainSnow, color: 'bg-cyan-100', iconColor: 'text-cyan-900', type: 'html' },
   { id: 'soranobori', genre: 'action', title: 'そらのぼり', icon: CloudSun, color: 'bg-sky-200', iconColor: 'text-sky-800', type: 'html' },
   { id: 'korokoro', genre: 'action', title: 'コロコロ大玉', icon: CircleDashed, color: 'bg-lime-300', iconColor: 'text-lime-900', type: 'html' },
+  { id: 'karasu-sora', genre: 'action', title: 'カラスの空', icon: Feather, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'korogane', genre: 'action', title: 'コロガネ', icon: Bug, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
   { id: 'korogane-room', genre: 'action', title: 'コロガネ 窓辺の部屋', icon: Sofa, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'nigekiri-city', genre: 'action', title: 'にげきれシティ', icon: Siren, color: 'bg-violet-200', iconColor: 'text-violet-900', type: 'html' },
