@@ -154,6 +154,7 @@ import {
   ToyBrick,
   ChessRook,
   Feather,
+  ShowerHead,
 } from 'lucide-react'
 
 /**
@@ -296,7 +297,8 @@ export const games = [
   { id: 'wild-bun-diner', genre: 'manage', title: 'WILD BUN DINER', icon: Hamburger, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'pocket-factory', genre: 'manage', title: 'ポケット工場長', icon: Package, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html', kid: true },
   { id: 'town-sim', genre: 'manage', title: '湯けむり仮説', icon: Bath, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'url', url: 'https://town-sim-ten.vercel.app' },
-  { id: 'yunosato', genre: 'manage', title: '湯の里びより', icon: House, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
+  { id: 'yunosato', genre: 'manage', title: '湯の里びより', icon: House, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'url', url: 'https://yunosato-steel.vercel.app' },
+  { id: 'ishidatami', genre: 'manage', title: '石畳びより', icon: ShowerHead, color: 'bg-stone-200', iconColor: 'text-stone-900', type: 'url', url: 'https://hotspring-theta.vercel.app' },
   { id: 'teacher', genre: 'manage', title: '先生、はいっ！', icon: Presentation, color: 'bg-emerald-200', iconColor: 'text-emerald-900', type: 'html', kid: true },
   // --- パズル・なぞとき ---
   { id: 'mamotte-wanko', genre: 'puzzle', title: 'まもって！ わんこ', icon: Dog, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
