@@ -360,7 +360,7 @@ export const games = [
   { id: 'mouiikai', genre: 'kowai', title: 'もういいかい', icon: ToyBrick, color: 'bg-slate-200', iconColor: 'text-slate-900', type: 'html', adult: true },
   { id: 'shirokubi-ryokan', genre: 'kowai', title: 'しろくび旅館', icon: BellRing, color: 'bg-red-100', iconColor: 'text-red-900', type: 'html' },
   { id: 'escape3d', genre: 'kowai', title: '冤罪脱獄', icon: KeyRound, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
-  { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'html' },
+  { id: 'hollow', genre: 'kowai', title: 'HOLLOW', icon: School, color: 'bg-stone-300', iconColor: 'text-stone-900', type: 'url', url: 'https://escape-game-seven.vercel.app' },
   { id: 'tsukikage', genre: 'kowai', title: '月影館', icon: MoonStar, color: 'bg-slate-300', iconColor: 'text-slate-900', type: 'html' },
   { id: 'derarenai-ie', genre: 'kowai', title: '出られない家', icon: House, color: 'bg-stone-200', iconColor: 'text-stone-800', type: 'html' },
   { id: 'eighth-passage', genre: 'kowai', title: '第八通路', icon: Footprints, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html' },
