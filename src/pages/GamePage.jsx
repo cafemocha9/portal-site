@@ -29,7 +29,15 @@ export default function GamePage() {
     }
   }, [dark])
 
+  // 端末のかたむきを使うゲーム（standalone）は、枠の中だと信号が届かない端末があるため、ゲームのページへ直接移る
+  // 履歴は置きかえるので、ブラウザの「戻る」で元の一覧に戻れる（b=1：ゲーム内の「あそびば」も履歴を戻る）
+  const standalone = game?.standalone ? `/games/${game.id}/index.html${location.key !== 'default' ? '?b=1' : ''}` : null
+  useEffect(() => {
+    if (standalone) window.location.replace(standalone)
+  }, [standalone])
+
   if (!game) return <Navigate to="/" replace />
+  if (standalone) return null
 
   // トップから開いたときは履歴を戻る（選んでいたジャンルとスクロール位置のまま戻れる）
   const back = (e) => {
