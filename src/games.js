@@ -219,6 +219,7 @@ export const games = [
   { id: 'densha-untenshi', genre: 'race', title: 'でんしゃ うんてんし', icon: TrainFront, color: 'bg-blue-100', iconColor: 'text-blue-800', type: 'html' },
   { id: 'rail-drive', genre: 'race', title: 'Rail Drive（3D電車運転）', icon: TrainTrack, color: 'bg-blue-200', iconColor: 'text-blue-900', type: 'html', kid: true },
   // --- とぶ・はしる ---
+  { id: 'katamuki', genre: 'action', title: 'コロガネ かたむき迷路', icon: Spool, color: 'bg-orange-200', iconColor: 'text-teal-900', type: 'html', standalone: true },
   { id: 'anapon', genre: 'action', title: 'のみこめ！ あなぽん', icon: Donut, color: 'bg-violet-200', iconColor: 'text-violet-900', type: 'html' },
   { id: 'shippo-zaru', genre: 'action', title: 'びよーん！ しっぽザル', icon: Banana, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'popo-adventure', genre: 'action', title: 'ポポの だいぼうけん', icon: Sprout, color: 'bg-emerald-200', iconColor: 'text-emerald-800', type: 'html' },
@@ -385,7 +386,6 @@ export const games = [
   { id: 'rosoku', genre: 'art', title: 'ローソクの火', icon: Flame, color: 'bg-orange-200', iconColor: 'text-orange-900', type: 'html' },
   { id: 'mizu-no-niwa', genre: 'art', title: '水の庭', icon: Fish, color: 'bg-teal-200', iconColor: 'text-teal-900', type: 'html' },
   // --- おためし ---
-  { id: 'katamuki', genre: 'trial', title: 'コロガネ かたむき迷路', icon: Spool, color: 'bg-orange-200', iconColor: 'text-teal-900', type: 'html', standalone: true },
   { id: 'pokapoka-island', genre: 'trial', title: 'ぽかぽか島ぐらし', icon: TreePalm, color: 'bg-emerald-300', iconColor: 'text-emerald-900', type: 'html' },
   { id: 'roastery', genre: 'trial', title: '焙煎所経営シミュレーター', icon: Coffee, color: 'bg-amber-200', iconColor: 'text-amber-900', type: 'html' },
   { id: 'dripper-sim', genre: 'trial', title: 'ドリッパー抽出シミュレーター', icon: Filter, color: 'bg-amber-100', iconColor: 'text-amber-900', type: 'html' },
