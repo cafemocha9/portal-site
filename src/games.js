@@ -157,6 +157,7 @@ import {
   ShowerHead,
   RollerCoaster,
   PlaneTakeoff,
+  Backpack,
 } from 'lucide-react'
 
 /**
@@ -356,6 +357,7 @@ export const games = [
   { id: 'kaerimichi', genre: 'kowai', title: 'ふりむいては いけない 帰り道', icon: EyeOff, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
   { id: 'niji-park', genre: 'kowai', title: 'しーっ！にじパーク', icon: FerrisWheel, color: 'bg-fuchsia-200', iconColor: 'text-fuchsia-900', type: 'html' },
   { id: 'niji-park-2', genre: 'kowai', title: 'しーっ！にじパーク2', icon: RollerCoaster, color: 'bg-indigo-200', iconColor: 'text-indigo-900', type: 'html' },
+  { id: 'niji-park-3', genre: 'kowai', title: 'しーっ！にじパーク3', icon: Backpack, color: 'bg-pink-200', iconColor: 'text-pink-900', type: 'html' },
   { id: 'tokoyo', genre: 'kowai', title: 'とこよ', icon: VenetianMask, color: 'bg-rose-200', iconColor: 'text-rose-900', type: 'html' },
   { id: 'waratte', genre: 'kowai', title: '笑って', icon: Frame, color: 'bg-stone-200', iconColor: 'text-stone-900', type: 'html', adult: true },
   { id: 'mouiikai', genre: 'kowai', title: 'もういいかい', icon: ToyBrick, color: 'bg-slate-200', iconColor: 'text-slate-900', type: 'html', adult: true },
