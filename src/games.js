@@ -158,6 +158,7 @@ import {
   RollerCoaster,
   PlaneTakeoff,
   Backpack,
+  PersonStanding,
 } from 'lucide-react'
 
 /**
@@ -238,6 +239,7 @@ export const games = [
   { id: 'emoji-battle', genre: 'versus', title: '絵文字バトル！', icon: Smile, color: 'bg-yellow-200', iconColor: 'text-yellow-900', type: 'html', kid: true },
   { id: 'spin-arena', genre: 'versus', title: 'スピンアリーナ', icon: Tornado, color: 'bg-slate-200', iconColor: 'text-slate-800', type: 'html', kid: true },
   // --- よける・うつ ---
+  { id: 'butsukari-ojisan', genre: 'dodge', title: 'ぶつかりおじさん', icon: PersonStanding, color: 'bg-orange-200', iconColor: 'text-orange-950', type: 'html' },
   { id: 'pinch-pin', genre: 'dodge', title: 'ピンチ！ピンくん', icon: Pin, color: 'bg-red-100', iconColor: 'text-red-800', type: 'html' },
   { id: 'neon-survivor', genre: 'dodge', title: 'NEON SURVIVOR', icon: Zap, color: 'bg-lime-200', iconColor: 'text-lime-900', type: 'html' },
   { id: 'danmaku', genre: 'dodge', title: '幻想弾幕', icon: Crosshair, color: 'bg-purple-300', iconColor: 'text-purple-900', type: 'html' },
