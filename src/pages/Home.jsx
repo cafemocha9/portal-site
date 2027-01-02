@@ -1,9 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Dices, Gamepad2, Heart, LayoutGrid, Tablet } from 'lucide-react'
+import { Dices, Gamepad2, Heart, LayoutGrid, Search, SearchX, Tablet, X } from 'lucide-react'
 import { canPlayHere, favoritesTab, findGame, games, genres, kidsTab } from '../games.js'
 import { useFavorites } from '../lib/favorites.js'
 import FavoriteButton from './FavoriteButton.jsx'
+
+// 検索用：ひらがなとカタカナ、全角と半角、大文字と小文字、空白の有無を区別しない
+const searchKey = (text) =>
+  text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/\s+/g, '')
 
 function GameCard({ g }) {
   return (
@@ -41,7 +49,27 @@ export default function Home() {
   const [params, setParams] = useSearchParams()
   const tabIds = [favoritesTab.id, kidsTab.id, ...genres.map((x) => x.id)]
   const current = tabIds.includes(params.get('g')) ? params.get('g') : 'all'
-  const select = (id) => setParams(id === 'all' ? {} : { g: id }, { replace: true })
+  const select = (id) => {
+    setQuery('')
+    setParams(id === 'all' ? {} : { g: id }, { replace: true })
+  }
+
+  // 検索の言葉も URL（?q=）に残す。入力中の文字は、日本語の変換が途切れないように手元でも持つ
+  const [query, setQuery] = useState(() => params.get('q') ?? '')
+  const search = (text) => {
+    setQuery(text)
+    const next = new URLSearchParams(params)
+    if (text) next.set('q', text)
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }
+  // ゲームの名前かジャンル名に、言葉が含まれるものを全部の中から探す
+  const key = searchKey(query)
+  const found = key
+    ? games.filter((g) =>
+        [g.title, genres.find((x) => x.id === g.genre)?.label ?? ''].some((t) => searchKey(t).includes(key)),
+      )
+    : []
 
   // 選んでいるボタンが画面の外にあるときは、見える位置まで横にスクロールする
   const activeRef = useRef(null)
@@ -83,11 +111,36 @@ export default function Home() {
         </button>
       </div>
 
+      <form role="search" onSubmit={(e) => (e.preventDefault(), document.activeElement.blur())} className="mx-auto max-w-md px-5 pb-2">
+        <div className="relative">
+          <Search size={22} strokeWidth={2.5} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            placeholder="ゲームを さがす"
+            aria-label="ゲームを さがす"
+            enterKeyHint="search"
+            className="h-12 w-full rounded-full bg-white pr-12 pl-12 text-lg font-bold text-slate-700 shadow-sm outline-none focus:ring-4 focus:ring-amber-300 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => search('')}
+              aria-label="検索の言葉を けす"
+              className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 active:scale-90"
+            >
+              <X size={22} strokeWidth={2.5} />
+            </button>
+          )}
+        </div>
+      </form>
+
       {/* ジャンルの切り替え：横にスクロールできるボタン列。上に固定 */}
       <nav className="sticky top-0 z-10 bg-[#fff8ec]/95 py-3 backdrop-blur">
         <ul className="mx-auto flex max-w-5xl gap-2 overflow-x-auto scroll-px-5 px-5 [scrollbar-width:none]">
           {tabs.map((t) => {
-            const on = current === t.id
+            const on = !key && current === t.id
             return (
               <li key={t.id} className="shrink-0" ref={on ? activeRef : null}>
                 <button
@@ -107,7 +160,21 @@ export default function Home() {
       </nav>
 
       <div className="mx-auto max-w-5xl px-5">
-        {current === 'all' ? (
+        {key ? (
+          found.length === 0 ? (
+            <div className="mt-16 flex flex-col items-center gap-4 text-center text-lg font-bold text-slate-600">
+              <SearchX size={56} strokeWidth={2} className="text-slate-400" />
+              <p>みつからなかったよ。</p>
+            </div>
+          ) : (
+            <div className="mt-6">
+              <p className="mb-3 font-bold text-slate-600" aria-live="polite">
+                {found.length}こ みつかったよ
+              </p>
+              <Grid list={found} />
+            </div>
+          )
+        ) : current === 'all' ? (
           genres.map((gen) => {
             const list = games.filter((g) => g.genre === gen.id)
             if (list.length === 0) return null
